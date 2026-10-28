@@ -22,6 +22,8 @@ function founderEmails(): Set<string> {
 export const auth = betterAuth({
   database: drizzleAdapter(getDb(), { provider: "pg", schema }),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  // In dev, Next falls back to another port when 3000 is taken; trust any local port
+  trustedOrigins: process.env.NODE_ENV === "development" ? ["http://localhost:*"] : [],
   advanced: { database: { generateId: "uuid" } },
   user: { modelName: "users" },
   session: { modelName: "sessions" },
