@@ -37,10 +37,10 @@ async function Dashboard() {
           <CardTitle className="text-lg">{t("nextStepTitle")}</CardTitle>
           <CardDescription>{t("nextStepDescription")}</CardDescription>
         </CardHeader>
-        <CardFooter>
-          <Button disabled title={t("comingSoon")}>
-            {t("nextStepCta")}
-          </Button>
+        <CardFooter className="gap-3">
+          {/* Enabled once the onboarding wizard ships (Sprint 1) */}
+          <Button disabled>{t("nextStepCta")}</Button>
+          <span className="text-sm text-muted-foreground">{t("comingSoon")}</span>
         </CardFooter>
       </Card>
     </div>
