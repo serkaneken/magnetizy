@@ -80,6 +80,11 @@ export async function setProspectStatus(tx: Queryable, id: string, status: Prosp
   return rows.length > 0;
 }
 
+export async function deleteProspect(tx: Queryable, id: string): Promise<boolean> {
+  const rows = await tx.delete(prospects).where(eq(prospects.id, id)).returning({ id: prospects.id });
+  return rows.length > 0;
+}
+
 /** Google place ids already in the pipeline, so search results can show "already tracked". */
 export async function trackedPlaceIds(tx: Queryable): Promise<Set<string>> {
   const rows = await tx.select({ id: prospects.googlePlaceId }).from(prospects);

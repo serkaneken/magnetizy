@@ -268,7 +268,9 @@
         "trial": "Denemede",
         "paid": "Ödedi",
         "lost": "Kaybedildi"
-      }
+      },
+      "delete": "Sil",
+      "confirmDelete": "{business} satış takibinden silinsin mi?"
     },
     "card": {
       "back": "Hedef müşterilere dön",

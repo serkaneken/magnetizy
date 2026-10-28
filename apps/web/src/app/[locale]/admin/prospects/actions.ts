@@ -3,6 +3,7 @@
 import { withSystemAccess } from "@ai-asistan/db";
 import {
   createProspect,
+  deleteProspect,
   PlacesError,
   placeSearchSchema,
   PROSPECT_STATUSES,
@@ -108,5 +109,15 @@ export async function setProspectStatusAction(rawLocale: string, id: string, sta
     (tx) => setProspectStatus(tx, input.id, input.status),
     { actorUserId: session.user.id, metadata: { prospectId: input.id, status: input.status } },
   );
+  refresh();
+}
+
+export async function deleteProspectAction(rawLocale: string, id: string): Promise<void> {
+  const session = await founder(rawLocale);
+  const prospectId = z.uuid().parse(id);
+  await withSystemAccess("founder prospects: delete", (tx) => deleteProspect(tx, prospectId), {
+    actorUserId: session.user.id,
+    metadata: { prospectId },
+  });
   refresh();
 }

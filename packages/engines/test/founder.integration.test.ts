@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   buildVisitCard,
   createProspect,
+  deleteProspect,
   listProspects,
   loadCommandCenter,
   prospectInputSchema,
@@ -167,6 +168,13 @@ describe("prospects", () => {
 
     const cc = await system((tx) => loadCommandCenter(tx));
     expect(cc.groups.find((g) => g.slug === "guzellik-bakim")?.prospectsReached).toBe(1);
+  });
+
+  it("can be deleted", async () => {
+    const input = prospectInputSchema.parse({ businessName: "Silinecek", sectorTemplateId: kuafor });
+    const row = await system((tx) => createProspect(tx, input));
+    expect(await system((tx) => deleteProspect(tx, row!.id))).toBe(true);
+    expect(await system((tx) => listProspects(tx))).toEqual([]);
   });
 
   it("is invisible to the application role", async () => {

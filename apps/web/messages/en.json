@@ -268,7 +268,9 @@
         "trial": "In trial",
         "paid": "Paid",
         "lost": "Lost"
-      }
+      },
+      "delete": "Delete",
+      "confirmDelete": "Remove {business} from the sales pipeline?"
     },
     "card": {
       "back": "Back to target customers",

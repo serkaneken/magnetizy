@@ -128,6 +128,9 @@ değilse başarısız olur.
 - **Hedef müşteriler:** Google Places API (New) ile sektör + bölge araması (`GOOGLE_MAPS_API_KEY`).
   Google kuralı gereği yalnızca `google_place_id` kalıcı saklanır. İşletme adı ve herkese açık iletişim
   bilgisi kurucunun satış notu olarak tutulur; kişisel veri tutulmaz. Google Maps kazıma (scraping) yapılmaz.
+- **Türkiye'den başlayıp global:** Arayüz TR/EN, yurt dışı ödemesi Paddle, veri AB'de. Türkiye'ye bağlı kalan
+  yerler (varsayılan para birimi TRY, KVKK/İYS, iyzico, Google aramasında `regionCode: "TR"`) yeni ülke
+  açılırken ülke ayarına dönüştürülecek.
 - **Ziyaret kartı:** Metnin tamamı `sector_templates` verisinden gelir. Gizli müşteri testi sorusu sektör
   grubuna göre mesaj dosyalarındadır.
 

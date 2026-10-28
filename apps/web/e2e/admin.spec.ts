@@ -34,6 +34,15 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await row.getByRole("combobox").selectOption("trial");
   await expect(row.getByRole("combobox")).toHaveValue("trial");
 
+  // Deleting asks for confirmation first
+  page.once("dialog", (dialog) => void dialog.accept());
+  const other = `Silinecek ${Date.now()}`;
+  await page.getByLabel("İşletme adı").fill(other);
+  await page.getByRole("button", { name: "Ekle", exact: true }).click();
+  const otherRow = page.getByTestId("prospect").filter({ hasText: other });
+  await otherRow.getByRole("button", { name: "Sil" }).click();
+  await expect(otherRow).toHaveCount(0);
+
   await row.getByRole("link", { name: "Kartı aç" }).click();
   await expect(page).toHaveURL(/\/tr\/admin\/visit-card\//);
   await expect(page.getByText(`${name} için`)).toBeVisible();

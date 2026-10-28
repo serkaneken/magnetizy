@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { setProspectStatusAction } from "./actions";
+import { deleteProspectAction, setProspectStatusAction } from "./actions";
 
 const STATUSES = ["reached", "trial", "paid", "lost"] as const;
 
@@ -66,6 +67,17 @@ export function ProspectList({ prospects }: { prospects: ProspectView[] }) {
                     </option>
                   ))}
                 </select>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => {
+                    if (!window.confirm(t("prospects.confirmDelete", { business: p.businessName }))) return;
+                    startTransition(() => deleteProspectAction(locale, p.id));
+                  }}
+                >
+                  {t("prospects.delete")}
+                </Button>
               </div>
             </li>
           ))}
