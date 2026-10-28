@@ -57,6 +57,13 @@
       "when": 1793225655211,
       "tag": "0007_channel_route_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793226444474,
+      "tag": "0008_prospect_assessment",
+      "breakpoints": true
     }
   ]
 }

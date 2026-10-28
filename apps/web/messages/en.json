@@ -543,6 +543,121 @@
         "uretim-lojistik-b2b": "Merhaba, 500 adetlik sipariş için fiyat ve teslim süresi alabilir miyim?",
         "diger": "Merhaba, bilgi alabilir miyim?"
       }
+    },
+    "assessment": {
+      "title": "Pre-visit assessment",
+      "subtitle": "Find the gaps before you go and prepare your talk.",
+      "websiteTitle": "1. Website scan",
+      "websiteLabel": "Website",
+      "websitePlaceholder": "e.g. yildizsalon.com (leave empty if none)",
+      "scan": "Scan site",
+      "noWebsite": "No website",
+      "scannedAt": "Last scan: {date}",
+      "signals": {
+        "https": "Secure connection (https)",
+        "mobileFriendly": "Mobile friendly",
+        "whatsapp": "WhatsApp button",
+        "chatWidget": "Chat box",
+        "onlineBooking": "Online booking",
+        "prices": "Price list",
+        "openingHours": "Opening hours",
+        "phoneLink": "Tap-to-call phone",
+        "instagram": "Instagram link"
+      },
+      "mysteryTitle": "2. Mystery shopper test",
+      "mysteryHint": "Before the visit, ideally after 8 pm, message them like a customer. Note when the reply arrived.",
+      "channel": "Channel",
+      "channels": {
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "phone": "Phone",
+        "website": "Website"
+      },
+      "sentAt": "When you sent it",
+      "repliedAt": "When they replied",
+      "noReply": "No reply",
+      "question": "What you asked (optional)",
+      "saveTest": "Save result",
+      "clearTest": "Delete test",
+      "invalidTest": "Check the times: the reply can't be before the message.",
+      "pitchTitle": "Talk track",
+      "gapsTitle": "Gaps",
+      "noGaps": "No obvious gaps found. Open with the sector's pain and run a mystery shopper test.",
+      "severity": {
+        "3": "Losing customers",
+        "2": "Friction",
+        "1": "Polish"
+      },
+      "gaps": {
+        "mystery_no_reply": "You wrote {channel} at {sentAt}{afterHours, select, 1 { (after hours)} other {}}; no reply.",
+        "mystery_slow_reply": "You wrote {channel} at {sentAt}{afterHours, select, 1 { (after hours)} other {}}; the reply came {value} {unit, select, minutes {minutes} hours {hours} other {days}} later.",
+        "no_website": "No website: customers searching on Google or Instagram can't find prices or hours.",
+        "website_unreachable": "The website doesn't load: visitors see an error.",
+        "no_instant_channel": "No WhatsApp button or chat box on the site: customers can't ask right away.",
+        "no_online_booking": "No online booking: booking needs a call or messages.",
+        "no_prices": "No prices on the site: \"how much?\" is asked every day.",
+        "no_hours": "No opening hours found on the site.",
+        "not_mobile_friendly": "The site isn't mobile friendly, while most customers browse on phones.",
+        "no_https": "The site doesn't use https; browsers show \"not secure\"."
+      },
+      "channelFrom": {
+        "whatsapp": "on WhatsApp",
+        "instagram": "on Instagram",
+        "phone": "by phone",
+        "website": "via the website"
+      },
+      "openingTitle": "Opening line",
+      "openings": {
+        "mystery_no_reply": "\"The other day at {sentAt} I wrote to you {channel} like a customer, and I still have no reply. A real customer would most likely have gone elsewhere. We have an assistant that catches those customers for you.\"",
+        "mystery_slow_reply": "\"At {sentAt} I wrote to you {channel}; the reply came {value} {unit, select, minutes {minutes} hours {hours} other {days}} later. Customers usually go with whoever answers first. Our assistant answers the same question in 10 seconds with your prices.\"",
+        "no_website": "\"I looked you up on Google: your address is there, but no prices, hours or booking. Without any work on your side we can set up a page and an assistant that answers 24/7.\"",
+        "no_instant_channel": "\"I looked at your website. It's nice, but a customer with a question has nowhere to ask right away. Someone browsing in the evening won't wait until morning.\"",
+        "pain": "\"The biggest pain for {sector} businesses is this: {pain}. Does that happen to you too?\""
+      },
+      "carrotTitle": "The carrot: what they'll see in week one",
+      "measure": "What we measure: {kpi}",
+      "solutionTitle": "What the assistant will do",
+      "hostedOffer": "No website, so the lead offer is the hosted business page plus the assistant. Show the page on your phone during the visit.",
+      "questionsTitle": "Questions to ask",
+      "questions": {
+        "mystery_no_reply": "Who looks after messages in the evening or at weekends?",
+        "mystery_slow_reply": "How fast can you usually reply to a message? What happens on busy days?",
+        "no_website": "Where do new customers find you: Instagram, Google, word of mouth?",
+        "website_unreachable": "When did you last check your website? Who manages it?",
+        "no_instant_channel": "What does a visitor with a question do on your website?",
+        "no_online_booking": "How do you take bookings today: phone, messages, a notebook?",
+        "no_prices": "How many people ask \"how much?\" every day?",
+        "no_hours": "Where do customers find your opening hours?",
+        "not_mobile_friendly": "Do your customers mostly visit your site on their phones?",
+        "no_https": "Who manages your website?"
+      },
+      "objectionsTitle": "Answers to objections",
+      "objections": {
+        "too_expensive": {
+          "q": "\"It's expensive / no budget.\"",
+          "a": "\"The first 7 days are completely free, no card needed. On day 7 we show you how many customers we caught, in money. If it's not worth it, you stop. Even after paying there's a 30-day refund.\""
+        },
+        "we_already_reply": {
+          "q": "\"We already answer our messages.\"",
+          "a": "\"I'm sure you do during the day. What about 11 pm, or Sunday? Let's try now: message your own business from your phone and see how fast the reply comes.\""
+        },
+        "ai_mistakes": {
+          "q": "\"AI will say something wrong.\"",
+          "a": "\"It only answers from what you enter. A reply with a price that isn't on your list is never sent. When unsure it says it will check with you and hands over. In the first week you can approve every reply.\""
+        },
+        "no_time": {
+          "q": "\"I don't have time for this.\"",
+          "a": "\"Setup takes 30 minutes and we can do it together now: pick your sector, type your prices, done. After that it takes work off you.\""
+        },
+        "data_privacy": {
+          "q": "\"What about my customers' data?\"",
+          "a": "\"Data stays in the EU (Frankfurt). Card and ID numbers are masked and never stored. No marketing messages go to anyone without consent.\""
+        }
+      },
+      "closingTitle": "Closing",
+      "closing": "\"Let's set it up together in 30 minutes so the assistant answers tonight's messages. We'll look at the results together in 7 days.\"",
+      "principles": "Method: their own evidence first (the unanswered message), then the loss (customers who left), then a small, risk-free step (7 days free).",
+      "invalidUrl": "Enter a valid public website address."
     }
   }
 }

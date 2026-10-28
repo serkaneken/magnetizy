@@ -543,6 +543,121 @@
         "uretim-lojistik-b2b": "Merhaba, 500 adetlik sipariş için fiyat ve teslim süresi alabilir miyim?",
         "diger": "Merhaba, bilgi alabilir miyim?"
       }
+    },
+    "assessment": {
+      "title": "Ziyaret öncesi analiz",
+      "subtitle": "Gitmeden önce eksiklerini bul, konuşmanı hazırla.",
+      "websiteTitle": "1. Web sitesi taraması",
+      "websiteLabel": "Web sitesi",
+      "websitePlaceholder": "ornek: yildizkuafor.com (yoksa boş bırak)",
+      "scan": "Siteyi tara",
+      "noWebsite": "Sitesi yok",
+      "scannedAt": "Son tarama: {date}",
+      "signals": {
+        "https": "Güvenli bağlantı (https)",
+        "mobileFriendly": "Mobil uyumlu",
+        "whatsapp": "WhatsApp butonu",
+        "chatWidget": "Sohbet kutusu",
+        "onlineBooking": "Online randevu",
+        "prices": "Fiyat listesi",
+        "openingHours": "Çalışma saatleri",
+        "phoneLink": "Tıklanınca arayan telefon",
+        "instagram": "Instagram bağlantısı"
+      },
+      "mysteryTitle": "2. Gizli müşteri testi",
+      "mysteryHint": "Gitmeden önce, tercihen akşam 20:00'den sonra, müşteri gibi bir mesaj at. Cevabın ne zaman geldiğini buraya yaz.",
+      "channel": "Kanal",
+      "channels": {
+        "whatsapp": "WhatsApp",
+        "instagram": "Instagram",
+        "phone": "Telefon",
+        "website": "Web sitesi"
+      },
+      "sentAt": "Mesajı attığın zaman",
+      "repliedAt": "Cevap geldiği zaman",
+      "noReply": "Cevap gelmedi",
+      "question": "Sorduğun soru (isteğe bağlı)",
+      "saveTest": "Sonucu kaydet",
+      "clearTest": "Testi sil",
+      "invalidTest": "Tarihleri kontrol et: cevap, mesajdan önce olamaz.",
+      "pitchTitle": "Konuşma planı",
+      "gapsTitle": "Eksikler",
+      "noGaps": "Belirgin bir eksik bulunmadı. Sektörün genel derdiyle aç ve gizli müşteri testi yap.",
+      "severity": {
+        "3": "Müşteri kaçırıyor",
+        "2": "Müşteriyi yoruyor",
+        "1": "Küçük iyileştirme"
+      },
+      "gaps": {
+        "mystery_no_reply": "{channel} {sentAt}'te yazdın{afterHours, select, 1 { (mesai dışı)} other {}}, cevap gelmedi.",
+        "mystery_slow_reply": "{channel} {sentAt}'te yazdın{afterHours, select, 1 { (mesai dışı)} other {}}, cevap {value} {unit, select, minutes {dakika} hours {saat} other {gün}} sonra geldi.",
+        "no_website": "Web sitesi yok: Google'da ve Instagram'da arayan müşteri fiyat ve saat bilgisi bulamıyor.",
+        "website_unreachable": "Web sitesi açılmıyor: siteye gelen müşteri hata görüyor.",
+        "no_instant_channel": "Sitede WhatsApp butonu ya da sohbet kutusu yok: müşteri hemen soru soramıyor.",
+        "no_online_booking": "Online randevu yok: randevu için telefon etmek ya da mesajlaşmak gerekiyor.",
+        "no_prices": "Sitede fiyat yok: \"Fiyat ne kadar?\" sorusu her gün tekrar soruluyor.",
+        "no_hours": "Sitede çalışma saatleri bulunamadı.",
+        "not_mobile_friendly": "Site mobile uygun değil: müşterilerin çoğu telefondan bakıyor.",
+        "no_https": "Site güvenli bağlantı (https) kullanmıyor; tarayıcı \"güvenli değil\" uyarısı gösteriyor."
+      },
+      "channelFrom": {
+        "whatsapp": "WhatsApp'tan",
+        "instagram": "Instagram'dan",
+        "phone": "Telefonla",
+        "website": "Web sitesinden"
+      },
+      "openingTitle": "Açılış cümlesi",
+      "openings": {
+        "mystery_no_reply": "\"Geçen gün {sentAt}'te size {channel} bir müşteri gibi yazdım, hâlâ cevap gelmedi. O mesajı atan gerçek bir müşteri olsaydı büyük ihtimalle başka bir yere gitmişti. Bu kaçan müşterileri sizin için yakalayan bir asistanımız var.\"",
+        "mystery_slow_reply": "\"{sentAt}'te size {channel} yazdım, cevap {value} {unit, select, minutes {dakika} hours {saat} other {gün}} sonra geldi. Müşteri bu sürede genelde ilk cevap veren yere gidiyor. Bizim asistan aynı soruya 10 saniyede, sizin fiyatlarınızla cevap veriyor.\"",
+        "no_website": "\"Sizi Google'da aradım; adresiniz var ama fiyat, saat ya da randevu bilgisi bulamadım. Size hiçbir şey yapmanıza gerek kalmadan bir sayfa ve 7/24 cevap veren bir asistan hazırlayabiliriz.\"",
+        "no_instant_channel": "\"Sitenize baktım; güzel ama müşteri bir şey sormak istediğinde hemen yazabileceği bir yer yok. Akşam bakan müşteri sabaha kadar beklemiyor.\"",
+        "pain": "\"{sector} işletmelerinin en büyük derdi şu: {pain}. Sizde de böyle oluyor mu?\""
+      },
+      "carrotTitle": "Havuç: ilk haftada göreceği",
+      "measure": "Ölçtüğümüz: {kpi}",
+      "solutionTitle": "Asistan ne yapacak",
+      "hostedOffer": "Sitesi olmadığı için ana teklif: hazır işletme sayfası + asistan. Ziyarette sayfayı telefonundan göster.",
+      "questionsTitle": "Sorman gereken sorular",
+      "questions": {
+        "mystery_no_reply": "Akşam ya da hafta sonu gelen mesajlara kim bakıyor?",
+        "mystery_slow_reply": "Bir mesaja ortalama ne kadar sürede dönebiliyorsunuz? Yoğun günlerde ne oluyor?",
+        "no_website": "Yeni müşteriler sizi nereden buluyor? Instagram'dan mı, Google'dan mı, tavsiyeyle mi?",
+        "website_unreachable": "Sitenizi en son ne zaman kontrol ettiniz? Kim yönetiyor?",
+        "no_instant_channel": "Sitenize gelen biri soru sormak isterse ne yapıyor?",
+        "no_online_booking": "Randevuları şu an nasıl alıyorsunuz? Telefon mu, mesaj mı, defter mi?",
+        "no_prices": "Günde kaç kişi \"fiyat ne kadar?\" diye soruyor?",
+        "no_hours": "Müşteriler çalışma saatlerinizi nereden öğreniyor?",
+        "not_mobile_friendly": "Müşterileriniz sitenize daha çok telefondan mı bakıyor?",
+        "no_https": "Sitenizi kim yönetiyor?"
+      },
+      "objectionsTitle": "İtirazlara cevaplar",
+      "objections": {
+        "too_expensive": {
+          "q": "\"Pahalı / bütçem yok.\"",
+          "a": "\"İlk 7 gün tamamen ücretsiz, kart bile istemiyoruz. 7. gün size kaç müşteri yakaladığımızı TL olarak gösteriyoruz; değmezse devam etmezsiniz. Ödeseniz bile 30 gün koşulsuz iade var.\""
+        },
+        "we_already_reply": {
+          "q": "\"Biz zaten mesajlara cevap veriyoruz.\"",
+          "a": "\"Gündüz eminim veriyorsunuz. Peki akşam 23:00'te ya da pazar günü? İsterseniz şimdi birlikte deneyelim: telefonunuzdan kendi işletmenize yazın, bakalım ne kadar sürede cevap geliyor.\""
+        },
+        "ai_mistakes": {
+          "q": "\"Yapay zekâ yanlış bir şey söyler.\"",
+          "a": "\"Asistan yalnızca sizin girdiğiniz bilgilerden cevap veriyor. Fiyat listenizde olmayan bir fiyat yazarsa mesaj hiç gönderilmiyor. Emin olmadığında 'işletmeye soruyorum' deyip konuşmayı size aktarıyor. İlk hafta isterseniz her cevabı siz onaylarsınız.\""
+        },
+        "no_time": {
+          "q": "\"Uğraşacak vaktim yok.\"",
+          "a": "\"Kurulum 30 dakika ve şimdi birlikte yapabiliriz. Sektörünüzü seçiyoruz, fiyatlarınızı yazıyoruz, bitti. Sonrasında size iş çıkarmıyor, iş azaltıyor.\""
+        },
+        "data_privacy": {
+          "q": "\"Müşteri bilgilerim ne olacak?\"",
+          "a": "\"Veriler AB'de, Frankfurt'ta tutuluyor ve KVKK'ya uygun. Kart ve kimlik numaraları otomatik gizleniyor, saklanmıyor. Onayı olmayan kimseye pazarlama mesajı gitmiyor.\""
+        }
+      },
+      "closingTitle": "Kapanış",
+      "closing": "\"Şimdi 30 dakikada birlikte kuralım; bu akşam gelen mesajları asistan karşılasın. 7 gün sonra sonuca birlikte bakarız.\"",
+      "principles": "Yöntem: önce kendi kanıtı (cevapsız mesajı), sonra kayıp (kaçan müşteri), sonra küçük ve risksiz adım (7 gün ücretsiz).",
+      "invalidUrl": "Geçerli, herkese açık bir web sitesi adresi gir."
     }
   }
 }

@@ -131,6 +131,14 @@ değilse başarısız olur.
 - **Türkiye'den başlayıp global:** Arayüz TR/EN, yurt dışı ödemesi Paddle, veri AB'de. Türkiye'ye bağlı kalan
   yerler (varsayılan para birimi TRY, KVKK/İYS, iyzico, Google aramasında `regionCode: "TR"`) yeni ülke
   açılırken ülke ayarına dönüştürülecek.
+- **Ziyaret öncesi analiz** (`packages/engines/src/founder/assessment.ts`): Kurala dayalıdır; karttaki her iddia
+  kurucunun gösterebileceği bir kanıta dayanır.
+  - Web sitesi taraması (SSRF korumalı çekiciyle): WhatsApp butonu, sohbet kutusu, online randevu, fiyat,
+    çalışma saatleri, mobil uyum, https.
+  - Gizli müşteri testi: kanal, gönderme ve cevap zamanı. 30 dakikadan uzun ya da hiç gelmeyen cevap en ağır eksiktir.
+  - Eksikler ağırlığa göre sıralanır; açılış cümlesi en güçlü kanıttan seçilir (cevapsız mesaj > site yok >
+    anlık kanal yok > sektörün genel derdi). Havuç Excel'deki "1 haftalık havuç" ve metriktir. Sorular,
+    itiraz cevapları ve kapanış mesaj dosyalarındadır.
 - **Ziyaret kartı:** Metnin tamamı `sector_templates` verisinden gelir. Gizli müşteri testi sorusu sektör
   grubuna göre mesaj dosyalarındadır.
 

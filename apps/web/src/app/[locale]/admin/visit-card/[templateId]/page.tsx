@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { Link } from "@/i18n/navigation";
 import { requireFounder } from "@/lib/session";
+import { ProspectPitch } from "../prospect-pitch";
 
 type Params = Promise<{ templateId: string }>;
 type SearchParams = Promise<{ prospect?: string }>;
@@ -87,6 +88,8 @@ async function VisitCard({ params, searchParams }: { params: Params; searchParam
         <h1 className="text-3xl leading-tight font-semibold">{card.offer.name}</h1>
         <p className="text-lg">{card.offer.trialWin}</p>
       </header>
+
+      {prospect && <ProspectPitch prospect={prospect} card={card} />}
 
       <dl className="grid gap-3 rounded-xl p-4 ring-1 ring-foreground/10">
         <div>

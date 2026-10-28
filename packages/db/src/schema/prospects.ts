@@ -1,4 +1,4 @@
-import { index, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz, updatedAt } from "./_columns";
 import { organizations } from "./auth";
 import { prospectStatus } from "./enums";
@@ -27,6 +27,9 @@ export const prospects = pgTable(
     notes: text("notes"),
     // Google Places id: the only Places field Google allows to be stored indefinitely
     googlePlaceId: text("google_place_id").unique(),
+    // Pre-visit assessment; shapes are validated by zod in packages/engines/src/founder/assessment.ts
+    websiteScan: jsonb("website_scan").$type<Record<string, unknown>>(),
+    mysteryTest: jsonb("mystery_test").$type<Record<string, unknown>>(),
     // Set once the prospect signs up
     organizationId: uuid("organization_id").references(() => organizations.id, { onDelete: "set null" }),
     createdAt: createdAt(),

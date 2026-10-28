@@ -46,6 +46,24 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await row.getByRole("link", { name: "Kartı aç" }).click();
   await expect(page).toHaveURL(/\/tr\/admin\/visit-card\//);
   await expect(page.getByText(`${name} için`)).toBeVisible();
-  await expect(page.getByText("Ana teklif")).toBeVisible();
-  await expect(page.getByText("Gizli müşteri testi")).toBeVisible();
+  await expect(page.getByText("Ana teklif", { exact: true })).toBeVisible();
+  await expect(page.getByText("Gizli müşteri testi").first()).toBeVisible();
+
+  // Pre-visit assessment: no website yet, so the talk opens with the hosted page offer
+  await expect(page.getByTestId("opening")).toContainText("Google'da aradım");
+  await expect(page.getByText("🥕")).toBeVisible();
+
+  // The founder's own evidence takes over the opening line
+  await page.getByLabel("Mesajı attığın zaman").fill("2026-10-27T22:40");
+  await page.getByLabel("Cevap gelmedi").check();
+  await page.getByRole("button", { name: "Sonucu kaydet" }).click();
+  await expect(page.getByTestId("opening")).toContainText("22:40");
+  await expect(page.getByTestId("opening")).toContainText("WhatsApp'tan");
+  await expect(page.getByTestId("gaps")).toContainText("(mesai dışı)");
+
+  // A real website is scanned for what customers look for
+  await page.locator("#prospect-website").fill("example.com");
+  await page.getByRole("button", { name: "Siteyi tara" }).click();
+  await expect(page.getByText("✗ WhatsApp butonu")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("gaps")).toContainText("WhatsApp butonu ya da sohbet kutusu yok");
 });

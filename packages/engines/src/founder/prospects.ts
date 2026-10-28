@@ -2,6 +2,7 @@ import type { Queryable } from "@ai-asistan/db";
 import { prospects, sectorTemplates } from "@ai-asistan/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { mysteryTestSchema, websiteScanSchema, type MysteryTest, type WebsiteScan } from "./assessment";
 
 export const PROSPECT_STATUSES = ["reached", "trial", "paid", "lost"] as const;
 export type ProspectStatus = (typeof PROSPECT_STATUSES)[number];
@@ -89,4 +90,28 @@ export async function deleteProspect(tx: Queryable, id: string): Promise<boolean
 export async function trackedPlaceIds(tx: Queryable): Promise<Set<string>> {
   const rows = await tx.select({ id: prospects.googlePlaceId }).from(prospects);
   return new Set(rows.flatMap((r) => (r.id ? [r.id] : [])));
+}
+
+/** website null = the business has no website (a gap in itself); the old scan is dropped. */
+export async function saveWebsiteScan(
+  tx: Queryable,
+  id: string,
+  website: string | null,
+  scan: WebsiteScan | null,
+): Promise<void> {
+  await tx.update(prospects).set({ website, websiteScan: scan }).where(eq(prospects.id, id));
+}
+
+export async function saveMysteryTest(tx: Queryable, id: string, test: MysteryTest | null): Promise<void> {
+  await tx.update(prospects).set({ mysteryTest: test }).where(eq(prospects.id, id));
+}
+
+/** Stored assessment, re-validated: jsonb columns are only as trustworthy as the last writer. */
+export function readAssessment(row: { websiteScan: unknown; mysteryTest: unknown }): {
+  scan: WebsiteScan | null;
+  mystery: MysteryTest | null;
+} {
+  const scan = websiteScanSchema.safeParse(row.websiteScan);
+  const mystery = mysteryTestSchema.safeParse(row.mysteryTest);
+  return { scan: scan.success ? scan.data : null, mystery: mystery.success ? mystery.data : null };
 }
