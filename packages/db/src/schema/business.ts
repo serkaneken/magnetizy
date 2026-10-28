@@ -13,6 +13,8 @@ export const businessProfiles = pgTable("business_profiles", {
   email: text("email"),
   website: text("website"),
   tone: text("tone"),
+  // "#0f9d6b"; colors the hosted page and the chat widget
+  brandColor: text("brand_color"),
   about: text("about"),
   onboardingAnswers: jsonb("onboarding_answers").$type<Record<string, unknown>>().default({}).notNull(),
   // "Approval mode": AI replies wait for one-click staff approval before sending

@@ -89,6 +89,8 @@ export const organizations = pgTable("organizations", {
   plan: plan("plan").default("trial").notNull(),
   status: orgStatus("status").default("trial").notNull(),
   trialEndsAt: timestamptz("trial_ends_at"),
+  // Sales demo built by the founder for a prospect: no members, left out of metrics
+  isDemo: boolean("is_demo").default(false).notNull(),
   conversationRetentionDays: integer("conversation_retention_days").default(180).notNull(),
 });
 

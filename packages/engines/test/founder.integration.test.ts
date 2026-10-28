@@ -3,8 +3,14 @@ import { businessProfiles, sectorGroups, sectorTemplates } from "@ai-asistan/db/
 import { appDb, closeAll, createOrg, ownerDb, resetTenants, systemDb } from "@ai-asistan/db/testing";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { resolveChannelRoute } from "@ai-asistan/db";
+import { loadPublicPage } from "../src/messaging";
 import {
+  brandForeground,
   buildVisitCard,
+  createDemo,
+  getDemoKey,
+  sampleServices,
   createProspect,
   deleteProspect,
   listProspects,
@@ -199,5 +205,60 @@ describe("visit card", () => {
       expect(t).toBeDefined();
     });
     expect(await system((tx) => buildVisitCard(tx, "00000000-0000-4000-8000-000000000000"))).toBeNull();
+  });
+});
+
+describe("sales demo", () => {
+  it("builds a routable demo business that stays out of the metrics", async () => {
+    const prospect = await system((tx) =>
+      createProspect(tx, prospectInputSchema.parse({ businessName: "FitPower", sectorTemplateId: kuafor })),
+    );
+    const demo = await system((tx) =>
+      createDemo(tx, {
+        prospectId: prospect!.id,
+        businessName: "FitPower Kocamustafapaşa",
+        sectorTemplateId: kuafor,
+        brandColor: "#E11D48",
+        city: "İstanbul",
+        services: [
+          { name: "Aylık üyelik", price: "1.500" },
+          { name: "Deneme dersi", price: "" },
+        ],
+      }),
+    );
+
+    const route = await resolveChannelRoute("webchat", demo.webchatKey, appDb);
+    expect(route?.organizationId).toBe(demo.organizationId);
+    const page = await loadPublicPage(route!, appDb);
+    expect(page).toMatchObject({
+      businessName: "FitPower Kocamustafapaşa",
+      brandColor: "#e11d48",
+      catalog: [
+        { name: "Aylık üyelik", priceMinor: 150000 },
+        { name: "Deneme dersi", priceMinor: null },
+      ],
+    });
+
+    const cc = await system((tx) => loadCommandCenter(tx));
+    expect(cc.organizations.map((o) => o.name)).not.toContain("FitPower Kocamustafapaşa");
+
+    // Rebuilding replaces the previous demo
+    const again = await system((tx) =>
+      createDemo(tx, {
+        prospectId: prospect!.id,
+        businessName: "FitPower",
+        sectorTemplateId: kuafor,
+        brandColor: "#000000",
+        services: [{ name: "Aylık üyelik", price: "1500" }],
+      }),
+    );
+    expect(await resolveChannelRoute("webchat", demo.webchatKey, appDb)).toBeNull();
+    expect(await system((tx) => getDemoKey(tx, again.organizationId))).toBe(again.webchatKey);
+  });
+
+  it("picks readable text on light and dark brand colors", () => {
+    expect(brandForeground("#ffd400")).toBe("#111111");
+    expect(brandForeground("#1e3a8a")).toBe("#ffffff");
+    expect(sampleServices("Spor salonu")).toContain("Aylık üyelik");
   });
 });

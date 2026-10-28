@@ -19,6 +19,8 @@ export interface ReplyContext {
   businessName: string;
   tone: string | null;
   about: string | null;
+  /** "#0f9d6b" or null for the default brand color */
+  brandColor: string | null;
   sector: string | null;
   systemPrompt: string | null;
   forbiddenTopics: string[];
@@ -65,6 +67,7 @@ export async function loadReplyContext(
     businessName: profile.displayName,
     tone: profile.tone,
     about: profile.about,
+    brandColor: profile.brandColor,
     sector: template?.sector ?? null,
     systemPrompt: template?.systemPrompt ?? null,
     forbiddenTopics: template?.forbiddenTopics ?? [],

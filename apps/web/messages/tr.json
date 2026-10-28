@@ -658,6 +658,35 @@
       "closing": "\"Şimdi 30 dakikada birlikte kuralım; bu akşam gelen mesajları asistan karşılasın. 7 gün sonra sonuca birlikte bakarız.\"",
       "principles": "Yöntem: önce kendi kanıtı (cevapsız mesajı), sonra kayıp (kaçan müşteri), sonra küçük ve risksiz adım (7 gün ücretsiz).",
       "invalidUrl": "Geçerli, herkese açık bir web sitesi adresi gir."
+    },
+    "demo": {
+      "title": "3. Demo sayfası",
+      "hint": "Görüşmeye işletmenin kendi adı ve renkleriyle hazırlanmış bir sayfayla git. Telefonu uzatıp \"Sizin için hazırladım, bir müşteri gibi yazın\" de.",
+      "businessName": "İşletme adı",
+      "color": "Marka rengi",
+      "fromImage": "Instagram ekran görüntüsünden ya da logodan renk al",
+      "fromImageHint": "Görsel cihazından çıkmaz; renkler tarayıcında hesaplanır.",
+      "pickColor": "Renk seç",
+      "about": "Kısa tanıtım (isteğe bağlı)",
+      "aboutPlaceholder": "Örn. Kocamustafapaşa'nın en büyük fitness salonu",
+      "address": "Adres (isteğe bağlı)",
+      "city": "Şehir / ilçe",
+      "phone": "Telefon (isteğe bağlı)",
+      "services": "Hizmetler ve fiyatlar",
+      "servicesHint": "Instagram'da gördüğün fiyatları yaz. Bilmediğin fiyatı boş bırak; demo asistanı o soruyu \"işletmeye soruyorum\" diye cevaplar.",
+      "serviceName": "Hizmet",
+      "servicePrice": "Fiyat (TL)",
+      "addService": "Hizmet ekle",
+      "remove": "Kaldır",
+      "create": "Demoyu oluştur",
+      "update": "Demoyu yeniden oluştur",
+      "updateNote": "Yeniden oluşturunca link değişir.",
+      "ready": "Demo hazır",
+      "open": "Demoyu aç",
+      "copy": "Linki kopyala",
+      "copied": "Kopyalandı",
+      "invalid": "İşletme adını, rengi ve en az bir hizmeti kontrol et.",
+      "aiNote": "Demodaki asistanın gerçekten cevap vermesi için Anthropic hesabında kredi olmalı."
     }
   }
 }

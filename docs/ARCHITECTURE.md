@@ -139,6 +139,12 @@ değilse başarısız olur.
   - Eksikler ağırlığa göre sıralanır; açılış cümlesi en güçlü kanıttan seçilir (cevapsız mesaj > site yok >
     anlık kanal yok > sektörün genel derdi). Havuç Excel'deki "1 haftalık havuç" ve metriktir. Sorular,
     itiraz cevapları ve kapanış mesaj dosyalarındadır.
+- **Satış demosu** (`packages/engines/src/founder/demo.ts`): Kurucu, ziyaret kartından hedef müşteri için
+  gerçek ama `organizations.is_demo = true` işaretli, üyesiz bir işletme oluşturur: işletme adı, marka rengi,
+  sektör şablonu, örnek hizmet ve fiyatlar. Hazır işletme sayfası ve cevap hattı aynen çalışır. Demolar komuta
+  merkezi metriklerine girmez. Yeniden oluşturmak eski demoyu siler (link değişir). Marka rengi, bir logo ya da
+  Instagram ekran görüntüsünden **tarayıcıda** çıkarılır (`lib/palette.ts`); görsel sunucuya gönderilmez.
+  Instagram'dan otomatik veri çekilmez (kullanım şartları).
 - **Ziyaret kartı:** Metnin tamamı `sector_templates` verisinden gelir. Gizli müşteri testi sorusu sektör
   grubuna göre mesaj dosyalarındadır.
 

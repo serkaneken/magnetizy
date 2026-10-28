@@ -658,6 +658,35 @@
       "closing": "\"Let's set it up together in 30 minutes so the assistant answers tonight's messages. We'll look at the results together in 7 days.\"",
       "principles": "Method: their own evidence first (the unanswered message), then the loss (customers who left), then a small, risk-free step (7 days free).",
       "invalidUrl": "Enter a valid public website address."
+    },
+    "demo": {
+      "title": "3. Demo page",
+      "hint": "Go to the meeting with a page in the business's own name and colors. Hand over your phone and say \"I made this for you, write like a customer.\"",
+      "businessName": "Business name",
+      "color": "Brand color",
+      "fromImage": "Take colors from an Instagram screenshot or the logo",
+      "fromImageHint": "The image never leaves your device; colors are computed in your browser.",
+      "pickColor": "Pick color",
+      "about": "Short intro (optional)",
+      "aboutPlaceholder": "e.g. The biggest gym in Kocamustafapaşa",
+      "address": "Address (optional)",
+      "city": "City / district",
+      "phone": "Phone (optional)",
+      "services": "Services and prices",
+      "servicesHint": "Type the prices you saw on Instagram. Leave unknown prices empty; the demo assistant will say it's checking with the business.",
+      "serviceName": "Service",
+      "servicePrice": "Price (TRY)",
+      "addService": "Add service",
+      "remove": "Remove",
+      "create": "Create demo",
+      "update": "Rebuild demo",
+      "updateNote": "Rebuilding changes the link.",
+      "ready": "Demo ready",
+      "open": "Open demo",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "invalid": "Check the business name, the color and at least one service.",
+      "aiNote": "For the demo assistant to really answer, the Anthropic account needs credit."
     }
   }
 }

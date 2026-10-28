@@ -2,6 +2,8 @@
 
 import { withSystemAccess } from "@ai-asistan/db";
 import {
+  createDemo,
+  demoInputSchema,
   mysteryTestSchema,
   saveMysteryTest,
   saveWebsiteScan,
@@ -59,4 +61,23 @@ export async function saveMysteryTestAction(
   );
   refresh();
   return null;
+}
+
+export type DemoActionResult = { key: string } | { error: "invalid" };
+
+/** Builds the prospect's demo business and returns its hosted page key. */
+export async function createDemoAction(rawLocale: string, input: unknown): Promise<DemoActionResult> {
+  const session = await requireFounder(localeSchema.parse(rawLocale));
+  const parsed = demoInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+  const { webchatKey } = await withSystemAccess(
+    "founder visit card: build sales demo",
+    (tx) => createDemo(tx, parsed.data),
+    {
+      actorUserId: session.user.id,
+      metadata: { prospectId: parsed.data.prospectId },
+    },
+  );
+  refresh();
+  return { key: webchatKey };
 }

@@ -1,11 +1,21 @@
-import { buildPitch, readAssessment, type Gap, type VisitCard } from "@ai-asistan/engines/founder";
+import {
+  buildPitch,
+  readAssessment,
+  sampleServices,
+  type Gap,
+  type VisitCard,
+} from "@ai-asistan/engines/founder";
 import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { MysteryTestForm, WebsiteScanForm } from "./assessment-forms";
+import { DemoBuilder } from "./demo-builder";
 
 interface ProspectRow {
   id: string;
   businessName: string;
+  city: string | null;
+  district: string | null;
+  publicPhone: string | null;
   website: string | null;
   websiteScan: unknown;
   mysteryTest: unknown;
@@ -18,7 +28,17 @@ const SEVERITY_STYLE: Record<Gap["severity"], string> = {
 };
 
 /** Talk track for one prospect, built from the catalog and the evidence gathered before the visit. */
-export async function ProspectPitch({ prospect, card }: { prospect: ProspectRow; card: VisitCard }) {
+export async function ProspectPitch({
+  prospect,
+  card,
+  demoKey,
+  templateId,
+}: {
+  prospect: ProspectRow;
+  card: VisitCard;
+  demoKey: string | null;
+  templateId: string;
+}) {
   const t = await getTranslations("Admin.assessment");
   const { scan, mystery } = readAssessment(prospect);
   const pitch = buildPitch({ template: card.offer, website: prospect.website, scan, mystery });
@@ -111,6 +131,18 @@ export async function ProspectPitch({ prospect, card }: { prospect: ProspectRow;
         </div>
         <WebsiteScanForm prospectId={prospect.id} website={prospect.website} scan={scan} />
         <MysteryTestForm prospectId={prospect.id} test={mystery} />
+        <DemoBuilder
+          appUrl={(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}
+          demoKey={demoKey}
+          defaults={{
+            prospectId: prospect.id,
+            sectorTemplateId: templateId,
+            businessName: prospect.businessName,
+            city: [prospect.district, prospect.city].filter(Boolean).join(", "),
+            phone: prospect.publicPhone ?? "",
+            services: sampleServices(card.offer.sector),
+          }}
+        />
       </section>
     </>
   );

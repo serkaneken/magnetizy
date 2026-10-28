@@ -30,6 +30,10 @@ export const prospects = pgTable(
     // Pre-visit assessment; shapes are validated by zod in packages/engines/src/founder/assessment.ts
     websiteScan: jsonb("website_scan").$type<Record<string, unknown>>(),
     mysteryTest: jsonb("mystery_test").$type<Record<string, unknown>>(),
+    // Demo business built for the visit (organizations.is_demo)
+    demoOrganizationId: uuid("demo_organization_id").references(() => organizations.id, {
+      onDelete: "set null",
+    }),
     // Set once the prospect signs up
     organizationId: uuid("organization_id").references(() => organizations.id, { onDelete: "set null" }),
     createdAt: createdAt(),

@@ -87,6 +87,8 @@ export async function loadCommandCenter(
           .from(organizations)
           .leftJoin(businessProfiles, eq(businessProfiles.organizationId, organizations.id))
           .leftJoin(sectorTemplates, eq(sectorTemplates.id, businessProfiles.sectorTemplateId))
+          // Sales demos are not customers
+          .where(eq(organizations.isDemo, false))
           .orderBy(asc(organizations.createdAt)),
       () =>
         tx

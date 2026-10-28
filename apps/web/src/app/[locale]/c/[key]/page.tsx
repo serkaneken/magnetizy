@@ -6,7 +6,9 @@ import {
   localTime,
   webchatKeySchema,
 } from "@ai-asistan/engines/messaging";
+import { brandForeground } from "@ai-asistan/engines/founder";
 import { WEEKDAYS } from "@ai-asistan/engines/onboarding/schemas";
+import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -42,9 +44,17 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
   const page = await loadPublicPage(route);
   if (!page) notFound();
 
+  // The business's own color replaces ours on its page and chat
+  const brand = page.brandColor
+    ? ({
+        "--brand": page.brandColor,
+        "--brand-foreground": brandForeground(page.brandColor),
+      } as CSSProperties)
+    : undefined;
+
   if (embed === "1") {
     return (
-      <div className="h-dvh">
+      <div className="h-dvh" style={brand}>
         <PublicChat chatKey={key} businessName={page.businessName} compact />
       </div>
     );
@@ -57,7 +67,7 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
   const address = [location.address, location.city].filter(Boolean).join(", ");
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[1fr_24rem]">
+    <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[1fr_24rem]" style={brand}>
       <div className="grid content-start gap-8">
         <header className="grid gap-2">
           {page.sector && <p className="text-sm font-medium text-brand">{page.sector}</p>}

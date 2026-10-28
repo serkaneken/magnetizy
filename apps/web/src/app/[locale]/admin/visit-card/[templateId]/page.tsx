@@ -1,5 +1,5 @@
 import { withSystemAccess } from "@ai-asistan/db";
-import { buildVisitCard, getProspect } from "@ai-asistan/engines/founder";
+import { buildVisitCard, getDemoKey, getProspect } from "@ai-asistan/engines/founder";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -55,12 +55,17 @@ async function VisitCard({ params, searchParams }: { params: Params; searchParam
   const { prospect: prospectId } = await searchParams;
   if (!uuid.safeParse(templateId).success) notFound();
 
-  const { card, prospect } = await withSystemAccess(
+  const { card, prospect, demoKey } = await withSystemAccess(
     "founder visit card: view",
-    async (tx) => ({
-      card: await buildVisitCard(tx, templateId),
-      prospect: prospectId && uuid.safeParse(prospectId).success ? await getProspect(tx, prospectId) : null,
-    }),
+    async (tx) => {
+      const prospect =
+        prospectId && uuid.safeParse(prospectId).success ? await getProspect(tx, prospectId) : null;
+      return {
+        card: await buildVisitCard(tx, templateId),
+        prospect,
+        demoKey: prospect ? await getDemoKey(tx, prospect.demoOrganizationId) : null,
+      };
+    },
     { actorUserId: session.user.id },
   );
   if (!card) notFound();
@@ -89,7 +94,9 @@ async function VisitCard({ params, searchParams }: { params: Params; searchParam
         <p className="text-lg">{card.offer.trialWin}</p>
       </header>
 
-      {prospect && <ProspectPitch prospect={prospect} card={card} />}
+      {prospect && (
+        <ProspectPitch prospect={prospect} card={card} demoKey={demoKey} templateId={templateId} />
+      )}
 
       <dl className="grid gap-3 rounded-xl p-4 ring-1 ring-foreground/10">
         <div>

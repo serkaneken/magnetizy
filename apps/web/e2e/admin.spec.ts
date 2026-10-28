@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { makeFounder } from "./db";
 
 test("the founder finds a target customer and opens a visit card", async ({ page }) => {
+  // Long flow with a real website scan
+  test.setTimeout(90_000);
   const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
   await page.goto("/tr/sign-up");
   await page.getByLabel("Adın").fill("Kurucu Test");
@@ -66,4 +68,28 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await page.getByRole("button", { name: "Siteyi tara" }).click();
   await expect(page.getByText("✗ WhatsApp butonu")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("gaps")).toContainText("WhatsApp butonu ya da sohbet kutusu yok");
+
+  // A demo page in the prospect's own name and colors, ready to show on the phone
+  await page.locator("#demo-name").fill("FitPower Kocamustafapaşa");
+  await page.getByRole("textbox", { name: "Marka rengi" }).fill("#e11d48");
+  await page.getByLabel("Hizmet 1", { exact: true }).fill("Aylık üyelik");
+  await page.getByLabel("Fiyat (TL) 1", { exact: true }).fill("1.500");
+  await page.getByRole("button", { name: "Demoyu oluştur" }).click();
+  const ready = page.getByTestId("demo-ready");
+  await expect(ready).toBeVisible();
+  const demoUrl = (await ready.locator("code").textContent())!;
+
+  const visitor = await page.context().browser()!.newPage();
+  await visitor.goto(new URL(demoUrl).pathname);
+  await expect(visitor.getByRole("heading", { name: "FitPower Kocamustafapaşa" })).toBeVisible();
+  await expect(visitor.getByText("1.500 TL")).toBeVisible();
+  await expect(visitor.getByText("Bize yazın").locator("..")).toHaveCSS(
+    "background-color",
+    "rgb(225, 29, 72)",
+  );
+  await visitor.close();
+
+  // Demos are not customers: they stay out of the command center
+  await page.goto("/tr/admin");
+  await expect(page.getByText("FitPower Kocamustafapaşa")).toHaveCount(0);
 });
