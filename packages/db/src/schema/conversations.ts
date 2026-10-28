@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { index, jsonb, pgTable, real, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz, updatedAt } from "./_columns";
 import { organizationId } from "./_tenant";
+import { locationId } from "./locations";
 import { users } from "./auth";
 import { channelConnections } from "./channels";
 import { contacts } from "./contacts";
@@ -12,6 +13,8 @@ export const conversations = pgTable(
   {
     id: id(),
     organizationId: organizationId(),
+    // Resolved from the channel connection the message arrived on
+    locationId: locationId(),
     contactId: uuid("contact_id")
       .notNull()
       .references(() => contacts.id, { onDelete: "cascade" }),
@@ -32,6 +35,7 @@ export const conversations = pgTable(
   },
   (t) => [
     index("conversations_org_last_message_idx").on(t.organizationId, t.lastMessageAt),
+    index("conversations_location_idx").on(t.locationId),
     index("conversations_contact_idx").on(t.contactId),
   ],
 );

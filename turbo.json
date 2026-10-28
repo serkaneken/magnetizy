@@ -1,11 +1,24 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [],
-  "globalPassThroughEnv": ["DATABASE_URL", "REDIS_URL"],
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "DATABASE_URL_SYSTEM",
+    "DATABASE_URL_MIGRATE",
+    "DATABASE_ADMIN_URL",
+    "TEST_DATABASE_NAME",
+    "REDIS_URL"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
     },
     "dev": {
       "cache": false,

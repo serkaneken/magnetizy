@@ -1,7 +1,7 @@
 # ai-asistan
 
 KOBİ'ler için sektör şablonlarıyla satılan, genel amaçlı AI işletme asistanı.
-Mimari özet için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Mimari özet için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), kod kuralları için [CLAUDE.md](CLAUDE.md).
 
 ## Gereksinimler
 
@@ -14,7 +14,8 @@ Mimari özet için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 pnpm install
 cp .env.example .env            # BETTER_AUTH_SECRET ve ENCRYPTION_KEY için: openssl rand -base64 32
 docker compose up -d --wait     # Postgres :5433, Redis :6379
-pnpm db:migrate                 # şemayı uygular
+pnpm db:setup-roles             # app_user / app_system / app_owner rollerini oluşturur (bir kez)
+pnpm db:migrate                 # şemayı uygular (app_owner ile)
 pnpm db:import-templates        # docs/AI_Hizmet_Fikirleri.xlsx -> sector_templates
 pnpm dev                        # web: http://localhost:3000, worker
 ```

@@ -1,5 +1,5 @@
 import "server-only";
-import { getDb } from "@ai-asistan/db";
+import { getDb, withTenant } from "@ai-asistan/db";
 import * as schema from "@ai-asistan/db/schema";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { FOUNDER_ROLE, orgAc, orgRoles, platformAc, platformRoles } from "./permissions";
 
 const TRIAL_DAYS = 7;
+const DEFAULT_LOCATION_NAME = "Ana şube";
 
 function founderEmails(): Set<string> {
   return new Set(
@@ -56,6 +57,10 @@ export const auth = betterAuth({
             .update(schema.organizations)
             .set({ trialEndsAt })
             .where(eq(schema.organizations.id, org.id));
+          // Every organization starts with one location; single-location businesses never see the concept
+          await withTenant({ organizationId: org.id, locationScope: "all" }, (db) =>
+            db.insert(schema.locations, { name: DEFAULT_LOCATION_NAME }),
+          );
         },
       },
     }),

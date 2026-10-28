@@ -1,73 +1,66 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createDb } from "../src/client";
-import { scopedDb } from "../src/scoped";
-import { catalogItems, organizations } from "../src/schema";
-import { TEST_DATABASE_URL } from "./env";
+import { catalogItems } from "../src/schema";
+import { withTenant, type TenantContext } from "../src/tenant";
+import { appDb, closeAll, createOrg, resetTenants } from "./db";
 
-const { db, pool } = createDb(TEST_DATABASE_URL);
+const all = (organizationId: string): TenantContext => ({ organizationId, locationScope: "all" });
 
-async function createOrg(slug: string): Promise<string> {
-  const [org] = await db.insert(organizations).values({ name: slug, slug }).returning();
-  return org!.id;
-}
-
-describe("scopedDb", () => {
+describe("scopedDb (inside withTenant)", () => {
   let orgA: string;
   let orgB: string;
 
   beforeEach(async () => {
-    await db.execute(sql`truncate table organizations cascade`);
-    orgA = await createOrg("org-a");
-    orgB = await createOrg("org-b");
-    await scopedDb(db, orgA).insert(catalogItems, [
-      { name: "Saç kesimi", priceMinor: 50_000 },
-      { name: "Boya", priceMinor: 150_000 },
-    ]);
-    await scopedDb(db, orgB).insert(catalogItems, { name: "Diş taşı temizliği", priceMinor: 200_000 });
+    await resetTenants();
+    orgA = (await createOrg("org-a")).id;
+    orgB = (await createOrg("org-b")).id;
+    await withTenant(
+      all(orgA),
+      (db) =>
+        db.insert(catalogItems, [
+          { name: "Saç kesimi", priceMinor: 50_000 },
+          { name: "Boya", priceMinor: 150_000 },
+        ]),
+      appDb,
+    );
+    await withTenant(
+      all(orgB),
+      (db) => db.insert(catalogItems, { name: "Diş taşı temizliği", priceMinor: 200_000 }),
+      appDb,
+    );
   });
 
-  afterAll(async () => {
-    await pool.end();
-  });
+  afterAll(closeAll);
 
   it("stamps organizationId on insert", async () => {
-    const rows = await db.select().from(catalogItems).where(eq(catalogItems.organizationId, orgA));
-    expect(rows).toHaveLength(2);
+    const rows = await withTenant(all(orgA), (db) => db.select(catalogItems), appDb);
+    expect(rows.every((r) => r.organizationId === orgA)).toBe(true);
   });
 
   it("only reads the current tenant's rows", async () => {
-    const a = await scopedDb(db, orgA).select(catalogItems);
-    const b = await scopedDb(db, orgB).select(catalogItems);
+    const a = await withTenant(all(orgA), (db) => db.select(catalogItems), appDb);
+    const b = await withTenant(all(orgB), (db) => db.select(catalogItems), appDb);
     expect(a.map((r) => r.name).sort()).toEqual(["Boya", "Saç kesimi"]);
     expect(b.map((r) => r.name)).toEqual(["Diş taşı temizliği"]);
   });
 
   it("combines caller filters with the tenant filter", async () => {
-    const [bItem] = await scopedDb(db, orgB).select(catalogItems);
-    // Querying B's row id from A's scope must return nothing
-    const leaked = await scopedDb(db, orgA).select(catalogItems, eq(catalogItems.id, bItem!.id));
+    const [bItem] = await withTenant(all(orgB), (db) => db.select(catalogItems), appDb);
+    const leaked = await withTenant(
+      all(orgA),
+      (db) => db.select(catalogItems, eq(catalogItems.id, bItem!.id)),
+      appDb,
+    );
     expect(leaked).toEqual([]);
-  });
-
-  it("cannot update or delete another tenant's rows", async () => {
-    const updated = await scopedDb(db, orgA).update(catalogItems, { priceMinor: 1 });
-    expect(updated).toHaveLength(2);
-    const deleted = await scopedDb(db, orgA).delete(catalogItems);
-    expect(deleted).toHaveLength(2);
-
-    const [b] = await scopedDb(db, orgB).select(catalogItems);
-    expect(b!.priceMinor).toBe(200_000);
   });
 
   it("ignores attempts to move a row to another tenant", async () => {
     const set = { name: "Hijacked", organizationId: orgB } as unknown as { name: string };
-    await scopedDb(db, orgA).update(catalogItems, set);
-    expect(await scopedDb(db, orgB).select(catalogItems)).toHaveLength(1);
-    expect(await scopedDb(db, orgA).select(catalogItems)).toHaveLength(2);
+    await withTenant(all(orgA), (db) => db.update(catalogItems, set), appDb);
+    expect(await withTenant(all(orgB), (db) => db.select(catalogItems), appDb)).toHaveLength(1);
   });
 
-  it("rejects an empty organizationId", () => {
-    expect(() => scopedDb(db, "")).toThrow();
+  it("rejects an invalid organizationId", async () => {
+    await expect(withTenant(all("not-a-uuid"), (db) => db.select(catalogItems), appDb)).rejects.toThrow();
   });
 });

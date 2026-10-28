@@ -1,6 +1,6 @@
 import "server-only";
-import { getDb, schema } from "@ai-asistan/db";
-import { eq } from "drizzle-orm";
+import { getDb, locationScopeFor, schema, type TenantContext } from "@ai-asistan/db";
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { getLocale } from "next-intl/server";
@@ -25,13 +25,27 @@ export async function requireFounder() {
   return session;
 }
 
-/** Signed-in user with an active organization; otherwise sends them to create one. */
+/**
+ * Signed-in member of an active organization, plus the tenant context to pass to
+ * withTenant(). Sends users without an organization to create one.
+ */
 export async function requireOrganization() {
   const session = await requireUser();
   const orgId = session.session.activeOrganizationId;
-  const org = orgId
-    ? (await getDb().select().from(schema.organizations).where(eq(schema.organizations.id, orgId)))[0]
-    : undefined;
-  if (!org) return redirect({ href: "/onboarding/create-org", locale: await getLocale() });
-  return { session, organization: org };
+  const locale = await getLocale();
+  if (!orgId) return redirect({ href: "/onboarding/create-org", locale });
+
+  // organizations and memberships are outside RLS (Better Auth reads them without a tenant)
+  const [row] = await getDb()
+    .select({ organization: schema.organizations, membership: schema.memberships })
+    .from(schema.memberships)
+    .innerJoin(schema.organizations, eq(schema.organizations.id, schema.memberships.organizationId))
+    .where(and(eq(schema.memberships.organizationId, orgId), eq(schema.memberships.userId, session.user.id)));
+  if (!row) return redirect({ href: "/onboarding/create-org", locale });
+
+  const tenant: TenantContext = {
+    organizationId: row.organization.id,
+    locationScope: locationScopeFor(row.membership.role, row.membership.locationIds),
+  };
+  return { session, organization: row.organization, membership: row.membership, tenant };
 }

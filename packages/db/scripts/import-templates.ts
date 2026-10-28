@@ -4,8 +4,8 @@ import { importTemplates, readTemplatesFile } from "../src/templates/import";
 
 const DEFAULT_PATH = fileURLToPath(new URL("../../../docs/AI_Hizmet_Fikirleri.xlsx", import.meta.url));
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
+const url = process.env.DATABASE_URL_MIGRATE;
+if (!url) throw new Error("DATABASE_URL_MIGRATE is not set");
 const path = process.argv[2] ?? DEFAULT_PATH;
 
 const { db, pool } = createDb(url);

@@ -5,10 +5,10 @@ import { createDb } from "../src/client";
 import { sectorGroups, sectorTemplates } from "../src/schema";
 import { importTemplates, readTemplatesFile } from "../src/templates/import";
 import type { TemplateRow } from "../src/templates/parse";
-import { TEST_DATABASE_URL } from "./env";
+import { TEST_URLS } from "./env";
 
 const XLSX = fileURLToPath(new URL("../../../docs/AI_Hizmet_Fikirleri.xlsx", import.meta.url));
-const { db, pool } = createDb(TEST_DATABASE_URL);
+const { db, pool } = createDb(TEST_URLS.owner);
 
 describe("importTemplates", () => {
   let rows: TemplateRow[];

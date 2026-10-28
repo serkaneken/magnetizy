@@ -1,6 +1,6 @@
 import { and, eq, getTableColumns, getTableName, is, type InferInsertModel, type SQL } from "drizzle-orm";
 import { PgTable, type PgColumn, type PgUpdateSetSource } from "drizzle-orm/pg-core";
-import type { Database } from "./client";
+import type { Queryable } from "./client";
 import * as schema from "./schema";
 
 /** A table that belongs to a single organization. */
@@ -10,10 +10,11 @@ type TenantInsert<T extends TenantTable> = Omit<InferInsertModel<T>, "organizati
 type TenantUpdate<T extends TenantTable> = Omit<PgUpdateSetSource<T>, "organizationId">;
 
 /**
- * Tenant-scoped data access. Every read, update and delete is filtered by organizationId
- * and every insert gets it stamped, so a query can never leak across tenants.
+ * Tenant-scoped data access - the first lock. Every read, update and delete is filtered
+ * by organizationId and every insert gets it stamped. RLS is the second lock; obtain a
+ * ScopedDb through withTenant(), which sets the RLS context on the same transaction.
  */
-export function scopedDb(db: Database, organizationId: string) {
+export function scopedDb(db: Queryable, organizationId: string) {
   if (!organizationId) throw new Error("scopedDb requires an organizationId");
 
   const scope = (table: TenantTable, where?: SQL): SQL => {
@@ -69,9 +70,17 @@ export const GLOBAL_TABLES = new Set([
   "organizations",
   "sector_groups",
   "sector_templates",
+  "plans",
   "prospects",
   "audit_logs",
 ]);
+
+/**
+ * Tenant tables deliberately left outside RLS: Better Auth reads them without a tenant
+ * context (e.g. listing every organization a user belongs to). Access goes through
+ * Better Auth only.
+ */
+export const RLS_EXEMPT_TABLES = new Set(["memberships", "invitations"]);
 
 export function listTables(): { name: string; table: PgTable }[] {
   return Object.values(schema as Record<string, unknown>)

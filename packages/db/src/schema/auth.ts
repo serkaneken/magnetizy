@@ -1,6 +1,7 @@
 // Better Auth tables. Generated with `npx auth generate` (better-auth 1.7) and adapted:
 // timestamps are timezone-aware and organizations carry our tenant-level fields.
 // Regenerate and diff when upgrading better-auth.
+import { sql } from "drizzle-orm";
 import { boolean, char, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz, updatedAt } from "./_columns";
 import { orgStatus, plan } from "./enums";
@@ -101,8 +102,12 @@ export const memberships = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    // "owner" | "staff"
+    // "owner" | "admin" see every location; "location_manager" | "staff" only locationIds
     role: text("role").default("staff").notNull(),
+    locationIds: uuid("location_ids")
+      .array()
+      .default(sql`'{}'::uuid[]`)
+      .notNull(),
     createdAt: createdAt(),
   },
   (t) => [

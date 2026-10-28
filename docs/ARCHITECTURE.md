@@ -14,27 +14,69 @@ Kanal (WhatsApp / Instagram / web chat)
        -> packages/channels (gönderim, 24 saat kuralı, İYS/onay kontrolü)
 ```
 
-## Çok kiracılılık
+## Çok kiracılılık: çift kilit
 
-- Kiracıya ait her tabloda `organization_id NOT NULL` bulunur. Bu kural
-  `packages/db/test/schema.test.ts` ile testte zorunlu kılınır; global tablolar `GLOBAL_TABLES`
-  listesinde açıkça adlandırılır.
-- Kiracı verisine yalnızca `scopedDb(db, orgId)` üzerinden erişilir: okuma, güncelleme ve silme
-  sorgularına `organization_id` filtresi otomatik eklenir, eklemelerde alan otomatik doldurulur ve
-  güncellemelerde değiştirilemez.
-- Global tablolar: auth tabloları, `organizations`, `sector_groups`, `sector_templates`,
-  `prospects` (kurucunun satış hunisi) ve `audit_logs` (kiracı silinse de kalır).
+Kiracı verisi iki bağımsız kilitle korunur:
+
+1. **Uygulama kilidi:** `withTenant(ctx, (db, tx) => …)` fonksiyonundaki `db` bir `scopedDb`'dir. Her sorguya
+   `organization_id` filtresini ekler, eklemelerde bu alanı doldurur ve güncellemelerde değiştirilmesine izin vermez.
+2. **Veritabanı kilidi (RLS):** Kiracıya ait her tabloda `ENABLE` ve `FORCE ROW LEVEL SECURITY` açıktır.
+   `withTenant` bir transaction açar ve `set_config('app.current_org_id', …, true)` ile
+   `set_config('app.location_scope', …, true)` değerlerini ayarlar. Bu ayarlar yalnızca o transaction'a
+   özeldir; bağlantı havuza döndüğünde sıfırlanır. Bağlam ayarlanmamışsa sorgu satır döndürmez,
+   yazma işlemi de reddedilir.
+
+Policy'ler `migrations/0003_row_level_security.sql` dosyasındadır ve iki fonksiyona dayanır:
+`app_current_org_id()` ve `app_location_allowed(location_id)`.
+
+### Veritabanı rolleri
+
+| Rol          | Bağlantı                     | Yetki                                                                                                                            |
+| ------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `app_user`   | `DATABASE_URL` (web, worker) | Tabloların sahibi değil, BYPASSRLS yok. Global tablolarda salt okunur, `prospects` erişimi yok, `audit_logs` yalnızca ekleme     |
+| `app_system` | `DATABASE_URL_SYSTEM`        | BYPASSRLS. Yalnızca `withSystemAccess(reason, fn)` kullanır; her kullanım aynı transaction içinde `audit_logs` tablosuna yazılır |
+| `app_owner`  | `DATABASE_URL_MIGRATE`       | Tabloların sahibi; migration'lar ve şablon importu. FORCE nedeniyle kiracı satırlarını o da göremez                              |
+
+Lokalde roller `pnpm db:setup-roles` ile oluşturulur. **Neon'da** aynı roller konsoldan bir kez,
+production şifreleriyle oluşturulmalıdır (`CREATE ROLE app_user LOGIN …`, `CREATE ROLE app_system LOGIN BYPASSRLS …`).
+Neon'un role BYPASSRLS yetkisi verip vermediği production kurulumunda doğrulanmalıdır.
+
+### RLS dışındaki tablolar
+
+- **Global** (salt okunur katalog ve platform verisi): `sector_groups`, `sector_templates`, `plans`,
+  `prospects` ve auth tabloları.
+- **Better Auth'un kiracı bağlamı olmadan okuduğu tablolar:** `memberships`, `invitations` ve `organizations`.
+- **`audit_logs`:** RLS altındadır. Kiracı kendi kayıtlarını okuyup ekleyebilir; platform düzeyindeki
+  kayıtlar (`organization_id` null) yalnızca sistem rolüyle görülebilir.
+
+`packages/db/test/schema.test.ts` testi, kiracı tablolarından birinde RLS açık ve FORCE edilmiş
+değilse başarısız olur.
+
+## Şubeler (locations)
+
+- Her organizasyon "Ana şube" ile oluşturulur. Şube seçici yalnızca 2 veya daha fazla şube varsa görünür.
+- **Şubeye bağlı tablolar:**
+  - Zorunlu: `channel_connections`, `conversations`, `appointments`, `leads`.
+  - Opsiyonel: `catalog_items`, `knowledge_sources`, `knowledge_chunks`, `metric_events`, `trial_reports`.
+    `location_id` null ise kayıt tüm organizasyon için geçerlidir; `trial_reports` için null, zincir özet raporu demektir.
+  - `messages` tablosu kapsamını bağlı olduğu konuşmadan alır.
+- `business_profiles` marka düzeyinde kalır. Adres, çalışma saatleri, saat dilimi ve telefon şubededir.
+- **Roller:** `owner` ve `admin` tüm şubeleri görür. `location_manager` ve `staff` yalnızca
+  `memberships.location_ids` içindeki şubeleri görür; bu kural RLS ile uygulanır. Bir şube silinirse
+  ID'si bu dizilerden bir trigger ile çıkarılır.
+- **Faturalama** şube başınadır: `plans.included_locations`, `plans.extra_location_price_minor`, `subscriptions.location_count`.
 
 ## Kimlik doğrulama ve roller
 
 - Better Auth (e-posta/şifre), `organization` ve `admin` eklentileriyle kullanılır.
   Yapılandırma `apps/web/src/lib/auth.ts` dosyasındadır.
-- **İşletme rolleri** (`memberships.role`): `owner` ve `staff`.
+- **İşletme rolleri** (`memberships.role`): `owner`, `admin`, `location_manager`, `staff`.
 - **Platform rolü** (`users.role`): `founder`, `/admin` sayfasını açar. Kayıt sırasında
   `FOUNDER_EMAILS` listesindeki adreslere atanır.
 - `src/proxy.ts` yalnızca çerez varlığına bakan iyimser bir kontrol yapar. Asıl yetki kontrolü
   sunucuda `src/lib/session.ts` içindeki DAL'dadır (`requireUser`, `requireOrganization`, `requireFounder`).
-- Bir organizasyon oluşturulduğunda 7 günlük deneme süresi başlar (`trial_ends_at`).
+- Bir organizasyon oluşturulduğunda 7 günlük deneme süresi başlar (`trial_ends_at`) ve "Ana şube" açılır.
+- `requireOrganization()` oturumdan `TenantContext` üretir: organizasyon ve rolden türetilen şube kapsamı.
 
 ## Web (Next.js 16)
 

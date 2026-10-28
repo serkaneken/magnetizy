@@ -15,7 +15,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "db:import-templates": "tsx --env-file-if-exists=../../.env scripts/import-templates.ts"
+    "db:import-templates": "tsx --env-file-if-exists=../../.env scripts/import-templates.ts",
+    "db:setup-roles": "tsx --env-file-if-exists=../../.env scripts/setup-roles.ts"
   },
   "dependencies": {
     "@ai-asistan/shared": "workspace:*",

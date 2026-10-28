@@ -1,6 +1,7 @@
 import { boolean, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz, updatedAt } from "./_columns";
 import { organizationId } from "./_tenant";
+import { locationId } from "./locations";
 import { catalogItems } from "./business";
 import { contacts } from "./contacts";
 import { conversations } from "./conversations";
@@ -11,6 +12,7 @@ export const appointments = pgTable(
   {
     id: id(),
     organizationId: organizationId(),
+    locationId: locationId(),
     contactId: uuid("contact_id")
       .notNull()
       .references(() => contacts.id, { onDelete: "cascade" }),
@@ -29,7 +31,10 @@ export const appointments = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("appointments_org_starts_idx").on(t.organizationId, t.startsAt)],
+  (t) => [
+    index("appointments_org_starts_idx").on(t.organizationId, t.startsAt),
+    index("appointments_location_starts_idx").on(t.locationId, t.startsAt),
+  ],
 );
 
 export const leads = pgTable(
@@ -37,6 +42,7 @@ export const leads = pgTable(
   {
     id: id(),
     organizationId: organizationId(),
+    locationId: locationId(),
     contactId: uuid("contact_id")
       .notNull()
       .references(() => contacts.id, { onDelete: "cascade" }),

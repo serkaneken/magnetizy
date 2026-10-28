@@ -16,6 +16,8 @@ export const subscriptions = pgTable(
     currency: char("currency", { length: 3 }).default("TRY").notNull(),
     currentPeriodStart: timestamptz("current_period_start"),
     currentPeriodEnd: timestamptz("current_period_end"),
+    // Billed per location (see plans.includedLocations)
+    locationCount: integer("location_count").default(1).notNull(),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false).notNull(),
     // Start of the 30-day unconditional refund window
     firstPaidAt: timestamptz("first_paid_at"),

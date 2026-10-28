@@ -16,7 +16,8 @@
     "db:generate": "pnpm --filter @ai-asistan/db db:generate",
     "db:migrate": "pnpm --filter @ai-asistan/db db:migrate",
     "db:studio": "pnpm --filter @ai-asistan/db db:studio",
-    "db:import-templates": "pnpm --filter @ai-asistan/db db:import-templates"
+    "db:import-templates": "pnpm --filter @ai-asistan/db db:import-templates",
+    "db:setup-roles": "pnpm --filter @ai-asistan/db db:setup-roles"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

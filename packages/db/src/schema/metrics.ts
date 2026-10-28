@@ -7,11 +7,12 @@ import {
   real,
   text,
   timestamp,
-  uniqueIndex,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz } from "./_columns";
 import { organizationId } from "./_tenant";
+import { optionalLocationId } from "./locations";
 import { trialReportKind } from "./enums";
 
 /** Append-only event stream used to measure the trial "carrot". */
@@ -20,6 +21,7 @@ export const metricEvents = pgTable(
   {
     id: id(),
     organizationId: organizationId(),
+    locationId: optionalLocationId(),
     type: text("type").notNull(),
     occurredAt: timestamp("occurred_at", { withTimezone: true }).defaultNow().notNull(),
     conversationId: uuid("conversation_id"),
@@ -37,6 +39,8 @@ export const trialReports = pgTable(
   {
     id: id(),
     organizationId: organizationId(),
+    // null = chain-wide summary report
+    locationId: optionalLocationId(),
     kind: trialReportKind("kind").notNull(),
     periodStart: timestamptz("period_start").notNull(),
     periodEnd: timestamptz("period_end").notNull(),
@@ -47,5 +51,9 @@ export const trialReports = pgTable(
     sentAt: timestamptz("sent_at"),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("trial_reports_org_kind_uq").on(t.organizationId, t.kind)],
+  (t) => [
+    unique("trial_reports_org_location_kind_uq")
+      .on(t.organizationId, t.locationId, t.kind)
+      .nullsNotDistinct(),
+  ],
 );
