@@ -1,2 +1,2 @@
-// Engine business logic: messaging, automation, founder (Sprint 1+).
+// Engine business logic. Import engines by subpath, e.g. "@ai-asistan/engines/onboarding".
 export {};

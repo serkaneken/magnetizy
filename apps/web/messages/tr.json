@@ -38,10 +38,91 @@
     "title": "Merhaba, {name}",
     "trialDaysLeft": "{days, plural, =0 {Denemenin son günü} one {Denemede # gün kaldı} other {Denemede # gün kaldı}}",
     "nextStepLabel": "Sıradaki adım",
-    "nextStepTitle": "Sektörünü seç",
-    "nextStepDescription": "Asistanını senin işine göre hazırlayalım. 30 saniye sürer.",
-    "nextStepCta": "Sektörümü seç",
-    "comingSoon": "Yakında"
+    "comingSoon": "Yakında",
+    "steps": {
+      "sector": {
+        "title": "Sektörünü seç",
+        "description": "Asistanını senin işine göre hazırlayalım. 30 saniye sürer.",
+        "cta": "Sektörümü seç"
+      },
+      "details": {
+        "title": "İşletme bilgilerini gir",
+        "description": "Adres, çalışma saatleri ve fiyatlar. Asistan müşterilerine yalnızca buradaki bilgileri söyler.",
+        "cta": "Bilgileri gir"
+      },
+      "knowledge": {
+        "title": "Bilgi bankasını doldur",
+        "description": "Web siten veya sık sorulan sorular, asistanın daha çok soruyu cevaplamasını sağlar.",
+        "cta": "Bilgi ekle"
+      },
+      "channel": {
+        "title": "Kanal bağla",
+        "description": "Web sitene sohbet kutusu ekle veya WhatsApp numaranı bağla.",
+        "cta": "Kanal bağla"
+      },
+      "test": {
+        "title": "Asistanı dene",
+        "description": "Bir müşteri gibi soru sor, cevaplarını gör.",
+        "cta": "Test sohbetini aç"
+      }
+    },
+    "setupDone": "Kurulum tamam. Asistanın müşterilerine cevap vermeye hazır."
+  },
+  "Wizard": {
+    "progress": "Adım {current}/{total}",
+    "back": "Geri",
+    "save": "Kaydet ve devam et",
+    "sectorTitle": "İşletmen hangi sektörde?",
+    "sectorDescription": "Seçtiğin sektöre göre asistanın neyi bilmesi gerektiğini biz ayarlarız. Sonra değiştirebilirsin.",
+    "selected": "Seçili",
+    "detailsTitle": "İşletme bilgileri",
+    "detailsDescription": "Asistan fiyat, saat ve adresi yalnızca buradan söyler; uydurmaz.",
+    "contactSection": "Adres ve iletişim",
+    "address": "Açık adres",
+    "addressPlaceholder": "Örn. Bağdat Cad. No: 10, Kadıköy",
+    "city": "Şehir",
+    "phone": "Telefon",
+    "hoursSection": "Çalışma saatleri",
+    "closed": "Kapalı",
+    "opens": "Açılış",
+    "closes": "Kapanış",
+    "days": {
+      "mon": "Pazartesi",
+      "tue": "Salı",
+      "wed": "Çarşamba",
+      "thu": "Perşembe",
+      "fri": "Cuma",
+      "sat": "Cumartesi",
+      "sun": "Pazar"
+    },
+    "servicesSection": "Hizmetler ve fiyatlar",
+    "servicesHint": "Fiyatı boş bırakırsan asistan fiyat sorulduğunda soruyu sana aktarır.",
+    "serviceName": "Hizmet",
+    "servicePrice": "Fiyat (TL)",
+    "serviceDuration": "Süre (dk)",
+    "addService": "Hizmet ekle",
+    "removeService": "Kaldır",
+    "toneSection": "Asistan nasıl konuşsun?",
+    "tones": {
+      "friendly": "Samimi",
+      "professional": "Profesyonel",
+      "formal": "Resmi"
+    },
+    "toneExamples": {
+      "friendly": "\"Merhaba! Tabii, yarın 14:00 sana uyar mı?\"",
+      "professional": "\"Merhaba, yarın saat 14:00 için uygunluğumuz var.\"",
+      "formal": "\"İyi günler. Yarın saat 14.00 için randevu oluşturabiliriz.\""
+    },
+    "errors": {
+      "invalid": "Lütfen işaretli alanları kontrol edin.",
+      "address": "Açık adresi yazın (en az 5 karakter).",
+      "city": "Şehri yazın.",
+      "phone": "Geçerli bir telefon numarası yazın.",
+      "hours": "{day} için kapanış saati açılıştan sonra olmalı.",
+      "services": "En az bir hizmet ekleyin.",
+      "service": "{row}. satırı kontrol edin: hizmet adı gerekli, fiyat sayı olmalı (örn. 350 veya 1.250,50).",
+      "templateNotSelectable": "Bu sektör şu an seçilemiyor. Başka bir sektör seçin."
+    }
   },
   "Admin": {
     "title": "Kurucu paneli",

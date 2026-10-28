@@ -1,7 +1,11 @@
+import { withTenant } from "@ai-asistan/db";
+import { getOnboardingProgress, nextOnboardingStep } from "@ai-asistan/engines/onboarding";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "@/i18n/navigation";
+import { STEP_PATHS } from "@/lib/onboarding";
 import { requireOrganization } from "@/lib/session";
 import { trialDaysLeft } from "@/lib/trial";
 
@@ -15,8 +19,14 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   const t = await getTranslations("Dashboard");
-  const { session, organization } = await requireOrganization();
+  const { session, organization, tenant } = await requireOrganization();
   const daysLeft = organization.trialEndsAt ? trialDaysLeft(organization.trialEndsAt) : null;
+  // Setup is for members who manage the whole business
+  const canSetUp = tenant.locationScope === "all";
+  const step = canSetUp
+    ? nextOnboardingStep(await withTenant(tenant, (db) => getOnboardingProgress(db)))
+    : null;
+  const href = step ? STEP_PATHS[step] : undefined;
 
   return (
     <div className="grid gap-6">
@@ -29,20 +39,32 @@ async function Dashboard() {
       </div>
 
       {/* "I'm feeling lucky": exactly one next action */}
-      <Card>
-        <CardHeader>
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {t("nextStepLabel")}
-          </p>
-          <CardTitle className="text-lg">{t("nextStepTitle")}</CardTitle>
-          <CardDescription>{t("nextStepDescription")}</CardDescription>
-        </CardHeader>
-        <CardFooter className="gap-3">
-          {/* Enabled once the onboarding wizard ships (Sprint 1) */}
-          <Button disabled>{t("nextStepCta")}</Button>
-          <span className="text-sm text-muted-foreground">{t("comingSoon")}</span>
-        </CardFooter>
-      </Card>
+      {step ? (
+        <Card>
+          <CardHeader>
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              {t("nextStepLabel")}
+            </p>
+            <CardTitle className="text-lg">{t(`steps.${step}.title`)}</CardTitle>
+            <CardDescription>{t(`steps.${step}.description`)}</CardDescription>
+          </CardHeader>
+          <CardFooter className="gap-3">
+            {href ? (
+              <Link href={href} className={buttonVariants()}>
+                {t(`steps.${step}.cta`)}
+              </Link>
+            ) : (
+              <>
+                {/* Screens for the later steps ship with the rest of Sprint 1 */}
+                <Button disabled>{t(`steps.${step}.cta`)}</Button>
+                <span className="text-sm text-muted-foreground">{t("comingSoon")}</span>
+              </>
+            )}
+          </CardFooter>
+        </Card>
+      ) : (
+        canSetUp && <p className="text-muted-foreground">{t("setupDone")}</p>
+      )}
     </div>
   );
 }

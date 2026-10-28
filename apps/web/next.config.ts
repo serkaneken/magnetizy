@@ -6,7 +6,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  transpilePackages: ["@ai-asistan/db", "@ai-asistan/shared"],
+  transpilePackages: ["@ai-asistan/db", "@ai-asistan/engines", "@ai-asistan/shared"],
   turbopack: {
     rules: {
       "*.css": {

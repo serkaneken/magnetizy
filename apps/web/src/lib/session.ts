@@ -2,20 +2,22 @@ import "server-only";
 import { getDb, locationScopeFor, schema, type TenantContext } from "@ai-asistan/db";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import type { Locale } from "@ai-asistan/shared";
 import { redirect } from "@/i18n/navigation";
 import { getLocale } from "next-intl/server";
 import { auth } from "./auth";
 import { FOUNDER_ROLE } from "./permissions";
 
 // Data Access Layer: every server-side auth decision goes through these helpers.
+// Server Actions can't read the locale from the route, so they pass it in explicitly.
 
 export async function getSession() {
   return auth.api.getSession({ headers: await headers() });
 }
 
-export async function requireUser() {
+export async function requireUser(locale?: Locale) {
   const session = await getSession();
-  if (!session) return redirect({ href: "/sign-in", locale: await getLocale() });
+  if (!session) return redirect({ href: "/sign-in", locale: locale ?? (await getLocale()) });
   return session;
 }
 
@@ -29,10 +31,10 @@ export async function requireFounder() {
  * Signed-in member of an active organization, plus the tenant context to pass to
  * withTenant(). Sends users without an organization to create one.
  */
-export async function requireOrganization() {
-  const session = await requireUser();
+export async function requireOrganization(explicitLocale?: Locale) {
+  const session = await requireUser(explicitLocale);
   const orgId = session.session.activeOrganizationId;
-  const locale = await getLocale();
+  const locale = explicitLocale ?? (await getLocale());
   if (!orgId) return redirect({ href: "/onboarding/create-org", locale });
 
   // organizations and memberships are outside RLS (Better Auth reads them without a tenant)
@@ -48,4 +50,13 @@ export async function requireOrganization() {
     locationScope: locationScopeFor(row.membership.role, row.membership.locationIds),
   };
   return { session, organization: row.organization, membership: row.membership, tenant };
+}
+
+/** Members who configure the whole business (owner, admin); others go back to the dashboard. */
+export async function requireOrganizationManager(locale?: Locale) {
+  const org = await requireOrganization(locale);
+  if (org.tenant.locationScope !== "all") {
+    return redirect({ href: "/dashboard", locale: locale ?? (await getLocale()) });
+  }
+  return org;
 }

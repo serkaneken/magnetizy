@@ -4,11 +4,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./onboarding": "./src/onboarding/index.ts",
+    "./onboarding/schemas": "./src/onboarding/schemas.ts",
+    "./onboarding/steps": "./src/onboarding/steps.ts"
   },
   "scripts": {
-    "lint": "eslint src",
+    "lint": "eslint src test",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@ai-asistan/db": "workspace:*",
+    "@ai-asistan/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "zod": "4.6.7"
   }
 }

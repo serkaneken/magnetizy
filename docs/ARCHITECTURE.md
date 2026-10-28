@@ -78,6 +78,21 @@ değilse başarısız olur.
 - Bir organizasyon oluşturulduğunda 7 günlük deneme süresi başlar (`trial_ends_at`) ve "Ana şube" açılır.
 - `requireOrganization()` oturumdan `TenantContext` üretir: organizasyon ve rolden türetilen şube kapsamı.
 
+## Onboarding sihirbazı
+
+- Adımlar sırasıyla: sektör → işletme bilgileri → bilgi bankası → kanal → test sohbeti
+  (`packages/engines/src/onboarding/steps.ts`). İlerleme ayrı bir alanda tutulmaz, veriden türetilir
+  (`getOnboardingProgress`). Dashboard her zaman yalnızca ilk eksik adımı gösterir; ileri adımlar açılamaz.
+- Yalnızca `owner` ve `admin` sihirbazı açabilir (`requireOrganizationManager`).
+- Seçilebilen şablonlar şimdilik yalnızca Motor 1'inkiler (26 şablon).
+- İşletme bilgileri adımı adres, telefon ve çalışma saatlerini birincil şubeye ("Ana şube"), üslubu
+  `business_profiles` tablosuna, hizmetleri de organizasyon geneli `catalog_items` olarak yazar.
+  Bu form organizasyon genelindeki kataloğun tamamını düzenlediği için kayıtta katalog baştan yazılır.
+- Fiyatlar Türkçe ya da İngilizce yazımla girilebilir (`1.250,50`, `1250.50`). Fiyatı boş olan hizmet
+  için asistan fiyat sorusunu insana aktarır.
+- Server Action'lar dili rotadan okuyamadığı için (`next/root-params`) dili istemciden argüman olarak alır
+  ve zod ile doğrular.
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan

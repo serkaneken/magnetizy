@@ -38,10 +38,91 @@
     "title": "Hello, {name}",
     "trialDaysLeft": "{days, plural, =0 {Last day of your trial} one {# day left in your trial} other {# days left in your trial}}",
     "nextStepLabel": "Next step",
-    "nextStepTitle": "Pick your sector",
-    "nextStepDescription": "Let's tailor your assistant to your business. Takes 30 seconds.",
-    "nextStepCta": "Pick my sector",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "steps": {
+      "sector": {
+        "title": "Choose your sector",
+        "description": "Let's tailor your assistant to your business. Takes 30 seconds.",
+        "cta": "Choose my sector"
+      },
+      "details": {
+        "title": "Add your business details",
+        "description": "Address, opening hours and prices. The assistant only tells customers what you enter here.",
+        "cta": "Add details"
+      },
+      "knowledge": {
+        "title": "Fill your knowledge base",
+        "description": "Your website or FAQs let the assistant answer more questions.",
+        "cta": "Add knowledge"
+      },
+      "channel": {
+        "title": "Connect a channel",
+        "description": "Add a chat box to your website or connect your WhatsApp number.",
+        "cta": "Connect a channel"
+      },
+      "test": {
+        "title": "Try your assistant",
+        "description": "Ask a question like a customer would and see the answer.",
+        "cta": "Open test chat"
+      }
+    },
+    "setupDone": "Setup complete. Your assistant is ready to answer customers."
+  },
+  "Wizard": {
+    "progress": "Step {current} of {total}",
+    "back": "Back",
+    "save": "Save and continue",
+    "sectorTitle": "Which sector is your business in?",
+    "sectorDescription": "We set up what your assistant needs to know for your sector. You can change it later.",
+    "selected": "Selected",
+    "detailsTitle": "Business details",
+    "detailsDescription": "The assistant only quotes prices, hours and the address from here; it never makes them up.",
+    "contactSection": "Address and contact",
+    "address": "Street address",
+    "addressPlaceholder": "e.g. 10 Bagdat St, Kadikoy",
+    "city": "City",
+    "phone": "Phone",
+    "hoursSection": "Opening hours",
+    "closed": "Closed",
+    "opens": "Opens",
+    "closes": "Closes",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "servicesSection": "Services and prices",
+    "servicesHint": "Leave the price empty and the assistant hands price questions over to you.",
+    "serviceName": "Service",
+    "servicePrice": "Price (TRY)",
+    "serviceDuration": "Duration (min)",
+    "addService": "Add service",
+    "removeService": "Remove",
+    "toneSection": "How should the assistant talk?",
+    "tones": {
+      "friendly": "Friendly",
+      "professional": "Professional",
+      "formal": "Formal"
+    },
+    "toneExamples": {
+      "friendly": "\"Hi! Sure, does 2 pm tomorrow work for you?\"",
+      "professional": "\"Hello, we have availability tomorrow at 2 pm.\"",
+      "formal": "\"Good afternoon. We can book you in tomorrow at 2 pm.\""
+    },
+    "errors": {
+      "invalid": "Please check the highlighted fields.",
+      "address": "Enter the street address (at least 5 characters).",
+      "city": "Enter the city.",
+      "phone": "Enter a valid phone number.",
+      "hours": "On {day}, closing time must be after opening time.",
+      "services": "Add at least one service.",
+      "service": "Check row {row}: the service needs a name and the price must be a number (e.g. 350 or 1,250.50).",
+      "templateNotSelectable": "This sector can't be chosen right now. Pick another one."
+    }
   },
   "Admin": {
     "title": "Founder panel",
