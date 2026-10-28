@@ -384,6 +384,51 @@
       "data": "Veriler AB'de (Frankfurt) tutulur."
     }
   },
+  "PublicChat": {
+    "chatTitle": "Bize yazın",
+    "chatSubtitle": "Genelde birkaç saniye içinde cevap veriyoruz.",
+    "placeholder": "Mesajınızı yazın…",
+    "send": "Gönder",
+    "greeting": "Merhaba! {name} adına buradayım. Fiyat, çalışma saatleri ya da randevu için yazabilirsiniz.",
+    "suggestions": ["Fiyatlarınız nedir?", "Bugün açık mısınız?", "Randevu almak istiyorum"],
+    "rateLimited": "Çok fazla mesaj gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.",
+    "error": "Mesaj gönderilemedi. Lütfen tekrar deneyin.",
+    "privacy": "Lütfen kart veya kimlik bilgisi paylaşmayın.",
+    "hours": "Çalışma saatleri",
+    "closed": "Kapalı",
+    "services": "Hizmetler ve fiyatlar",
+    "contact": "İletişim",
+    "directions": "Yol tarifi al",
+    "call": "Ara",
+    "openNow": "Şu an açık",
+    "closedNow": "Şu an kapalı",
+    "poweredBy": "AI Asistan ile çalışır",
+    "notFound": "Bu sohbet bulunamadı.",
+    "days": {
+      "mon": "Pazartesi",
+      "tue": "Salı",
+      "wed": "Çarşamba",
+      "thu": "Perşembe",
+      "fri": "Cuma",
+      "sat": "Cumartesi",
+      "sun": "Pazar"
+    },
+    "priceOnRequest": "Fiyat için sorun"
+  },
+  "Channel": {
+    "title": "Asistanını müşterilerine aç",
+    "description": "Web sitene sohbet kutusu ekle ya da sitesi olmayanlar için hazırladığımız sayfayı paylaş.",
+    "create": "Sohbet kutumu oluştur",
+    "pageTitle": "Hazır işletme sayfan",
+    "pageText": "Siten yoksa bu linki kullan: adın, adresin, saatlerin, fiyatların ve sohbet bir arada. Instagram profiline, Google işletme kaydına ve kartvizitine koyabilirsin.",
+    "open": "Sayfayı aç",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "widgetTitle": "Web sitene ekle",
+    "widgetText": "Bu satırı sitenin </body> etiketinden hemen önce yapıştır. Sağ altta sohbet balonu çıkar.",
+    "soon": "Yakında: WhatsApp ve Instagram bağlantısı, ve AI ile senin için hazırlanan web sitesi.",
+    "done": "Kurulumu bitir"
+  },
   "Admin": {
     "title": "Komuta merkezi",
     "nav": {

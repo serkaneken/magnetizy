@@ -134,7 +134,55 @@ test("try the assistant: it never breaks and explains every handover", async ({ 
   await expect(page.getByText("4111 1111 1111 1111")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Devam et" }).click();
-  await expect(page.getByRole("button", { name: "Kanal bağla" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Kanal bağla" })).toBeVisible();
+});
+
+test("go live: a public business page and a widget for any website", async ({ page, browser }) => {
+  await signUpWithOrganization(page);
+  await completeDetails(page);
+  await page.goto("/tr/onboarding/knowledge");
+  await page.getByRole("tab", { name: "Metin yaz" }).click();
+  await page.getByLabel("Başlık").fill("SSS");
+  await page.getByLabel("Metin").fill("Otoparkımız binanın arkasında ve ücretsizdir.");
+  await page.getByRole("button", { name: "Metni ekle" }).click();
+  await page.goto("/tr/onboarding/test");
+  await page.getByRole("button", { name: "Bugün açık mısınız?" }).click();
+  await expect(page.getByTestId("chat-assistant")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("link", { name: "Devam et" }).click();
+
+  await page.getByRole("link", { name: "Kanal bağla" }).click();
+  await expect(page).toHaveURL(/\/tr\/onboarding\/channel$/);
+  await page.getByRole("button", { name: "Sohbet kutumu oluştur" }).click();
+  const pageUrl = (await page.getByTestId("page-url").textContent())!;
+  const key = /\/c\/([A-Za-z0-9_-]{24})$/.exec(pageUrl)![1]!;
+  await page.getByRole("link", { name: "Kurulumu bitir" }).click();
+  await expect(page.getByText("Kurulum tamam.")).toBeVisible();
+
+  // A visitor who is not signed in, on the hosted page
+  const visitor = await browser.newPage();
+  await visitor.goto(`/tr/c/${key}`);
+  await expect(visitor.getByRole("heading", { name: "Yıldız Kuaför" })).toBeVisible();
+  await expect(visitor.getByText("Saç kesimi")).toBeVisible();
+  await expect(visitor.getByText("Pazartesi")).toBeVisible();
+  await visitor.getByLabel("Mesajınızı yazın…").fill("Otopark var mı?");
+  await visitor.getByRole("button", { name: "Gönder" }).click();
+  await expect(visitor.getByTestId("public-assistant")).toBeVisible({ timeout: 30_000 });
+  // Guardrail decisions and sources are for the owner only
+  await expect(visitor.getByText(/İşletmeye aktarıldı|Asistan cevapladı/)).toHaveCount(0);
+
+  // The same chat embedded on someone else's website through the widget
+  await visitor.setContent(
+    `<html><body><h1>Salonun kendi sitesi</h1><script src="${new URL(pageUrl).origin}/widget.js" data-key="${key}" data-lang="tr"></script></body></html>`,
+  );
+  await visitor.getByRole("button", { name: "Sohbeti aç" }).click();
+  const widget = visitor.frameLocator('iframe[title="Sohbet"]');
+  await expect(widget.getByText("Yıldız Kuaför", { exact: true })).toBeVisible();
+  await expect(widget.getByText("Otopark var mı?")).toBeVisible();
+
+  // Unknown keys show the not-found page (streamed, so the status code stays 200)
+  await visitor.goto("/tr/c/AAAAAAAAAAAAAAAAAAAAAAAA");
+  await expect(visitor.getByText("could not be found")).toBeVisible();
+  await visitor.close();
 });
 
 test("later steps cannot be opened before the sector is chosen", async ({ page }) => {

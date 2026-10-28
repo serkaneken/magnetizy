@@ -50,6 +50,13 @@
       "when": 1793223910204,
       "tag": "0006_conversation_is_test",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793225655211,
+      "tag": "0007_channel_route_lookup",
+      "breakpoints": true
     }
   ]
 }

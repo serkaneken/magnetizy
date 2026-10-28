@@ -11,6 +11,7 @@ export const STEP_PATHS: Partial<Record<OnboardingStep, string>> = {
   details: "/onboarding/details",
   knowledge: "/onboarding/knowledge",
   test: "/onboarding/test",
+  channel: "/onboarding/channel",
 };
 
 /** Guards a wizard page: managers only, and no skipping ahead of the next unfinished step. */

@@ -161,6 +161,26 @@ handoffReason, sourceIds }`. API çıktıyı şemaya zorlar, zod ile bizim taraf
 Claude çağrıları resmi `@anthropic-ai/sdk` ile yapılır (planda Vercel AI SDK geçiyordu). Sağlayıcıdan
 bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 
+## Web sohbet ve işletme sayfası
+
+- Her şubenin bir `webchat` kanal bağlantısı olur. `external_id`, 24 karakterlik tahmin edilemez bir
+  anahtardır (`newWebchatKey`). Hem yönlendirme hem de herkese açık adres bu anahtarla yapılır.
+- **Hazır işletme sayfası** `/[locale]/c/[key]`: Sitesi olmayan işletmeler için ad, adres (yol tarifi),
+  telefon, çalışma saatleri, hizmetler ve fiyatlar ile sohbet bir arada. Veriler asistanın kullandığı
+  yapılandırılmış verinin aynısıdır.
+- **Widget** `public/widget.js`: Sitelere tek satırla eklenir. Sohbet `?embed=1` ile aynı sayfayı bir iframe
+  içinde açar; böylece işletmenin sitesi sohbeti, sohbet de siteyi etkileyemez.
+- **Yönlendirme:** Ziyaretçinin oturumu yoktur. `resolveChannelRoute("webchat", key)`, `channel_route_lookup`
+  policy'si sayesinde yalnızca o tek bağlantı satırını görür. Tenant bağlamı (`tenantForRoute`) bu
+  veritabanı sonucundan ve yalnızca o şubeyle sınırlı olarak kurulur.
+- **Ziyaretçi kimliği:** Tarayıcıda tutulan rastgele bir kimlik (`localStorage`); kişisel veri yoktur.
+- **Kötüye kullanım sınırı** (Redis): ziyaretçi başına 10 dakikada 20, IP başına saatte 60, işletme başına
+  saatte 300 mesaj.
+- **İnsana devir:** Bir konuşma işletmeye aktarıldığında (`handled_by = human`) asistan o konuşmada susar;
+  müşterinin sonraki mesajları gelen kutusunda bekler (gelen kutusu Sprint 2).
+- Bilinmeyen anahtar Next'in "not found" sayfasını gösterir. İçerik akışla geldiği için HTTP kodu 200'dür;
+  sayfa `noindex` taşır.
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan

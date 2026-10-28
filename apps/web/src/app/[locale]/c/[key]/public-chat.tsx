@@ -1,0 +1,150 @@
+"use client";
+
+import { cn } from "cn";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { loadVisitorChatAction, sendVisitorMessageAction, type PublicMessage } from "./actions";
+
+const VISITOR_KEY = "ai-asistan-visitor";
+
+/** Random id kept in this browser so a returning visitor continues the same chat. */
+function visitorId(): string {
+  try {
+    const existing = localStorage.getItem(VISITOR_KEY);
+    if (existing && /^[A-Za-z0-9_-]{16,64}$/.test(existing)) return existing;
+    const id = crypto.randomUUID().replaceAll("-", "");
+    localStorage.setItem(VISITOR_KEY, id);
+    return id;
+  } catch {
+    // Storage blocked (private mode, third-party iframe): the chat still works for this visit
+    return crypto.randomUUID().replaceAll("-", "");
+  }
+}
+
+export function PublicChat({
+  chatKey,
+  businessName,
+  compact,
+}: {
+  chatKey: string;
+  businessName: string;
+  compact?: boolean;
+}) {
+  const t = useTranslations("PublicChat");
+  const locale = useLocale();
+  const [visitor, setVisitor] = useState<string | null>(null);
+  const [messages, setMessages] = useState<PublicMessage[]>([]);
+  const [text, setText] = useState("");
+  const [notice, setNotice] = useState<"rateLimited" | "error" | null>(null);
+  const [pending, startTransition] = useTransition();
+  const endRef = useRef<HTMLDivElement>(null);
+  const suggestions = t.raw("suggestions") as string[];
+
+  useEffect(() => {
+    const id = visitorId();
+    // The visitor can type once their earlier messages (if any) are loaded
+    loadVisitorChatAction(chatKey, id).then((r) => {
+      setVisitor(id);
+      if ("messages" in r) setMessages(r.messages);
+    });
+  }, [chatKey]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [messages, pending]);
+
+  function send(message: string) {
+    if (!visitor || !message.trim()) return;
+    setText("");
+    setNotice(null);
+    // Show the visitor's message right away; the server's list replaces it
+    setMessages((m) => [...m, { id: `pending-${m.length}`, role: "customer", content: message }]);
+    startTransition(async () => {
+      const result = await sendVisitorMessageAction(chatKey, visitor, locale, message);
+      if ("messages" in result) setMessages(result.messages);
+      else setNotice(result.error === "rate_limited" ? "rateLimited" : "error");
+    });
+  }
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    send(text);
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex min-h-0 flex-col bg-background",
+        compact ? "h-full" : "h-[32rem] rounded-2xl ring-1 ring-foreground/10",
+      )}
+    >
+      <div className="border-b bg-brand px-4 py-3 text-brand-foreground">
+        <p className="font-medium">{compact ? businessName : t("chatTitle")}</p>
+        <p className="text-xs opacity-80">{t("chatSubtitle")}</p>
+      </div>
+
+      <div aria-live="polite" className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3">
+        <p className="max-w-[85%] rounded-2xl bg-muted px-3 py-2 text-sm">
+          {t("greeting", { name: businessName })}
+        </p>
+        {messages.length === 0 && (
+          <div className="flex flex-wrap gap-2">
+            {suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                disabled={pending || !visitor}
+                onClick={() => send(s)}
+                className="rounded-full px-3 py-1 text-xs ring-1 ring-brand/40 hover:bg-brand/10 disabled:opacity-50"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+        {messages.map((m) => (
+          <p
+            key={m.id}
+            data-testid={`public-${m.role}`}
+            className={cn(
+              "max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line",
+              m.role === "customer" ? "justify-self-end bg-brand text-brand-foreground" : "bg-muted",
+            )}
+          >
+            {m.content}
+          </p>
+        ))}
+        {pending && <p className="animate-pulse text-sm text-muted-foreground">…</p>}
+        <div ref={endRef} />
+      </div>
+
+      {notice && (
+        <p role="status" className="px-3 text-xs text-destructive">
+          {t(notice)}
+        </p>
+      )}
+      <form onSubmit={onSubmit} className="flex gap-2 border-t p-3">
+        <Input
+          aria-label={t("placeholder")}
+          placeholder={t("placeholder")}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={1000}
+          disabled={!visitor}
+        />
+        <Button
+          type="submit"
+          disabled={pending || !text.trim() || !visitor}
+          className="bg-brand text-brand-foreground hover:bg-brand/90"
+        >
+          {t("send")}
+        </Button>
+      </form>
+      <p className="px-3 pb-2 text-center text-[10px] text-muted-foreground">
+        {t("privacy")} · {t("poweredBy")}
+      </p>
+    </div>
+  );
+}

@@ -384,6 +384,51 @@
       "data": "Data stored in the EU (Frankfurt)."
     }
   },
+  "PublicChat": {
+    "chatTitle": "Message us",
+    "chatSubtitle": "We usually reply within seconds.",
+    "placeholder": "Type your message…",
+    "send": "Send",
+    "greeting": "Hi! I'm here for {name}. Ask about prices, opening hours or bookings.",
+    "suggestions": ["What are your prices?", "Are you open today?", "I'd like to book"],
+    "rateLimited": "Too many messages. Please try again in a few minutes.",
+    "error": "The message could not be sent. Please try again.",
+    "privacy": "Please don't share card or ID details.",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "services": "Services and prices",
+    "contact": "Contact",
+    "directions": "Get directions",
+    "call": "Call",
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "poweredBy": "Powered by AI Asistan",
+    "notFound": "This chat was not found.",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "priceOnRequest": "Price on request"
+  },
+  "Channel": {
+    "title": "Open your assistant to customers",
+    "description": "Add a chat box to your website, or share the ready-made page we built for businesses without one.",
+    "create": "Create my chat box",
+    "pageTitle": "Your ready-made business page",
+    "pageText": "No website? Use this link: your name, address, hours, prices and chat in one place. Put it on your Instagram profile, Google listing and business card.",
+    "open": "Open page",
+    "copy": "Copy",
+    "copied": "Copied",
+    "widgetTitle": "Add to your website",
+    "widgetText": "Paste this line right before your site's </body> tag. A chat bubble appears in the bottom right.",
+    "soon": "Coming soon: WhatsApp and Instagram, and an AI-built website for you.",
+    "done": "Finish setup"
+  },
   "Admin": {
     "title": "Command center",
     "nav": {
