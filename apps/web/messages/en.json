@@ -1,0 +1,50 @@
+{
+  "Common": {
+    "appName": "AI Assistant",
+    "signOut": "Sign out",
+    "loading": "Loading…",
+    "genericError": "Something went wrong. Please try again.",
+    "language": "Türkçe"
+  },
+  "Home": {
+    "headline": "The assistant that answers your customers, even while you sleep.",
+    "subline": "Try it free for 7 days. See what it earned you, in real money.",
+    "cta": "Start free trial",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in"
+  },
+  "Auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create your account",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "signInCta": "Sign in",
+    "signUpCta": "Create account",
+    "toSignUp": "No account yet? Sign up",
+    "toSignIn": "Already have an account? Sign in",
+    "invalidCredentials": "Wrong email or password.",
+    "emailTaken": "An account with this email already exists."
+  },
+  "Onboarding": {
+    "createOrgTitle": "What's your business called?",
+    "createOrgDescription": "Your customers will see this name. You can change it later.",
+    "orgName": "Business name",
+    "orgNamePlaceholder": "e.g. Star Hair Salon",
+    "continue": "Continue"
+  },
+  "Dashboard": {
+    "title": "Hello, {name}",
+    "trialDaysLeft": "{days, plural, =0 {Last day of your trial} one {# day left in your trial} other {# days left in your trial}}",
+    "nextStepLabel": "Next step",
+    "nextStepTitle": "Pick your sector",
+    "nextStepDescription": "Let's tailor your assistant to your business. Takes 30 seconds.",
+    "nextStepCta": "Pick my sector",
+    "comingSoon": "Coming soon"
+  },
+  "Admin": {
+    "title": "Founder panel",
+    "description": "The command center lands here in Sprint 4."
+  }
+}

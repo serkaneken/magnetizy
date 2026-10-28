@@ -1,0 +1,50 @@
+{
+  "Common": {
+    "appName": "AI Asistan",
+    "signOut": "Çıkış yap",
+    "loading": "Yükleniyor…",
+    "genericError": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+    "language": "English"
+  },
+  "Home": {
+    "headline": "İşletmen uyurken bile müşterine cevap veren asistan.",
+    "subline": "7 gün ücretsiz dene. Sana ne kazandırdığını TL olarak gör.",
+    "cta": "Ücretsiz denemeyi başlat",
+    "haveAccount": "Zaten hesabın var mı?",
+    "signIn": "Giriş yap"
+  },
+  "Auth": {
+    "signInTitle": "Giriş yap",
+    "signUpTitle": "Hesap oluştur",
+    "name": "Adın",
+    "email": "E-posta",
+    "password": "Şifre",
+    "passwordHint": "En az 8 karakter",
+    "signInCta": "Giriş yap",
+    "signUpCta": "Hesabı oluştur",
+    "toSignUp": "Hesabın yok mu? Kayıt ol",
+    "toSignIn": "Zaten hesabın var mı? Giriş yap",
+    "invalidCredentials": "E-posta veya şifre hatalı.",
+    "emailTaken": "Bu e-posta ile zaten bir hesap var."
+  },
+  "Onboarding": {
+    "createOrgTitle": "İşletmenin adı ne?",
+    "createOrgDescription": "Müşterilerin seni bu adla görecek. Sonra değiştirebilirsin.",
+    "orgName": "İşletme adı",
+    "orgNamePlaceholder": "Örn. Yıldız Kuaför",
+    "continue": "Devam"
+  },
+  "Dashboard": {
+    "title": "Merhaba, {name}",
+    "trialDaysLeft": "{days, plural, =0 {Denemenin son günü} one {Denemede # gün kaldı} other {Denemede # gün kaldı}}",
+    "nextStepLabel": "Sıradaki adım",
+    "nextStepTitle": "Sektörünü seç",
+    "nextStepDescription": "Asistanını senin işine göre hazırlayalım. 30 saniye sürer.",
+    "nextStepCta": "Sektörümü seç",
+    "comingSoon": "Yakında"
+  },
+  "Admin": {
+    "title": "Kurucu paneli",
+    "description": "Komuta merkezi Sprint 4'te burada olacak."
+  }
+}

@@ -1,0 +1,65 @@
+import "server-only";
+import { getDb } from "@ai-asistan/db";
+import * as schema from "@ai-asistan/db/schema";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { admin, organization } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
+import { FOUNDER_ROLE, orgAc, orgRoles, platformAc, platformRoles } from "./permissions";
+
+const TRIAL_DAYS = 7;
+
+function founderEmails(): Set<string> {
+  return new Set(
+    (process.env.FOUNDER_EMAILS ?? "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+export const auth = betterAuth({
+  database: drizzleAdapter(getDb(), { provider: "pg", schema }),
+  emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  advanced: { database: { generateId: "uuid" } },
+  user: { modelName: "users" },
+  session: { modelName: "sessions" },
+  account: { modelName: "accounts" },
+  verification: { modelName: "verifications" },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => ({
+          data: founderEmails().has(user.email.toLowerCase()) ? { ...user, role: FOUNDER_ROLE } : user,
+        }),
+      },
+    },
+  },
+  plugins: [
+    admin({ ac: platformAc, roles: platformRoles, adminRoles: [FOUNDER_ROLE], defaultRole: "user" }),
+    organization({
+      ac: orgAc,
+      roles: orgRoles,
+      creatorRole: "owner",
+      schema: {
+        organization: { modelName: "organizations" },
+        member: { modelName: "memberships" },
+        invitation: { modelName: "invitations" },
+      },
+      organizationHooks: {
+        afterCreateOrganization: async ({ organization: org }) => {
+          const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+          await getDb()
+            .update(schema.organizations)
+            .set({ trialEndsAt })
+            .where(eq(schema.organizations.id, org.id));
+        },
+      },
+    }),
+    // Must stay last: lets Server Actions set auth cookies
+    nextCookies(),
+  ],
+});
+
+export type Session = typeof auth.$Infer.Session;
