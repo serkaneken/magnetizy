@@ -6,6 +6,8 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -49,6 +51,9 @@
 }
 
 :root {
+  /* Brand accent for the marketing site: green for "caught customers" and earned money */
+  --brand: oklch(0.6 0.15 160);
+  --brand-foreground: oklch(0.99 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -84,6 +89,8 @@
 }
 
 .dark {
+  --brand: oklch(0.72 0.15 160);
+  --brand-foreground: oklch(0.15 0 0);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

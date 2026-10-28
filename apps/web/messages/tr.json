@@ -6,13 +6,6 @@
     "genericError": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     "language": "English"
   },
-  "Home": {
-    "headline": "İşletmen uyurken bile müşterine cevap veren asistan.",
-    "subline": "7 gün ücretsiz dene. Sana ne kazandırdığını TL olarak gör.",
-    "cta": "Ücretsiz denemeyi başlat",
-    "haveAccount": "Zaten hesabın var mı?",
-    "signIn": "Giriş yap"
-  },
   "Auth": {
     "signInTitle": "Giriş yap",
     "signUpTitle": "Hesap oluştur",
@@ -215,6 +208,181 @@
     "piiMasked": "Mesajdaki kart/kimlik bilgisi gizlendi, kaydedilmedi.",
     "error": "Mesaj gönderilemedi. Tekrar dene.",
     "continue": "Devam et"
+  },
+  "Landing": {
+    "nav": {
+      "how": "Nasıl çalışır",
+      "features": "Neler sağlıyoruz",
+      "sectors": "Sektörler",
+      "faq": "SSS",
+      "contact": "İletişim",
+      "signIn": "Giriş yap",
+      "cta": "Ücretsiz dene"
+    },
+    "hero": {
+      "badge": "KOBİ'ler için yapay zekâ asistanı",
+      "title": "Sen uyurken bile müşterine cevap veren asistan.",
+      "subtitle": "WhatsApp'tan, Instagram'dan ve web sitenden gelen mesajları 7/24 senin bilgilerinle cevaplar, randevu ve talepleri yakalar. Bilmediğini uydurmaz, sana sorar.",
+      "cta": "7 gün ücretsiz dene",
+      "secondary": "Nasıl çalışır?",
+      "note": "Kart bilgisi istemiyoruz. Kurulum 30 dakika."
+    },
+    "demo": {
+      "label": "Örnek konuşma",
+      "time": "23:40",
+      "customer1": "Merhaba, yarın akşam saç kesimi için yer var mı? Fiyatı ne kadar?",
+      "assistant1": "Merhaba! Saç kesimi 350 TL. Yarın 18:00 ve 18:30 uygun görünüyor; hangisini tercih edersin?",
+      "customer2": "18:30 olsun 🙏",
+      "assistant2": "Not aldım, salon sabah açılınca onaylayıp sana yazacak. İyi geceler!",
+      "caught": "Bu müşteriyi 23:40'ta senin için yakaladım."
+    },
+    "problem": {
+      "title": "Mesajlar cevapsız kalınca müşteri rakibe gidiyor.",
+      "items": [
+        {
+          "title": "Mesai dışı mesajlar",
+          "text": "Akşam ve hafta sonu gelen \"fiyat?\" ve \"yer var mı?\" soruları sabaha kadar bekliyor."
+        },
+        {
+          "title": "Aynı sorular, her gün",
+          "text": "Adres, saat, fiyat, otopark… Ekibin gününün bir kısmı aynı cevapları yazmakla geçiyor."
+        },
+        {
+          "title": "Ölçülemeyen kayıp",
+          "text": "Kaç müşterinin cevap alamayıp gittiğini kimse bilmiyor."
+        }
+      ]
+    },
+    "stats": {
+      "ideas": "hazır kullanım senaryosu",
+      "groups": "sektör grubu",
+      "engines": "yapay zekâ motoru",
+      "days": "gün ücretsiz deneme"
+    },
+    "how": {
+      "title": "30 dakikada hazır.",
+      "subtitle": "Bot kurmakla uğraşmazsın. Sektörünü seçersin, gerisi hazır.",
+      "steps": [
+        {
+          "title": "Sektörünü seç",
+          "text": "Kuaför, klinik, oto servis, restoran… Her sektör için hazır bir şablonla başlarsın."
+        },
+        {
+          "title": "Bilgilerini gir",
+          "text": "Adres, çalışma saatleri, hizmetler ve fiyatlar. İstersen web siteni veya PDF'ini ekle."
+        },
+        {
+          "title": "Dene ve bağla",
+          "text": "Önce müşteri gibi deneyip cevapları gör, sonra web siteni ve WhatsApp'ını bağla."
+        }
+      ]
+    },
+    "features": {
+      "title": "Neler sağlıyoruz?",
+      "items": [
+        {
+          "title": "7/24 cevap",
+          "text": "WhatsApp, Instagram ve web sitesindeki sohbet kutusundan gelen mesajlara saniyeler içinde cevap."
+        },
+        {
+          "title": "Randevu ve talep yakalama",
+          "text": "Müşterinin istediği gün ve saati alır, talebi kaydeder ve sana anında haber verir."
+        },
+        {
+          "title": "Uydurmaz",
+          "text": "Fiyat, saat ve adresi yalnızca senin girdiğin bilgilerden söyler. Listende olmayan bir fiyat yazarsa cevap gönderilmez."
+        },
+        {
+          "title": "Gerektiğinde sana devreder",
+          "text": "Emin olmadığı, şikayet ya da \"yetkiliyle görüşmek istiyorum\" mesajlarını sana aktarır. İstediğin an konuşmayı devralırsın."
+        },
+        {
+          "title": "Sonucu TL olarak görürsün",
+          "text": "Deneme haftasının sonunda kaç müşteri yakaladığını, ne kadarının mesai dışında geldiğini ve TL karşılığını raporlarız."
+        },
+        {
+          "title": "KVKK'ya uygun",
+          "text": "Veriler AB'de (Frankfurt) tutulur. Kart ve kimlik numaraları otomatik gizlenir. Onayı olmayan kişiye pazarlama mesajı gitmez."
+        },
+        {
+          "title": "Çok şubeli işletmeler",
+          "text": "Her şubenin kendi numarası, saatleri ve raporu olur. Zincirin özeti tek cümlede: en iyi ve en çok müşteri kaçıran şube."
+        },
+        {
+          "title": "Türkçe ve İngilizce",
+          "text": "Müşteri hangi dilde yazarsa o dilde cevap verir; turistlere de."
+        }
+      ]
+    },
+    "sectors": {
+      "title": "Senin sektörün için hazır.",
+      "subtitle": "Her sektörün derdi farklı. İşte her gruptan bir örnek: müşterinin derdi ve ilk haftada göreceğin sonuç.",
+      "pain": "Dert",
+      "win": "İlk haftada",
+      "more": "+{count} sektör daha"
+    },
+    "trial": {
+      "title": "Önce dene, sonra karar ver.",
+      "items": [
+        {
+          "title": "7 gün ücretsiz",
+          "text": "Kart bilgisi istemeden başlarsın. Asistan ilk günden çalışır."
+        },
+        {
+          "title": "3. ve 7. gün raporu",
+          "text": "3. gün ara rapor, 7. gün \"önce / sonra\" raporu ve TL karşılığı."
+        },
+        {
+          "title": "30 gün koşulsuz iade",
+          "text": "Ödeme yaptıktan sonra 30 gün içinde tek tıkla iade."
+        }
+      ],
+      "cta": "Ücretsiz denemeyi başlat"
+    },
+    "faq": {
+      "title": "Sık sorulan sorular",
+      "items": [
+        {
+          "q": "Asistan yanlış bilgi verirse ne olur?",
+          "a": "Asistan yalnızca senin girdiğin bilgilerden ve bilgi bankandan cevap verir. Fiyat, saat ve adres gibi kritik bilgiler doğrudan senin listenden gelir; cevapta listende olmayan bir fiyat varsa cevap hiç gönderilmez. Emin olmadığında \"Bunu işletmeye soruyorum\" der ve konuşmayı sana aktarır."
+        },
+        {
+          "q": "Kendi WhatsApp numaramı kullanabilir miyim?",
+          "a": "Evet. Meta'nın resmi WhatsApp Business API'si üzerinden kendi numaranı bağlarsın. Resmi olmayan yöntemler numaranın kapanmasına yol açabildiği için kullanmıyoruz."
+        },
+        {
+          "q": "Kurulum için teknik bilgi gerekiyor mu?",
+          "a": "Hayır. Sektörünü seçer, birkaç soruyu cevaplarsın. Web sitene sohbet kutusunu eklemek için tek satır kodu kopyalaman yeterli; sitende yoksa sana özel bir sohbet linki veririz."
+        },
+        {
+          "q": "Konuşmalara ben de müdahale edebilir miyim?",
+          "a": "Evet. Panelde tüm konuşmaları canlı görürsün ve istediğin an devralırsın; o sırada asistan susar. İlk hafta istersen her cevabı gönderilmeden önce tek tıkla onaylayabilirsin."
+        },
+        {
+          "q": "Müşteri verilerim güvende mi?",
+          "a": "Veriler AB'de, Frankfurt'ta tutulur ve her işletmenin verisi veritabanı seviyesinde ayrılır. Kart ve kimlik numaraları otomatik gizlenir, saklanmaz. Konuşmalar belirlediğin süre sonunda otomatik silinir."
+        },
+        {
+          "q": "Deneme bitince ne olur?",
+          "a": "7. gün sonuç raporunu ve ödeme linkini alırsın. Devam etmezsen asistan durur, verilerini dışa aktarabilirsin. Ödeme yaparsan 30 gün içinde koşulsuz iade hakkın var."
+        },
+        {
+          "q": "Hangi sektörler için uygun?",
+          "a": "Kuaför ve güzellik salonları, klinikler, oto servisler, restoranlar, oteller, emlak ofisleri, eğitim kurumları ve daha fazlası. Mesajla müşteri karşılayan her işletme için uygun."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Sorun mu var? Yaz, konuşalım.",
+      "subtitle": "İşletmen için nasıl çalışacağını birlikte görelim.",
+      "email": "E-posta gönder",
+      "whatsapp": "WhatsApp'tan yaz",
+      "fallback": "Ya da hemen ücretsiz denemeyi başlat; kurulum 30 dakika."
+    },
+    "footer": {
+      "rights": "Tüm hakları saklıdır.",
+      "data": "Veriler AB'de (Frankfurt) tutulur."
+    }
   },
   "Admin": {
     "title": "Komuta merkezi",

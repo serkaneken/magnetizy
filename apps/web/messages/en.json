@@ -6,13 +6,6 @@
     "genericError": "Something went wrong. Please try again.",
     "language": "Türkçe"
   },
-  "Home": {
-    "headline": "The assistant that answers your customers, even while you sleep.",
-    "subline": "Try it free for 7 days. See what it earned you, in real money.",
-    "cta": "Start free trial",
-    "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
-  },
   "Auth": {
     "signInTitle": "Sign in",
     "signUpTitle": "Create your account",
@@ -215,6 +208,181 @@
     "piiMasked": "Card/ID details in the message were masked and not stored.",
     "error": "The message could not be sent. Try again.",
     "continue": "Continue"
+  },
+  "Landing": {
+    "nav": {
+      "how": "How it works",
+      "features": "Features",
+      "sectors": "Sectors",
+      "faq": "FAQ",
+      "contact": "Contact",
+      "signIn": "Sign in",
+      "cta": "Try free"
+    },
+    "hero": {
+      "badge": "AI assistant for small businesses",
+      "title": "The assistant that answers your customers while you sleep.",
+      "subtitle": "Answers WhatsApp, Instagram and website messages 24/7 with your own information, and captures bookings and leads. It never makes things up; it asks you.",
+      "cta": "Try free for 7 days",
+      "secondary": "How it works",
+      "note": "No card required. Set up in 30 minutes."
+    },
+    "demo": {
+      "label": "Example conversation",
+      "time": "11:40 pm",
+      "customer1": "Hi, do you have a slot for a haircut tomorrow evening? How much is it?",
+      "assistant1": "Hi! A haircut is 350 TL. Tomorrow 6:00 pm and 6:30 pm look free; which one works for you?",
+      "customer2": "6:30 please 🙏",
+      "assistant2": "Noted. The salon will confirm in the morning and message you. Good night!",
+      "caught": "I caught this customer for you at 11:40 pm."
+    },
+    "problem": {
+      "title": "Unanswered messages send customers to your competitors.",
+      "items": [
+        {
+          "title": "After-hours messages",
+          "text": "\"Price?\" and \"any slots?\" questions sent in the evening and at weekends wait until morning."
+        },
+        {
+          "title": "Same questions, every day",
+          "text": "Address, hours, prices, parking… Part of your team's day goes to typing the same answers."
+        },
+        {
+          "title": "Losses nobody measures",
+          "text": "Nobody knows how many customers left without an answer."
+        }
+      ]
+    },
+    "stats": {
+      "ideas": "ready-made use cases",
+      "groups": "sector groups",
+      "engines": "AI engines",
+      "days": "day free trial"
+    },
+    "how": {
+      "title": "Ready in 30 minutes.",
+      "subtitle": "No bot building. Pick your sector and the rest is ready.",
+      "steps": [
+        {
+          "title": "Pick your sector",
+          "text": "Hair salon, clinic, car service, restaurant… Every sector starts from a ready-made template."
+        },
+        {
+          "title": "Add your details",
+          "text": "Address, opening hours, services and prices. Add your website or a PDF if you like."
+        },
+        {
+          "title": "Try it, then connect",
+          "text": "Chat like a customer to see the answers, then connect your website and WhatsApp."
+        }
+      ]
+    },
+    "features": {
+      "title": "What you get",
+      "items": [
+        {
+          "title": "24/7 answers",
+          "text": "Replies in seconds on WhatsApp, Instagram and your website chat box."
+        },
+        {
+          "title": "Bookings and leads",
+          "text": "Takes the day and time the customer wants, records the request and tells you right away."
+        },
+        {
+          "title": "No made-up answers",
+          "text": "Prices, hours and the address come only from what you entered. A reply with a price that isn't on your list is never sent."
+        },
+        {
+          "title": "Hands over when needed",
+          "text": "Unsure answers, complaints and \"I want to talk to someone\" go to you. Take over any conversation at any time."
+        },
+        {
+          "title": "Results in money",
+          "text": "At the end of the trial week we report how many customers were caught, how many came after hours, and what they're worth."
+        },
+        {
+          "title": "Privacy first",
+          "text": "Data is stored in the EU (Frankfurt). Card and ID numbers are masked automatically. No marketing messages without consent."
+        },
+        {
+          "title": "Multi-location ready",
+          "text": "Each location gets its own number, hours and report, plus a one-line chain summary."
+        },
+        {
+          "title": "Turkish and English",
+          "text": "Answers in the language the customer writes in, tourists included."
+        }
+      ]
+    },
+    "sectors": {
+      "title": "Ready for your sector.",
+      "subtitle": "Every sector has its own pain. One example from each group: the customer's pain and what you'll see in week one.",
+      "pain": "Pain",
+      "win": "In week one",
+      "more": "+{count} more sectors"
+    },
+    "trial": {
+      "title": "Try first, decide later.",
+      "items": [
+        {
+          "title": "7 days free",
+          "text": "Start without a card. The assistant works from day one."
+        },
+        {
+          "title": "Day 3 and day 7 reports",
+          "text": "A progress report on day 3 and a before/after report with money value on day 7."
+        },
+        {
+          "title": "30-day refund",
+          "text": "Refund with one click within 30 days of paying, no questions asked."
+        }
+      ],
+      "cta": "Start the free trial"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "What if the assistant gets something wrong?",
+          "a": "It only answers from what you entered and your knowledge base. Prices, hours and the address come straight from your list; a reply with a price that isn't on it is never sent. When unsure, it says it will check with the business and hands the conversation to you."
+        },
+        {
+          "q": "Can I use my own WhatsApp number?",
+          "a": "Yes, through Meta's official WhatsApp Business API. We don't use unofficial methods because they can get your number banned."
+        },
+        {
+          "q": "Do I need technical skills?",
+          "a": "No. Pick your sector and answer a few questions. Adding the chat box to your website is one line of code; without a website you get your own chat link."
+        },
+        {
+          "q": "Can I step into conversations?",
+          "a": "Yes. You see every conversation live and can take over at any time; the assistant stays quiet meanwhile. In the first week you can approve each reply before it's sent."
+        },
+        {
+          "q": "Is my customers' data safe?",
+          "a": "Data is stored in the EU (Frankfurt) and each business's data is separated at the database level. Card and ID numbers are masked and never stored. Conversations are deleted automatically after the period you choose."
+        },
+        {
+          "q": "What happens after the trial?",
+          "a": "On day 7 you get the results report and a payment link. If you don't continue, the assistant stops and you can export your data. After paying you can get a full refund within 30 days."
+        },
+        {
+          "q": "Which businesses is it for?",
+          "a": "Hair and beauty salons, clinics, car services, restaurants, hotels, real estate offices, schools and more: any business that talks to customers by message."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Questions? Let's talk.",
+      "subtitle": "Let's see together how it would work for your business.",
+      "email": "Send an email",
+      "whatsapp": "Message on WhatsApp",
+      "fallback": "Or start the free trial now; setup takes 30 minutes."
+    },
+    "footer": {
+      "rights": "All rights reserved.",
+      "data": "Data stored in the EU (Frankfurt)."
+    }
   },
   "Admin": {
     "title": "Command center",
