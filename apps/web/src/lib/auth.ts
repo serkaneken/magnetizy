@@ -5,7 +5,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { admin, organization } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { FOUNDER_ROLE, orgAc, orgRoles, platformAc, platformRoles } from "./permissions";
 
 const TRIAL_DAYS = 7;
@@ -31,6 +31,20 @@ export const auth = betterAuth({
   account: { modelName: "accounts" },
   verification: { modelName: "verifications" },
   databaseHooks: {
+    session: {
+      create: {
+        // A new sign-in continues in the user's most recent organization instead of asking to create one
+        before: async (session) => {
+          const [latest] = await getDb()
+            .select({ organizationId: schema.memberships.organizationId })
+            .from(schema.memberships)
+            .where(eq(schema.memberships.userId, session.userId))
+            .orderBy(desc(schema.memberships.createdAt))
+            .limit(1);
+          return { data: { ...session, activeOrganizationId: latest?.organizationId ?? null } };
+        },
+      },
+    },
     user: {
       create: {
         before: async (user) => ({

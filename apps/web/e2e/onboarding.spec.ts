@@ -39,3 +39,29 @@ test("non-founders cannot open the admin panel", async ({ page }) => {
   await page.goto("/en/admin");
   await expect(page).not.toHaveURL(/\/en\/admin$/);
 });
+
+test("signing in again continues in the existing business", async ({ page }) => {
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.goto("/tr/sign-up");
+  await page.getByLabel("Adın").fill("Tekrar Giren");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre").fill("supersecret123");
+  await page.getByRole("button", { name: "Hesabı oluştur" }).click();
+  await page.getByLabel("İşletme adı").fill("Selam Kuaför");
+  // One click is enough: the dashboard sees the new business right away
+  await page.getByRole("button", { name: "Devam" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+  await expect(page.getByText("Selam Kuaför")).toBeVisible();
+
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
+  await page.goto("/tr/sign-in");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre").fill("supersecret123");
+  await page.getByRole("button", { name: "Giriş yap" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+  await expect(page.getByText("Selam Kuaför")).toBeVisible();
+
+  // Members can't create a second business by accident
+  await page.goto("/tr/onboarding/create-org");
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+});

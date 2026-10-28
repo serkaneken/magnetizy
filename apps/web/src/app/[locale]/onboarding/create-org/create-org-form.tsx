@@ -26,12 +26,14 @@ export function CreateOrgForm() {
       slug: orgSlug(name),
       keepCurrentActiveOrganization: false,
     });
-    setPending(false);
     if (error) {
+      setPending(false);
       setError(tc("genericError"));
       return;
     }
-    router.push("/dashboard");
+    // Re-render on the server so the dashboard sees the new organization on the first click
+    router.replace("/dashboard");
+    router.refresh();
   }
 
   return (

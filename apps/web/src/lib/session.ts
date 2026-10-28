@@ -1,6 +1,6 @@
 import "server-only";
 import { getDb, locationScopeFor, schema, type TenantContext } from "@ai-asistan/db";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import type { Locale } from "@ai-asistan/shared";
 import { redirect } from "@/i18n/navigation";
@@ -33,9 +33,21 @@ export async function requireFounder(locale?: Locale) {
  * Signed-in member of an active organization, plus the tenant context to pass to
  * withTenant(). Sends users without an organization to create one.
  */
+/** The user's most recently joined organization, for sessions without an active one. */
+export async function latestOrganizationId(userId: string): Promise<string | null> {
+  const [row] = await getDb()
+    .select({ organizationId: schema.memberships.organizationId })
+    .from(schema.memberships)
+    .where(eq(schema.memberships.userId, userId))
+    .orderBy(desc(schema.memberships.createdAt))
+    .limit(1);
+  return row?.organizationId ?? null;
+}
+
 export async function requireOrganization(explicitLocale?: Locale) {
   const session = await requireUser(explicitLocale);
-  const orgId = session.session.activeOrganizationId;
+  // Older sessions (or one created right before the organization) may lack an active organization
+  const orgId = session.session.activeOrganizationId ?? (await latestOrganizationId(session.user.id));
   const locale = explicitLocale ?? (await getLocale());
   if (!orgId) return redirect({ href: "/onboarding/create-org", locale });
 
