@@ -1,2 +1,3 @@
-// LLM/embedding providers, prompt templates, guardrails, RAG (Sprint 1).
-export {};
+// LLM/embedding providers, prompt templates, guardrails and RAG helpers.
+export * from "./chunking";
+export * from "./embeddings";

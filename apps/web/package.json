@@ -13,6 +13,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@ai-asistan/ai": "workspace:*",
     "@ai-asistan/db": "workspace:*",
     "@ai-asistan/engines": "workspace:*",
     "@ai-asistan/shared": "workspace:*",

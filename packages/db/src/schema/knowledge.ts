@@ -15,6 +15,8 @@ export const knowledgeSources = pgTable(
     type: knowledgeSourceType("type").notNull(),
     title: text("title").notNull(),
     url: text("url"),
+    // Extracted plain text; kept so sources can be re-chunked or re-embedded without fetching again
+    content: text("content"),
     status: knowledgeSourceStatus("status").default("pending").notNull(),
     error: text("error"),
     contentHash: text("content_hash"),

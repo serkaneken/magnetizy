@@ -7,8 +7,12 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "eslint src",
+    "lint": "eslint src test",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@ai-asistan/shared": "workspace:*",
+    "zod": "4.6.7"
   }
 }

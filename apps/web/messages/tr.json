@@ -124,6 +124,66 @@
       "templateNotSelectable": "Bu sektör şu an seçilemiyor. Başka bir sektör seçin."
     }
   },
+  "Knowledge": {
+    "title": "Asistan neyi bilsin?",
+    "description": "Web siteni, sık sorulan sorularını veya bir PDF'i ekle. Asistan müşterilerine yalnızca buradaki bilgilerden cevap verir.",
+    "tabs": {
+      "url": "Web sitesi",
+      "text": "Metin yaz",
+      "pdf": "PDF yükle"
+    },
+    "urlLabel": "Web sitenin adresi",
+    "urlPlaceholder": "ornek: yildizkuafor.com",
+    "urlHint": "Sayfadaki metni okuruz; resimler ve menüler alınmaz.",
+    "addUrl": "Siteyi ekle",
+    "textTitle": "Başlık",
+    "textTitlePlaceholder": "Örn. Sık sorulan sorular",
+    "textContent": "Metin",
+    "textContentPlaceholder": "Örn. Otoparkımız binanın arkasında ve ücretsiz. Kartla ödeme kabul ediyoruz…",
+    "addText": "Metni ekle",
+    "pdfLabel": "PDF dosyası (en fazla 10 MB)",
+    "addPdf": "PDF'i yükle",
+    "sourcesTitle": "Eklediklerin",
+    "empty": "Henüz bir şey eklemedin.",
+    "chunks": "{count, plural, one {# parça} other {# parça}}",
+    "status": {
+      "pending": "Sırada",
+      "processing": "İşleniyor…",
+      "ready": "Hazır",
+      "failed": "Eklenemedi"
+    },
+    "type": {
+      "url": "Web sitesi",
+      "text": "Metin",
+      "pdf": "PDF"
+    },
+    "delete": "Sil",
+    "retry": "Tekrar dene",
+    "sourceErrors": {
+      "invalid_url": "Adres geçersiz.",
+      "blocked_address": "Bu adrese erişemiyoruz. Herkese açık bir web sitesi adresi gir.",
+      "fetch_failed": "Siteye ulaşılamadı. Adresi kontrol edip tekrar dene.",
+      "http_error": "Site bir hata döndürdü. Adresi kontrol edip tekrar dene.",
+      "unsupported_type": "Bu adres bir web sayfası değil.",
+      "too_large": "Sayfa çok büyük (2 MB üstü).",
+      "too_many_redirects": "Site çok fazla yönlendirme yapıyor.",
+      "empty_content": "Sayfada okunabilir metin bulunamadı.",
+      "embedding_failed": "İşlerken bir sorun oldu. Tekrar dene."
+    },
+    "errors": {
+      "invalid_url": "Geçerli bir web sitesi adresi gir.",
+      "invalid_text": "Bir başlık ve en az 20 karakterlik metin gir.",
+      "invalid_pdf": "PDF dosyası okunamadı. En fazla 10 MB olmalı.",
+      "pdf_no_text": "Bu PDF'te okunabilir metin yok (taranmış belge olabilir). Metni elle yazmayı dene.",
+      "queue_unavailable": "Eklendi ama şu an işlenemiyor. Biraz sonra \"Tekrar dene\"ye bas."
+    },
+    "searchTitle": "Asistan ne bulur? Dene",
+    "searchHint": "Müşterinin soracağı gibi bir soru yaz; asistanın bilgi bankasında bulacağı en ilgili parçaları gösteririz.",
+    "searchPlaceholder": "Örn. Otopark var mı?",
+    "search": "Ara",
+    "noMatches": "Eşleşen bilgi bulunamadı. Asistan bu soruyu sana aktarır.",
+    "continue": "Devam et"
+  },
   "Admin": {
     "title": "Kurucu paneli",
     "description": "Komuta merkezi Sprint 4'te burada olacak."

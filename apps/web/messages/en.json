@@ -124,6 +124,66 @@
       "templateNotSelectable": "This sector can't be chosen right now. Pick another one."
     }
   },
+  "Knowledge": {
+    "title": "What should your assistant know?",
+    "description": "Add your website, your FAQs or a PDF. The assistant only answers customers from what is here.",
+    "tabs": {
+      "url": "Website",
+      "text": "Write text",
+      "pdf": "Upload PDF"
+    },
+    "urlLabel": "Your website address",
+    "urlPlaceholder": "e.g. yildizsalon.com",
+    "urlHint": "We read the page text; images and menus are skipped.",
+    "addUrl": "Add website",
+    "textTitle": "Title",
+    "textTitlePlaceholder": "e.g. Frequently asked questions",
+    "textContent": "Text",
+    "textContentPlaceholder": "e.g. Free parking behind the building. We accept cards…",
+    "addText": "Add text",
+    "pdfLabel": "PDF file (up to 10 MB)",
+    "addPdf": "Upload PDF",
+    "sourcesTitle": "Added so far",
+    "empty": "Nothing added yet.",
+    "chunks": "{count, plural, one {# chunk} other {# chunks}}",
+    "status": {
+      "pending": "Queued",
+      "processing": "Processing…",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "type": {
+      "url": "Website",
+      "text": "Text",
+      "pdf": "PDF"
+    },
+    "delete": "Delete",
+    "retry": "Retry",
+    "sourceErrors": {
+      "invalid_url": "The address is not valid.",
+      "blocked_address": "We can't reach this address. Enter a public website address.",
+      "fetch_failed": "We couldn't reach the site. Check the address and try again.",
+      "http_error": "The site returned an error. Check the address and try again.",
+      "unsupported_type": "This address is not a web page.",
+      "too_large": "The page is too large (over 2 MB).",
+      "too_many_redirects": "The site redirects too many times.",
+      "empty_content": "No readable text found on the page.",
+      "embedding_failed": "Something went wrong while processing. Try again."
+    },
+    "errors": {
+      "invalid_url": "Enter a valid website address.",
+      "invalid_text": "Enter a title and at least 20 characters of text.",
+      "invalid_pdf": "We couldn't read the PDF. It must be 10 MB or smaller.",
+      "pdf_no_text": "This PDF has no readable text (it may be a scan). Try typing the text instead.",
+      "queue_unavailable": "Added, but it can't be processed right now. Press \"Retry\" in a moment."
+    },
+    "searchTitle": "What would the assistant find? Try it",
+    "searchHint": "Type a question the way a customer would; we show the most relevant pieces the assistant would find.",
+    "searchPlaceholder": "e.g. Is there parking?",
+    "search": "Search",
+    "noMatches": "Nothing matched. The assistant would hand this question to you.",
+    "continue": "Continue"
+  },
   "Admin": {
     "title": "Founder panel",
     "description": "The command center lands here in Sprint 4."

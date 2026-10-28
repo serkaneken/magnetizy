@@ -93,6 +93,27 @@ değilse başarısız olur.
 - Server Action'lar dili rotadan okuyamadığı için (`next/root-params`) dili istemciden argüman olarak alır
   ve zod ile doğrular.
 
+## Bilgi bankası
+
+- Kaynak türleri: web sitesi adresi, düz metin, PDF. PDF yüklenirken metne çevrilir; dosyanın kendisi saklanmaz.
+  Çıkarılan metin `knowledge_sources.content` alanında tutulur, böylece kaynak yeniden indirilmeden
+  tekrar işlenebilir.
+- Akış: web uygulaması kaynağı `pending` olarak kaydeder, transaction kapandıktan sonra `knowledge-ingest`
+  kuyruğuna iş ekler. Worker sayfayı çeker, metni parçalara böler (`chunkText`), embedding üretir ve
+  parçaları yazar. Okuma, dış çağrılar ve yazma ayrı adımlardır; hiçbir HTTP çağrısı `withTenant` içinde yapılmaz.
+- **SSRF koruması** (`safe-fetch.ts`): yalnızca 80/443 portlu http(s) adresleri kabul edilir. Her bağlantıda
+  DNS sonucu kontrol edilir (iç ağ, loopback, link-local/bulut metadata adresleri reddedilir); yönlendirmeler
+  tek tek izlenip her adım yeniden doğrulanır. Sayfa boyutu 2 MB ile sınırlıdır.
+- **Embedding sağlayıcısı:** `VOYAGE_API_KEY` varsa Voyage AI kullanılır. Yoksa geliştirme ortamında
+  dışarıya veri göndermeyen, kelime eşleşmesine dayalı yerel bir yedek (`local-hashing-v2`) devreye girer;
+  production'da anahtar yoksa uygulama hata verir. Her parça hangi modelle üretildiğini `metadata.embeddingModel`
+  alanında saklar ve arama yalnızca güncel modelin parçalarını karşılaştırır. Model değişirse kaynaklar yeniden
+  işlenmelidir.
+- Arama, modele özgü bir benzerlik eşiğinin (`minRelevance`) altındaki parçaları döndürmez. Hiçbir parça
+  eşiği geçmezse asistan soruyu insana aktaracaktır. Voyage eşiği (0.3) şimdilik tahmindir; değerlendirme
+  setiyle ayarlanacaktır.
+- Uçtan uca testler worker'ı kendisi başlatır (`e2e/global-setup.ts`).
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan

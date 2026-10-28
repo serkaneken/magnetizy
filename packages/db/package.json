@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema/index.ts",
-    "./templates": "./src/templates/index.ts"
+    "./templates": "./src/templates/index.ts",
+    "./testing": "./test/db.ts",
+    "./testing/global-setup": "./test/global-setup.ts"
   },
   "scripts": {
     "lint": "eslint src scripts seed test",

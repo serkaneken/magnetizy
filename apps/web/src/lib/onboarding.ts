@@ -9,6 +9,7 @@ import { requireOrganizationManager } from "./session";
 export const STEP_PATHS: Partial<Record<OnboardingStep, string>> = {
   sector: "/onboarding/sector",
   details: "/onboarding/details",
+  knowledge: "/onboarding/knowledge",
 };
 
 /** Guards a wizard page: managers only, and no skipping ahead of the next unfinished step. */

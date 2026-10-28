@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("sign up, create an organization and land on the dashboard", async ({ page }) => {
-  const email = `e2e+${Date.now()}@example.com`;
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
   await page.goto("/tr");
   await page.getByRole("link", { name: "Ücretsiz denemeyi başlat" }).click();
@@ -28,7 +28,7 @@ test("protected pages redirect to sign-in", async ({ page }) => {
 });
 
 test("non-founders cannot open the admin panel", async ({ page }) => {
-  const email = `e2e+${Date.now()}@example.com`;
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
   await page.goto("/en/sign-up");
   await page.getByLabel("Your name").fill("Staff User");
   await page.getByLabel("Email").fill(email);

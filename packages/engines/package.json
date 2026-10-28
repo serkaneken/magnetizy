@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./onboarding": "./src/onboarding/index.ts",
     "./onboarding/schemas": "./src/onboarding/schemas.ts",
-    "./onboarding/steps": "./src/onboarding/steps.ts"
+    "./onboarding/steps": "./src/onboarding/steps.ts",
+    "./knowledge": "./src/knowledge/index.ts"
   },
   "scripts": {
     "lint": "eslint src test",
@@ -15,9 +16,16 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@ai-asistan/ai": "workspace:*",
     "@ai-asistan/db": "workspace:*",
     "@ai-asistan/shared": "workspace:*",
+    "bullmq": "6.5.1",
     "drizzle-orm": "0.45.4",
+    "ioredis": "6.0.0",
+    "ipaddr.js": "2.5.0",
+    "node-html-parser": "9.0.5",
+    "undici": "8.12.3",
+    "unpdf": "1.9.1",
     "zod": "4.6.7"
   }
 }

@@ -3,7 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 async function signUpWithOrganization(page: Page): Promise<void> {
   await page.goto("/tr/sign-up");
   await page.getByLabel("Adın").fill("Ayşe Test");
-  await page.getByLabel("E-posta").fill(`e2e+${Date.now()}@example.com`);
+  await page
+    .getByLabel("E-posta")
+    .fill(`e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
   await page.getByLabel("Şifre").fill("supersecret123");
   await page.getByRole("button", { name: "Hesabı oluştur" }).click();
   await expect(page).toHaveURL(/\/tr\/onboarding\/create-org$/);
@@ -40,7 +42,7 @@ test("choose a sector, enter business details and get the next step", async ({ p
 
   await expect(page).toHaveURL(/\/tr\/dashboard$/);
   await expect(page.getByText("Bilgi bankasını doldur")).toBeVisible();
-  await expect(page.getByText("Yakında")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bilgi ekle" })).toBeVisible();
 
   // Saved values come back when the step is revisited
   await page.goto("/tr/onboarding/details");
@@ -53,6 +55,55 @@ test("choose a sector, enter business details and get the next step", async ({ p
     "aria-pressed",
     "true",
   );
+});
+
+/** Finishes the sector and details steps with minimal valid input. */
+async function completeDetails(page: Page): Promise<void> {
+  await page.goto("/tr/onboarding/sector");
+  await page.getByRole("button", { name: /Kuaför \/ berber/ }).click();
+  await expect(page).toHaveURL(/\/tr\/onboarding\/details$/);
+  await page.getByLabel("Açık adres").fill("Bağdat Cad. No: 10, Kadıköy");
+  await page.getByLabel("Şehir").fill("İstanbul");
+  await page.getByLabel("Telefon").fill("+90 532 000 00 00");
+  await page.getByLabel("Hizmet", { exact: true }).fill("Saç kesimi");
+  await page.getByRole("button", { name: "Kaydet ve devam et" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+}
+
+test("fill the knowledge base and search it", async ({ page }) => {
+  await signUpWithOrganization(page);
+  await completeDetails(page);
+
+  await page.getByRole("link", { name: "Bilgi ekle" }).click();
+  await expect(page).toHaveURL(/\/tr\/onboarding\/knowledge$/);
+  await expect(page.getByText("Adım 3/5")).toBeVisible();
+
+  // Internal addresses are refused before anything is fetched
+  await page.getByLabel("Web sitenin adresi").fill("http://127.0.0.1/admin");
+  await page.getByRole("button", { name: "Siteyi ekle" }).click();
+  await expect(page.getByText("Geçerli bir web sitesi adresi gir.")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Metin yaz" }).click();
+  await page.getByLabel("Başlık").fill("Sık sorulan sorular");
+  await page
+    .getByLabel("Metin")
+    .fill(
+      "Otoparkımız binanın arkasında ve ücretsizdir.\n\nKredi kartı ile ödeme kabul ediyoruz.\n\nPazar günleri kapalıyız.",
+    );
+  await page.getByRole("button", { name: "Metni ekle" }).click();
+
+  // The worker indexes it in the background; the list refreshes until it is ready
+  const source = page.getByTestId("source").filter({ hasText: "Sık sorulan sorular" });
+  await expect(source.getByText("Hazır")).toBeVisible({ timeout: 20_000 });
+  await expect(source.getByText("1 parça")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Asistan ne bulur? Dene" }).fill("otopark var mı?");
+  await page.getByRole("button", { name: "Ara", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Asistan ne bulur? Dene" })).toContainText("Otoparkımız");
+
+  await page.getByRole("link", { name: "Devam et" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+  await expect(page.getByRole("button", { name: "Kanal bağla" })).toBeVisible();
 });
 
 test("later steps cannot be opened before the sector is chosen", async ({ page }) => {
