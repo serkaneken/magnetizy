@@ -14,3 +14,40 @@ export async function makeFounder(email: string): Promise<void> {
     await client.end();
   }
 }
+
+/**
+ * Test-only: moves the user to a new organization and deletes the one their session points at,
+ * as happens when a business is removed. Runs as the local superuser because the delete
+ * cascades into tenant tables under RLS.
+ */
+export async function replaceUsersOrganization(email: string, newName: string): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    await client.query("begin");
+    const { rows } = await client.query<{ user_id: string; organization_id: string }>(
+      "select m.user_id, m.organization_id from memberships m join users u on u.id = m.user_id where u.email = $1",
+      [email],
+    );
+    const userId = rows[0]?.user_id;
+    if (!userId) throw new Error(`no membership for ${email}`);
+    const slug = `e2e-${Date.now()}`;
+    const { rows: created } = await client.query<{ id: string }>(
+      "insert into organizations (name, slug) values ($1, $2) returning id",
+      [newName, slug],
+    );
+    await client.query("insert into memberships (organization_id, user_id, role) values ($1, $2, 'owner')", [
+      created[0]!.id,
+      userId,
+    ]);
+    await client.query("delete from organizations where id = any($1::uuid[])", [
+      rows.map((r) => r.organization_id),
+    ]);
+    await client.query("commit");
+  } catch (e) {
+    await client.query("rollback");
+    throw e;
+  } finally {
+    await client.end();
+  }
+}

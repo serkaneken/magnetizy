@@ -44,19 +44,27 @@ export async function latestOrganizationId(userId: string): Promise<string | nul
   return row?.organizationId ?? null;
 }
 
-export async function requireOrganization(explicitLocale?: Locale) {
-  const session = await requireUser(explicitLocale);
-  // Older sessions (or one created right before the organization) may lack an active organization
-  const orgId = session.session.activeOrganizationId ?? (await latestOrganizationId(session.user.id));
-  const locale = explicitLocale ?? (await getLocale());
-  if (!orgId) return redirect({ href: "/onboarding/create-org", locale });
-
+async function membershipIn(organizationId: string, userId: string) {
   // organizations and memberships are outside RLS (Better Auth reads them without a tenant)
   const [row] = await getDb()
     .select({ organization: schema.organizations, membership: schema.memberships })
     .from(schema.memberships)
     .innerJoin(schema.organizations, eq(schema.organizations.id, schema.memberships.organizationId))
-    .where(and(eq(schema.memberships.organizationId, orgId), eq(schema.memberships.userId, session.user.id)));
+    .where(and(eq(schema.memberships.organizationId, organizationId), eq(schema.memberships.userId, userId)));
+  return row ?? null;
+}
+
+export async function requireOrganization(explicitLocale?: Locale) {
+  const session = await requireUser(explicitLocale);
+  const locale = explicitLocale ?? (await getLocale());
+  const active = session.session.activeOrganizationId;
+  // The active organization can be missing (older sessions) or gone (deleted, membership removed):
+  // continue in the latest one rather than bouncing between pages
+  let row = active ? await membershipIn(active, session.user.id) : null;
+  if (!row) {
+    const latest = await latestOrganizationId(session.user.id);
+    row = latest ? await membershipIn(latest, session.user.id) : null;
+  }
   if (!row) return redirect({ href: "/onboarding/create-org", locale });
 
   const tenant: TenantContext = {
