@@ -184,6 +184,38 @@
     "noMatches": "Eşleşen bilgi bulunamadı. Asistan bu soruyu sana aktarır.",
     "continue": "Devam et"
   },
+  "TestChat": {
+    "title": "Asistanı dene",
+    "description": "Bir müşteri gibi yaz. Asistan yalnızca girdiğin bilgilerden cevap verir; bilmediğini sana aktarır.",
+    "suggestions": [
+      "Fiyatlarınız nedir?",
+      "Bugün açık mısınız?",
+      "Adresiniz nerede?",
+      "Yarın için randevu alabilir miyim?"
+    ],
+    "placeholder": "Müşteri gibi bir mesaj yaz…",
+    "send": "Gönder",
+    "newChat": "Yeni sohbet",
+    "empty": "Henüz mesaj yok. Yukarıdaki örneklerden birine dokunabilirsin.",
+    "you": "Müşteri (sen)",
+    "assistant": "Asistan",
+    "replied": "Asistan cevapladı",
+    "sources": "Kaynak: {titles}",
+    "handedOff": "İşletmeye aktarıldı",
+    "reasons": {
+      "model_requested": "Asistan bu soruyu sana sormayı seçti",
+      "low_confidence": "Asistan cevabından yeterince emin değildi",
+      "unverified_price": "Cevapta fiyat listende olmayan bir fiyat vardı; gönderilmedi",
+      "no_business_data": "İşletme bilgileri eksik",
+      "not_configured": "AI anahtarı tanımlı değil (ANTHROPIC_API_KEY)",
+      "unavailable": "AI servisine ulaşılamadı (API kredisi bitmiş olabilir)",
+      "refused": "AI bu mesaja cevap vermeyi reddetti",
+      "invalid_output": "AI geçersiz bir cevap üretti"
+    },
+    "piiMasked": "Mesajdaki kart/kimlik bilgisi gizlendi, kaydedilmedi.",
+    "error": "Mesaj gönderilemedi. Tekrar dene.",
+    "continue": "Devam et"
+  },
   "Admin": {
     "title": "Komuta merkezi",
     "nav": {

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ai-asistan/shared": "workspace:*",
+    "@anthropic-ai/sdk": "1.3.0",
     "zod": "4.6.7"
   }
 }

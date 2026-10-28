@@ -184,6 +184,38 @@
     "noMatches": "Nothing matched. The assistant would hand this question to you.",
     "continue": "Continue"
   },
+  "TestChat": {
+    "title": "Try your assistant",
+    "description": "Write like a customer. The assistant only answers from what you entered and hands over what it doesn't know.",
+    "suggestions": [
+      "What are your prices?",
+      "Are you open today?",
+      "Where are you located?",
+      "Can I book for tomorrow?"
+    ],
+    "placeholder": "Write a message like a customer…",
+    "send": "Send",
+    "newChat": "New chat",
+    "empty": "No messages yet. Tap one of the examples above.",
+    "you": "Customer (you)",
+    "assistant": "Assistant",
+    "replied": "Assistant answered",
+    "sources": "Source: {titles}",
+    "handedOff": "Handed over to the business",
+    "reasons": {
+      "model_requested": "The assistant chose to ask you",
+      "low_confidence": "The assistant was not confident enough",
+      "unverified_price": "The reply had a price that is not in your list; it was not sent",
+      "no_business_data": "Business details are missing",
+      "not_configured": "No AI key configured (ANTHROPIC_API_KEY)",
+      "unavailable": "The AI service could not be reached (API credit may have run out)",
+      "refused": "The AI declined to answer this message",
+      "invalid_output": "The AI produced an invalid answer"
+    },
+    "piiMasked": "Card/ID details in the message were masked and not stored.",
+    "error": "The message could not be sent. Try again.",
+    "continue": "Continue"
+  },
   "Admin": {
     "title": "Command center",
     "nav": {

@@ -134,6 +134,33 @@ değilse başarısız olur.
 - **Ziyaret kartı:** Metnin tamamı `sector_templates` verisinden gelir. Gizli müşteri testi sorusu sektör
   grubuna göre mesaj dosyalarındadır.
 
+## Cevap hattı (Motor 1)
+
+`packages/engines/src/messaging/reply.ts` → `replyToCustomer()`, her müşteri mesajı için:
+
+1. Mesajdaki kart numarası, TC kimlik numarası ve IBAN maskelenir (`maskPii`). Model ve veritabanı yalnızca
+   maskelenmiş metni görür.
+2. Mesaj embed edilir (transaction dışında). Ardından kısa bir `withTenant` içinde işletme bilgileri
+   (şube adresi, saatleri, saat dilimi, katalog) ve bilgi bankası araması okunur.
+3. Sistem promptu kurulur. İşletme verisi `<business_data>`, bilgi bankası `<knowledge>` etiketleri içinde
+   **veri** olarak verilir; içlerindeki talimatlar uygulanmaz (prompt injection koruması). Şube yerel saati
+   ve "şu an açık mı" bilgisi hesaplanıp verilir; model bunu tahmin etmez.
+4. Model (`LLM_FAST_MODEL`) yapılandırılmış çıktı döndürür: `{ reply, intent, confidence, needsHuman,
+handoffReason, sourceIds }`. API çıktıyı şemaya zorlar, zod ile bizim tarafta yeniden doğrulanır.
+5. Güvenlik kontrolleri, bu sırayla:
+   - Cevaptaki her fiyat katalogdaki bir fiyatla birebir eşleşmezse cevap **gönderilmez** (`unverified_price`).
+   - Model insana aktarma istediyse aktarılır (`model_requested`).
+   - `confidence`, işletmenin eşiğinin altındaysa (varsayılan 0.7) aktarılır (`low_confidence`).
+   - Model hatası, ret, geçersiz çıktı ya da anahtar/kredi yokluğu durumunda çökmez; müşteriye kibar bir
+     "işletmeye soruyorum" mesajı gider ve sebep kaydedilir.
+6. Randevu henüz alınamaz (Sprint 2); model tercih edilen zamanı sorup konuşmayı insana aktarır.
+
+**Test sohbeti** (sihirbaz 4. adım, kanal bağlamadan önce): Gerçek bir webchat konuşması gibi saklanır ama
+`conversations.is_test = true` olduğu için gelen kutusu, metrikler ve raporlar dışında kalır.
+
+Claude çağrıları resmi `@anthropic-ai/sdk` ile yapılır (planda Vercel AI SDK geçiyordu). Sağlayıcıdan
+bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan
@@ -155,6 +182,11 @@ değilse başarısız olur.
   saklanır (`*_hash`, `*_encrypted`).
 
 ## Bilinçli sürüm kararları
+
+- **`@opentelemetry/api` sabitlemesi:** Claude SDK'sı bu paketi getiriyor; `drizzle-orm` da onu isteğe bağlı
+  peer olarak kullanıyor. Bazı paketler görüp bazıları görmezse pnpm iki ayrı `drizzle-orm` kopyası kurar
+  ve tipler uyuşmaz. Bu yüzden `drizzle-orm` kullanan her pakette (`db`, `engines`, `web`) aynı sürümle
+  bağımlılık olarak durur.
 
 - **TypeScript 6.0:** typescript-eslint henüz TS 7'yi desteklemiyor (`<6.1`).
 - **Better Auth şeması:** `npx auth generate` ile üretildi ve `packages/db/src/schema/auth.ts`

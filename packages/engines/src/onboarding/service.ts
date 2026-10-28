@@ -4,6 +4,7 @@ import {
   businessProfiles,
   catalogItems,
   channelConnections,
+  conversations,
   knowledgeSources,
   locations,
   sectorGroups,
@@ -71,19 +72,19 @@ export async function getBusinessProfile(db: ScopedDb) {
 }
 
 export async function getOnboardingProgress(db: ScopedDb): Promise<OnboardingProgress> {
-  const [profile, location, sources, channels] = await inOrder([
+  const [profile, location, sources, channels, testChats] = await inOrder([
     () => getBusinessProfile(db),
     () => getPrimaryLocation(db),
     () => db.select(knowledgeSources),
     () => db.select(channelConnections),
+    () => db.select(conversations, eq(conversations.isTest, true)),
   ]);
   return {
     hasSector: Boolean(profile?.sectorTemplateId),
     hasDetails: Boolean(location?.address && location.workingHours),
     knowledgeSourceCount: sources.length,
     channelCount: channels.length,
-    // The test chat step ships with the reply pipeline
-    testChatCount: 0,
+    testChatCount: testChats.length,
   };
 }
 

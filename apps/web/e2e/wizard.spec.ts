@@ -103,6 +103,37 @@ test("fill the knowledge base and search it", async ({ page }) => {
 
   await page.getByRole("link", { name: "Devam et" }).click();
   await expect(page).toHaveURL(/\/tr\/dashboard$/);
+  await expect(page.getByRole("link", { name: "Test sohbetini aç" })).toBeVisible();
+});
+
+test("try the assistant: it never breaks and explains every handover", async ({ page }) => {
+  await signUpWithOrganization(page);
+  await completeDetails(page);
+  await page.goto("/tr/onboarding/knowledge");
+  await page.getByRole("tab", { name: "Metin yaz" }).click();
+  await page.getByLabel("Başlık").fill("SSS");
+  await page.getByLabel("Metin").fill("Otoparkımız binanın arkasında ve ücretsizdir.");
+  await page.getByRole("button", { name: "Metni ekle" }).click();
+  await page.getByRole("link", { name: "Devam et" }).click();
+
+  await page.getByRole("link", { name: "Test sohbetini aç" }).click();
+  await expect(page).toHaveURL(/\/tr\/onboarding\/test$/);
+  await expect(page.getByText("Adım 4/5")).toBeVisible();
+
+  await page.getByRole("button", { name: "Fiyatlarınız nedir?" }).click();
+  await expect(page.getByTestId("chat-customer")).toHaveText(/Fiyatlarınız nedir\?/);
+  // Whether or not the AI is reachable, the customer gets an answer and the owner sees why
+  const answer = page.getByTestId("chat-assistant").last();
+  await expect(answer).toBeVisible({ timeout: 30_000 });
+  await expect(answer.getByText(/Asistan cevapladı|İşletmeye aktarıldı/)).toBeVisible();
+
+  // Card numbers never reach the model or the database
+  await page.getByLabel("Müşteri gibi bir mesaj yaz…").fill("Kartım 4111 1111 1111 1111");
+  await page.getByRole("button", { name: "Gönder" }).click();
+  await expect(page.getByText("[kart numarası gizlendi]")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("4111 1111 1111 1111")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Devam et" }).click();
   await expect(page.getByRole("button", { name: "Kanal bağla" })).toBeVisible();
 });
 

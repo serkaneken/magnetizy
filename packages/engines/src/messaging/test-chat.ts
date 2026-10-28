@@ -1,0 +1,104 @@
+import type { ScopedDb } from "@ai-asistan/db";
+import { contacts, conversations, messages } from "@ai-asistan/db/schema";
+import { and, eq } from "drizzle-orm";
+import type { ChatTurn, ReplyDecision } from "./reply";
+
+/**
+ * The owner's "try your assistant" chat. Stored like a real webchat conversation so the
+ * same pipeline runs, but flagged isTest so it stays out of the inbox and the reports.
+ */
+export async function getOrCreateTestConversation(db: ScopedDb, locationId: string) {
+  const existing = await db.select(
+    conversations,
+    and(eq(conversations.isTest, true), eq(conversations.locationId, locationId)),
+  );
+  const latest = existing.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+  return latest ?? startNewTestConversation(db, locationId);
+}
+
+export interface StoredDecision {
+  action: ReplyDecision["action"];
+  reason: ReplyDecision["reason"];
+  detail: string | null;
+  sources: ReplyDecision["sources"];
+}
+
+export interface TestChatMessage {
+  id: string;
+  role: "customer" | "assistant";
+  content: string;
+  decision: StoredDecision | null;
+}
+
+export async function listChatMessages(db: ScopedDb, conversationId: string): Promise<TestChatMessage[]> {
+  const rows = await db.select(messages, eq(messages.conversationId, conversationId));
+  return rows
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    .flatMap((m) => {
+      if (m.role !== "customer" && m.role !== "assistant") return [];
+      const decision = m.toolCalls?.find((c) => c.name === "reply_decision")?.input as
+        StoredDecision | undefined;
+      return [{ id: m.id, role: m.role, content: m.content, decision: decision ?? null }];
+    });
+}
+
+export function toHistory(chat: TestChatMessage[]): ChatTurn[] {
+  return chat.map(({ role, content }) => ({ role, content }));
+}
+
+/** Stores the (masked) customer message and the assistant's answer with the guardrail decision. */
+export async function recordExchange(
+  db: ScopedDb,
+  conversationId: string,
+  decision: ReplyDecision,
+): Promise<void> {
+  const now = Date.now();
+  const stored: StoredDecision = {
+    action: decision.action,
+    reason: decision.reason,
+    detail: decision.detail,
+    sources: decision.sources,
+  };
+  await db.insert(messages, [
+    {
+      conversationId,
+      role: "customer",
+      content: decision.customerMessage,
+      channel: "webchat",
+      status: "received",
+      createdAt: new Date(now),
+    },
+    {
+      conversationId,
+      role: "assistant",
+      content: decision.text,
+      channel: "webchat",
+      status: "sent",
+      handledBy: "ai",
+      intent: decision.intent,
+      confidence: decision.confidence,
+      toolCalls: [{ name: "reply_decision", input: stored }],
+      // One statement shares now(); keep the answer after the question
+      createdAt: new Date(now + 1),
+    },
+  ]);
+  await db.update(
+    conversations,
+    { lastMessageAt: new Date(now + 1), lastInboundAt: new Date(now) },
+    eq(conversations.id, conversationId),
+  );
+}
+
+/** Starts over with an empty test conversation; earlier ones are kept (they count as "tried"). */
+export async function startNewTestConversation(db: ScopedDb, locationId: string) {
+  const [contact] = await db.insert(contacts, { displayName: "Test" });
+  if (!contact) throw new Error("insert returned no row");
+  const [conversation] = await db.insert(conversations, {
+    contactId: contact.id,
+    locationId,
+    channel: "webchat",
+    isTest: true,
+  });
+  if (!conversation) throw new Error("insert returned no row");
+  return conversation;
+}

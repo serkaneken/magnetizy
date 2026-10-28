@@ -2,7 +2,8 @@
  * Onboarding wizard steps in order. The wizard never asks the user to choose a step:
  * it always shows the single next one ("I'm feeling lucky").
  */
-export const ONBOARDING_STEPS = ["sector", "details", "knowledge", "channel", "test"] as const;
+// The owner tries the assistant before connecting it to customers
+export const ONBOARDING_STEPS = ["sector", "details", "knowledge", "test", "channel"] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 /** What the organization has set up so far, derived from its data rather than stored separately. */

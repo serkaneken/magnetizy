@@ -25,9 +25,10 @@ describe("nextOnboardingStep", () => {
     expect(nextOnboardingStep(empty)).toBe("sector");
     expect(nextOnboardingStep({ ...empty, hasSector: true })).toBe("details");
     expect(nextOnboardingStep({ ...empty, hasSector: true, hasDetails: true })).toBe("knowledge");
-    expect(nextOnboardingStep({ ...empty, hasSector: true, hasDetails: true, knowledgeSourceCount: 2 })).toBe(
-      "channel",
-    );
+    const withKnowledge = { ...empty, hasSector: true, hasDetails: true, knowledgeSourceCount: 2 };
+    // The owner tries the assistant before it goes live on a channel
+    expect(nextOnboardingStep(withKnowledge)).toBe("test");
+    expect(nextOnboardingStep({ ...withKnowledge, testChatCount: 1 })).toBe("channel");
   });
 
   it("returns the earliest gap even if later steps are done", () => {

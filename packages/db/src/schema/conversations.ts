@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgTable, real, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgTable, real, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz, updatedAt } from "./_columns";
 import { organizationId } from "./_tenant";
 import { locationId } from "./locations";
@@ -23,6 +23,8 @@ export const conversations = pgTable(
       onDelete: "set null",
     }),
     status: conversationStatus("status").default("open").notNull(),
+    // The owner trying the assistant from the panel: excluded from the inbox, metrics and reports
+    isTest: boolean("is_test").default(false).notNull(),
     // Who currently answers. "human" => AI stays silent (handoff).
     handledBy: handledBy("handled_by").default("ai").notNull(),
     assignedUserId: uuid("assigned_user_id").references(() => users.id, { onDelete: "set null" }),
