@@ -21,9 +21,11 @@ export async function requireUser(locale?: Locale) {
   return session;
 }
 
-export async function requireFounder() {
-  const session = await requireUser();
-  if (session.user.role !== FOUNDER_ROLE) return redirect({ href: "/dashboard", locale: await getLocale() });
+export async function requireFounder(locale?: Locale) {
+  const session = await requireUser(locale);
+  if (session.user.role !== FOUNDER_ROLE) {
+    return redirect({ href: "/dashboard", locale: locale ?? (await getLocale()) });
+  }
   return session;
 }
 

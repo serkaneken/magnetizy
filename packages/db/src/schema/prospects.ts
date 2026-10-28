@@ -25,6 +25,8 @@ export const prospects = pgTable(
     publicEmail: text("public_email"),
     website: text("website"),
     notes: text("notes"),
+    // Google Places id: the only Places field Google allows to be stored indefinitely
+    googlePlaceId: text("google_place_id").unique(),
     // Set once the prospect signs up
     organizationId: uuid("organization_id").references(() => organizations.id, { onDelete: "set null" }),
     createdAt: createdAt(),

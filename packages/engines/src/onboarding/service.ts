@@ -1,3 +1,4 @@
+import { inOrder } from "../in-order";
 import type { Queryable, ScopedDb } from "@ai-asistan/db";
 import {
   businessProfiles,
@@ -70,11 +71,11 @@ export async function getBusinessProfile(db: ScopedDb) {
 }
 
 export async function getOnboardingProgress(db: ScopedDb): Promise<OnboardingProgress> {
-  const [profile, location, sources, channels] = await Promise.all([
-    getBusinessProfile(db),
-    getPrimaryLocation(db),
-    db.select(knowledgeSources),
-    db.select(channelConnections),
+  const [profile, location, sources, channels] = await inOrder([
+    () => getBusinessProfile(db),
+    () => getPrimaryLocation(db),
+    () => db.select(knowledgeSources),
+    () => db.select(channelConnections),
   ]);
   return {
     hasSector: Boolean(profile?.sectorTemplateId),

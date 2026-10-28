@@ -114,6 +114,23 @@ değilse başarısız olur.
   setiyle ayarlanacaktır.
 - Uçtan uca testler worker'ı kendisi başlatır (`e2e/global-setup.ts`).
 
+## Kurucu komuta merkezi (`/admin`)
+
+- Yalnızca platform rolü `founder` olan kullanıcı açabilir. Her sayfa ve her Server Action `requireFounder()`
+  ile kontrol edilir; layout yalnızca menüdür. Founder rolü kayıt anında `FOUNDER_EMAILS` listesinden verilir.
+- Tüm okumalar kiracılar arası olduğu için `withSystemAccess` ile yapılır; her sayfa görüntüleme ve her
+  işlem `audit_logs` tablosuna yazılır. `prospects` tablosuna `app_user` erişemez.
+- **Saldırı Skoru** (`packages/engines/src/founder/attack-score.ts`): Bir grupta en az 5 **sonuçlanmış**
+  deneme (süresi bitmiş ya da ödemiş) olana kadar skor, Excel'deki zorluk ve fiyat seviyesinden hesaplanan
+  önsel tahmindir ve ekranda "veri az" etiketiyle gösterilir. Süren denemeler dönüşümü düşürmez.
+  Ağırlıklar şimdilik koddadır (`DEFAULT_WEIGHTS`); panelden değiştirme sonraki adımdır.
+- En üstteki tek öneri kurala dayalıdır; LLM ile yazılan gerekçe Anthropic anahtarı gelince eklenecektir.
+- **Hedef müşteriler:** Google Places API (New) ile sektör + bölge araması (`GOOGLE_MAPS_API_KEY`).
+  Google kuralı gereği yalnızca `google_place_id` kalıcı saklanır. İşletme adı ve herkese açık iletişim
+  bilgisi kurucunun satış notu olarak tutulur; kişisel veri tutulmaz. Google Maps kazıma (scraping) yapılmaz.
+- **Ziyaret kartı:** Metnin tamamı `sector_templates` verisinden gelir. Gizli müşteri testi sorusu sektör
+  grubuna göre mesaj dosyalarındadır.
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan

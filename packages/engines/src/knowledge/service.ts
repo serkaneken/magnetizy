@@ -1,3 +1,4 @@
+import { inOrder } from "../in-order";
 import { chunkText, type EmbeddingProvider } from "@ai-asistan/ai";
 import {
   getDb,
@@ -75,13 +76,14 @@ export async function createUrlSource(db: ScopedDb, input: z.output<typeof urlSo
 }
 
 export async function listKnowledgeSources(db: ScopedDb, tx: Queryable) {
-  const [sources, counts] = await Promise.all([
-    db.select(knowledgeSources),
-    tx
-      .select({ sourceId: knowledgeChunks.sourceId, chunks: count() })
-      .from(knowledgeChunks)
-      .where(eq(knowledgeChunks.organizationId, db.organizationId))
-      .groupBy(knowledgeChunks.sourceId),
+  const [sources, counts] = await inOrder([
+    () => db.select(knowledgeSources),
+    () =>
+      tx
+        .select({ sourceId: knowledgeChunks.sourceId, chunks: count() })
+        .from(knowledgeChunks)
+        .where(eq(knowledgeChunks.organizationId, db.organizationId))
+        .groupBy(knowledgeChunks.sourceId),
   ]);
   const chunkCount = new Map(counts.map((c) => [c.sourceId, c.chunks]));
   return sources
