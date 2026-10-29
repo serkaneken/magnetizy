@@ -59,7 +59,8 @@
         "cta": "Open test chat"
       }
     },
-    "setupDone": "Setup complete. Your assistant is ready to answer customers."
+    "setupDone": "Setup complete. Your assistant is ready to answer customers.",
+    "editSettings": "You can update your details in Settings."
   },
   "Wizard": {
     "progress": "Step {current} of {total}",
@@ -435,6 +436,23 @@
     "widgetText": "Paste this line right before your site's </body> tag. A chat bubble appears in the bottom right.",
     "soon": "Coming soon: WhatsApp and Instagram, and an AI-built website for you.",
     "done": "Finish setup"
+  },
+  "Settings": {
+    "title": "Settings",
+    "subtitle": "Update everything your assistant knows from here.",
+    "tabs": {
+      "business": "Business details",
+      "sector": "Sector",
+      "knowledge": "Knowledge base",
+      "channel": "Channels",
+      "test": "Try the assistant"
+    },
+    "saved": "Saved. The assistant will answer with the new information from now on.",
+    "nav": {
+      "dashboard": "Dashboard",
+      "settings": "Settings"
+    },
+    "save": "Save"
   },
   "Admin": {
     "title": "Command center",

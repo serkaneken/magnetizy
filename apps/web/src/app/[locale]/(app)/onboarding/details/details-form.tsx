@@ -13,12 +13,13 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { saveDetailsAction, type WizardActionState } from "../actions";
+import { saveDetailsAction, type FormMode, type WizardActionState } from "../actions";
 
 type Service = BusinessDetailsInput["services"][number];
 
-export function DetailsForm({ initial }: { initial: BusinessDetailsInput }) {
+export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; mode: FormMode }) {
   const t = useTranslations("Wizard");
+  const ts = useTranslations("Settings");
   const locale = useLocale();
   const [values, setValues] = useState(initial);
   // Stable React keys for service rows, which can be added and removed
@@ -27,7 +28,7 @@ export function DetailsForm({ initial }: { initial: BusinessDetailsInput }) {
   const [state, setState] = useState<WizardActionState>(null);
   const [pending, startTransition] = useTransition();
 
-  const invalid = new Set(state?.sections ?? []);
+  const invalid = new Set(state && "sections" in state ? (state.sections ?? []) : []);
 
   function set<K extends keyof BusinessDetailsInput>(key: K, value: BusinessDetailsInput[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -58,12 +59,12 @@ export function DetailsForm({ initial }: { initial: BusinessDetailsInput }) {
     e.preventDefault();
     startTransition(async () => {
       // On success the action redirects and never resolves here
-      setState(await saveDetailsAction(locale, values));
+      setState(await saveDetailsAction(locale, values, mode));
     });
   }
 
   const errors: string[] = [];
-  if (state) {
+  if (state && "error" in state) {
     if (invalid.has("address")) errors.push(t("errors.address"));
     if (invalid.has("city")) errors.push(t("errors.city"));
     if (invalid.has("phone")) errors.push(t("errors.phone"));
@@ -264,8 +265,13 @@ export function DetailsForm({ initial }: { initial: BusinessDetailsInput }) {
           ))}
         </div>
       )}
+      {state && "saved" in state && (
+        <p role="status" className="text-sm text-brand">
+          ✓ {ts("saved")}
+        </p>
+      )}
       <Button type="submit" size="lg" disabled={pending} className="justify-self-start">
-        {t("save")}
+        {mode === "settings" ? ts("save") : t("save")}
       </Button>
     </form>
   );

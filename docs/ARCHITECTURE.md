@@ -84,6 +84,9 @@ değilse başarısız olur.
   (`packages/engines/src/onboarding/steps.ts`). İlerleme ayrı bir alanda tutulmaz, veriden türetilir
   (`getOnboardingProgress`). Dashboard her zaman yalnızca ilk eksik adımı gösterir; ileri adımlar açılamaz.
 - Yalnızca `owner` ve `admin` sihirbazı açabilir (`requireOrganizationManager`).
+- Kurulum bittikten sonra sihirbaz kapanır: `/onboarding/*` sayfaları ilgili `/settings/*` sayfasına yönlendirir
+  (`SETTINGS_PATHS`). Ayarlar aynı formları `mode="settings"` ile kullanır; kayıt sonrası sayfada kalınır ve
+  "Kaydedildi" gösterilir. Veriler her iki yerde de `lib/setup-data.ts` ile yüklenir.
 - Seçilebilen şablonlar şimdilik yalnızca Motor 1'inkiler (26 şablon).
 - İşletme bilgileri adımı adres, telefon ve çalışma saatlerini birincil şubeye ("Ana şube"), üslubu
   `business_profiles` tablosuna, hizmetleri de organizasyon geneli `catalog_items` olarak yazar.

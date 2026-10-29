@@ -29,10 +29,12 @@ export function ChannelSetup({
   appUrl,
   locale,
   chatKey,
+  showDone = false,
 }: {
   appUrl: string;
   locale: string;
   chatKey: string | null;
+  showDone?: boolean;
 }) {
   const t = useTranslations("Channel");
   const [key, setKey] = useState(chatKey);
@@ -93,9 +95,11 @@ export function ChannelSetup({
       </section>
 
       <p className="text-sm text-muted-foreground">{t("soon")}</p>
-      <Link href="/dashboard" className={buttonVariants({ size: "lg", className: "justify-self-start" })}>
-        {t("done")}
-      </Link>
+      {showDone && (
+        <Link href="/dashboard" className={buttonVariants({ size: "lg", className: "justify-self-start" })}>
+          {t("done")}
+        </Link>
+      )}
     </div>
   );
 }

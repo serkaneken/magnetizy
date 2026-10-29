@@ -41,7 +41,13 @@ function DecisionNote({ message }: { message: TestChatMessage }) {
   );
 }
 
-export function TestChat({ initial }: { initial: TestChatMessage[] }) {
+export function TestChat({
+  initial,
+  showContinue = false,
+}: {
+  initial: TestChatMessage[];
+  showContinue?: boolean;
+}) {
   const t = useTranslations("TestChat");
   const locale = useLocale();
   const [messages, setMessages] = useState(initial);
@@ -148,7 +154,7 @@ export function TestChat({ initial }: { initial: TestChatMessage[] }) {
       </form>
 
       <div className="flex flex-wrap items-center gap-3">
-        {messages.length > 0 && (
+        {showContinue && messages.length > 0 && (
           <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
             {t("continue")}
           </Link>

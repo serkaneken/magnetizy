@@ -59,7 +59,8 @@
         "cta": "Test sohbetini aç"
       }
     },
-    "setupDone": "Kurulum tamam. Asistanın müşterilerine cevap vermeye hazır."
+    "setupDone": "Kurulum tamam. Asistanın müşterilerine cevap vermeye hazır.",
+    "editSettings": "Bilgilerini Ayarlar'dan güncelleyebilirsin."
   },
   "Wizard": {
     "progress": "Adım {current}/{total}",
@@ -435,6 +436,23 @@
     "widgetText": "Bu satırı sitenin </body> etiketinden hemen önce yapıştır. Sağ altta sohbet balonu çıkar.",
     "soon": "Yakında: WhatsApp ve Instagram bağlantısı, ve AI ile senin için hazırlanan web sitesi.",
     "done": "Kurulumu bitir"
+  },
+  "Settings": {
+    "title": "Ayarlar",
+    "subtitle": "Asistanının bildiği her şeyi buradan güncelleyebilirsin.",
+    "tabs": {
+      "business": "İşletme bilgileri",
+      "sector": "Sektör",
+      "knowledge": "Bilgi bankası",
+      "channel": "Kanallar",
+      "test": "Asistanı dene"
+    },
+    "saved": "Kaydedildi. Asistan bundan sonra yeni bilgilerle cevap verecek.",
+    "nav": {
+      "dashboard": "Panel",
+      "settings": "Ayarlar"
+    },
+    "save": "Kaydet"
   },
   "Admin": {
     "title": "Komuta merkezi",

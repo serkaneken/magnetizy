@@ -2,13 +2,25 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { SignOutButton } from "@/components/sign-out-button";
+import { Link } from "@/i18n/navigation";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const t = useTranslations("Common");
+  const ts = useTranslations("Settings.nav");
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex items-center justify-between border-b px-4 py-3">
-        <span className="font-semibold">{t("appName")}</span>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/dashboard" className="font-semibold">
+            {t("appName")}
+          </Link>
+          <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">
+            {ts("dashboard")}
+          </Link>
+          <Link href="/settings" className="text-muted-foreground hover:text-foreground">
+            {ts("settings")}
+          </Link>
+        </nav>
         <div className="flex items-center gap-3">
           <LocaleSwitcher />
           <SignOutButton />

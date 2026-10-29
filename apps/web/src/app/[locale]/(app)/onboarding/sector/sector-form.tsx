@@ -4,24 +4,32 @@ import type { SelectableSector } from "@ai-asistan/engines/onboarding";
 import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { chooseSectorAction } from "../actions";
+import { chooseSectorAction, type FormMode } from "../actions";
 
 export function SectorForm({
   groups,
   selectedTemplateId,
+  mode,
 }: {
   groups: { slug: string; name: string; sectors: SelectableSector[] }[];
   selectedTemplateId: string | null;
+  mode: FormMode;
 }) {
   const t = useTranslations("Wizard");
+  const ts = useTranslations("Settings");
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState(chooseSectorAction.bind(null, locale), null);
+  const [state, formAction, pending] = useActionState(chooseSectorAction.bind(null, locale, mode), null);
 
   return (
     <form action={formAction} className="grid gap-6">
-      {state?.error && (
+      {state && "error" in state && (
         <p role="alert" className="text-sm text-destructive">
           {t(`errors.${state.error}`)}
+        </p>
+      )}
+      {state && "saved" in state && (
+        <p role="status" className="text-sm text-brand">
+          ✓ {ts("saved")}
         </p>
       )}
       {groups.map((group) => (

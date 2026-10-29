@@ -1,0 +1,27 @@
+import { Suspense } from "react";
+import { SettingsShell } from "@/components/settings-shell";
+import { loadKnowledgeSources } from "@/lib/setup-data";
+import { requireOrganizationManager } from "@/lib/session";
+import { AddSource } from "../../onboarding/knowledge/add-source";
+import { KnowledgeSearch } from "../../onboarding/knowledge/knowledge-search";
+import { SourceList } from "../../onboarding/knowledge/source-list";
+
+export default function KnowledgeSettingsPage() {
+  return (
+    <Suspense>
+      <KnowledgeSettings />
+    </Suspense>
+  );
+}
+
+async function KnowledgeSettings() {
+  const { tenant } = await requireOrganizationManager();
+  const sources = await loadKnowledgeSources(tenant);
+  return (
+    <SettingsShell tab="knowledge">
+      <AddSource />
+      <SourceList sources={sources} />
+      {sources.some((s) => s.status === "ready") && <KnowledgeSearch />}
+    </SettingsShell>
+  );
+}

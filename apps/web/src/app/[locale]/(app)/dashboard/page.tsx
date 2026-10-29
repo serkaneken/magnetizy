@@ -63,7 +63,14 @@ async function Dashboard() {
           </CardFooter>
         </Card>
       ) : (
-        canSetUp && <p className="text-muted-foreground">{t("setupDone")}</p>
+        canSetUp && (
+          <p className="text-muted-foreground">
+            {t("setupDone")}{" "}
+            <Link href="/settings" className="text-foreground underline underline-offset-4">
+              {t("editSettings")}
+            </Link>
+          </p>
+        )
       )}
     </div>
   );

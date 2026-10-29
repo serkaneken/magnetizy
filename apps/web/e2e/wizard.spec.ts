@@ -158,11 +158,22 @@ test("go live: a public business page and a widget for any website", async ({ pa
   await page.getByRole("link", { name: "Kurulumu bitir" }).click();
   await expect(page.getByText("Kurulum tamam.")).toBeVisible();
 
+  // Setup is done: the wizard is closed and its pages open the matching settings
+  await page.goto("/tr/onboarding/knowledge");
+  await expect(page).toHaveURL(/\/tr\/settings\/knowledge$/);
+  await page.getByRole("link", { name: "İşletme bilgileri" }).click();
+  await expect(page).toHaveURL(/\/tr\/settings\/business$/);
+  await page.getByLabel("Fiyat (TL)").first().fill("400");
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  await expect(page.getByText("Kaydedildi.")).toBeVisible();
+  await expect(page).toHaveURL(/\/tr\/settings\/business$/);
+
   // A visitor who is not signed in, on the hosted page
   const visitor = await browser.newPage();
   await visitor.goto(`/tr/c/${key}`);
   await expect(visitor.getByRole("heading", { name: "Yıldız Kuaför" })).toBeVisible();
   await expect(visitor.getByText("Saç kesimi")).toBeVisible();
+  await expect(visitor.getByText("400 TL")).toBeVisible();
   await expect(visitor.getByText("Pazartesi")).toBeVisible();
   // The chat opens from the hero's "Hemen yaz" button
   await visitor.getByRole("link", { name: "💬 Hemen yaz" }).click();
