@@ -83,3 +83,16 @@ test("a session whose business was deleted continues in the remaining one", asyn
   await expect(page).toHaveURL(/\/tr\/dashboard$/);
   await expect(page.getByText("Kalan İşletme")).toBeVisible();
 });
+
+test("the back button returns to the landing page section", async ({ page }) => {
+  await page.goto("/tr");
+  await page.getByRole("link", { name: "SSS" }).click();
+  await expect(page).toHaveURL(/\/tr#faq$/);
+  await page.getByRole("link", { name: "Ücretsiz dene" }).first().click();
+  await expect(page).toHaveURL(/\/tr\/sign-up$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/tr#faq$/);
+  // The landing page is shown again, not the sign-up form under a landing URL
+  await expect(page.getByRole("heading", { name: "Sık sorulan sorular" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hesap oluştur" })).toHaveCount(0);
+});

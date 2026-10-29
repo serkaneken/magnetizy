@@ -12,7 +12,7 @@ import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FloatingChat } from "./floating-chat";
+import { FloatingChat, OpenChatButton } from "./floating-chat";
 import { PublicChat } from "./public-chat";
 
 type Params = Promise<{ key: string }>;
@@ -78,12 +78,9 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className={`${section} flex h-14 items-center justify-between gap-3`}>
           <span className="truncate font-semibold">{page.businessName}</span>
-          <a
-            href="#chat"
-            className="rounded-full bg-brand px-4 py-1.5 text-sm font-medium text-brand-foreground"
-          >
+          <OpenChatButton className="rounded-full bg-brand px-4 py-1.5 text-sm font-medium text-brand-foreground">
             {t("writeNow")}
-          </a>
+          </OpenChatButton>
         </div>
       </header>
 
@@ -107,9 +104,9 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
             </p>
           )}
           <div className="flex flex-wrap gap-3 pt-2">
-            <a href="#chat" className="rounded-full bg-brand-foreground px-5 py-2.5 font-medium text-brand">
+            <OpenChatButton className="rounded-full bg-brand-foreground px-5 py-2.5 font-medium text-brand">
               💬 {t("writeNow")}
-            </a>
+            </OpenChatButton>
             {telUrl && (
               <a
                 href={telUrl}

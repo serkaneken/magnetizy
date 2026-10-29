@@ -1,22 +1,34 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { PublicChat } from "./public-chat";
 
-/** The assistant as a bubble on every part of the page; links to #chat open it. */
+const OPEN_EVENT = "ai-asistan:open-chat";
+
+/**
+ * Opens the floating chat from anywhere on the page. A button, not an #chat link: hash links
+ * add history entries the Next router doesn't know, which breaks the back button.
+ */
+export function OpenChatButton({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+      {children}
+    </button>
+  );
+}
+
+/** The assistant as a bubble on every part of the page. A shared link ending in #chat opens it on arrival. */
 export function FloatingChat({ chatKey, businessName }: { chatKey: string; businessName: string }) {
   const t = useTranslations("PublicChat");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const sync = () => {
-      if (window.location.hash === "#chat") setOpen(true);
-    };
+    const show = () => setOpen(true);
     // Deep link (#chat) on first load; deferred so it isn't a synchronous state update in the effect
-    queueMicrotask(sync);
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    if (window.location.hash === "#chat") queueMicrotask(show);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
 
   function close() {

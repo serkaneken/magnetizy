@@ -47,21 +47,21 @@ async function Header() {
           {tc("appName")}
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-          <a href="#how" className="hover:text-foreground">
+          <Link href="/#how" className="hover:text-foreground">
             {t("how")}
-          </a>
-          <a href="#features" className="hover:text-foreground">
+          </Link>
+          <Link href="/#features" className="hover:text-foreground">
             {t("features")}
-          </a>
-          <a href="#sectors" className="hover:text-foreground">
+          </Link>
+          <Link href="/#sectors" className="hover:text-foreground">
             {t("sectors")}
-          </a>
-          <a href="#faq" className="hover:text-foreground">
+          </Link>
+          <Link href="/#faq" className="hover:text-foreground">
             {t("faq")}
-          </a>
-          <a href="#contact" className="hover:text-foreground">
+          </Link>
+          <Link href="/#contact" className="hover:text-foreground">
             {t("contact")}
-          </a>
+          </Link>
         </nav>
         <div className="flex items-center gap-3">
           <LocaleSwitcher />
@@ -105,12 +105,12 @@ async function Hero() {
             >
               {t("cta")}
             </Link>
-            <a
-              href="#how"
+            <Link
+              href="/#how"
               className={buttonVariants({ size: "lg", variant: "outline", className: "h-11 px-5 text-base" })}
             >
               {t("secondary")}
-            </a>
+            </Link>
           </div>
           <p className="text-sm text-muted-foreground">{t("note")}</p>
         </div>
