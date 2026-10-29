@@ -88,7 +88,8 @@ export async function createDemoAction(rawLocale: string, input: unknown): Promi
   return { key: webchatKey };
 }
 
-export type GoogleCheckResult = { ok: true } | { error: "not_configured" | "request_failed" | "not_found" };
+export type GoogleCheckResult =
+  { ok: true } | { error: "not_configured" | "request_failed" | "not_found" | "no_area" };
 
 /** Fetches the prospect's Google listing and nearby competitors; Google calls run outside the transaction. */
 export async function checkProspectGoogleAction(
@@ -112,7 +113,9 @@ export async function checkProspectGoogleAction(
   );
   if (!target) return { error: "not_found" };
 
-  const area = [target.prospect.district, target.prospect.city].filter(Boolean).join(" ") || "Türkiye";
+  // Competitors only mean something nearby: without a district or city there is no fair comparison
+  const area = [target.prospect.district, target.prospect.city].filter(Boolean).join(" ");
+  if (!area) return { error: "no_area" };
   let profile;
   try {
     profile = await fetchGoogleProfile({

@@ -829,7 +829,8 @@
       "googleSummary": "{rating} ★ · {reviews} yorum · rakipler arasında puanı {rank}. sırada ({total} işletme)",
       "googleNoRating": "Google'da henüz puanı yok",
       "googleCompetitors": "Çevredeki rakipler",
-      "googleFetched": "Google'dan alındı: {date}"
+      "googleFetched": "Google'dan alındı: {date}",
+      "googleNoArea": "Önce bu işletmenin ilçesini ya da şehrini gir; rakipler yalnızca aynı bölgede karşılaştırılır."
     },
     "demo": {
       "title": "3. Demo sayfası",

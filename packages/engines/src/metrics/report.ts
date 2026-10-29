@@ -77,7 +77,16 @@ function metricsFor(data: Awaited<ReturnType<typeof inputs>>, from: Date, to: Da
  */
 export async function loadBusinessResults(
   db: ScopedDb,
-  input: { now: Date; trialStartedAt: Date },
+  input: {
+    now: Date;
+    trialStartedAt: Date;
+    /**
+     * Freeze due trial reports. Only for members who see every location: RLS hides other
+     * locations' events from location staff, and an organization-wide report frozen from
+     * their view would keep one location's numbers forever.
+     */
+    freezeReports: boolean;
+  },
 ): Promise<BusinessResults> {
   const data = await inputs(db);
   const { now, trialStartedAt } = input;
@@ -85,7 +94,7 @@ export async function loadBusinessResults(
   const existing = await db.select(trialReports, isNull(trialReports.locationId));
   for (const checkpoint of TRIAL_CHECKPOINTS) {
     const periodEnd = new Date(trialStartedAt.getTime() + checkpoint.days * DAY_MS);
-    if (now < periodEnd || existing.some((r) => r.kind === checkpoint.kind)) continue;
+    if (!input.freezeReports || now < periodEnd || existing.some((r) => r.kind === checkpoint.kind)) continue;
     const [row] = await db.insert(trialReports, {
       kind: checkpoint.kind,
       locationId: null,

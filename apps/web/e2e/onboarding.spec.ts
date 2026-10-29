@@ -65,6 +65,12 @@ test("signing in again continues in the existing business", async ({ page }) => 
   // Members can't create a second business by accident
   await page.goto("/tr/onboarding/create-org");
   await expect(page).toHaveURL(/\/tr\/dashboard$/);
+
+  // Signed in: "Ücretsiz dene" and sign-in lead to the dashboard, not to forms
+  await page.goto("/tr/sign-up");
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+  await page.goto("/tr/sign-in");
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
 });
 
 test("a session whose business was deleted continues in the remaining one", async ({ page }) => {

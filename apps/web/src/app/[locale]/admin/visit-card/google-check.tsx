@@ -10,6 +10,7 @@ const ERRORS = {
   not_configured: "googleNotConfigured",
   request_failed: "googleFailed",
   not_found: "googleNotFound",
+  no_area: "googleNoArea",
 } as const;
 
 /** Google rating and reviews next to nearby competitors: the "get found" evidence for the visit. */

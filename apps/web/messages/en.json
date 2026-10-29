@@ -829,7 +829,8 @@
       "googleSummary": "{rating} ★ · {reviews} reviews · #{rank} by rating among {total} businesses",
       "googleNoRating": "No Google rating yet",
       "googleCompetitors": "Nearby competitors",
-      "googleFetched": "From Google: {date}"
+      "googleFetched": "From Google: {date}",
+      "googleNoArea": "Add this business's district or city first; competitors are only compared within the same area."
     },
     "demo": {
       "title": "3. Demo page",

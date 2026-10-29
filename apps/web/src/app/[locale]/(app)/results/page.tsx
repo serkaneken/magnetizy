@@ -82,7 +82,11 @@ async function Results() {
   const now = new Date();
 
   const { results, profile, prices } = await withTenant(tenant, async (db) => ({
-    results: await loadBusinessResults(db, { now, trialStartedAt: organization.createdAt }),
+    results: await loadBusinessResults(db, {
+      now,
+      trialStartedAt: organization.createdAt,
+      freezeReports: tenant.locationScope === "all",
+    }),
     profile: (await db.select(businessProfiles))[0] ?? null,
     prices: (await db.select(catalogItems))
       .filter((c) => c.isActive && c.priceMinor !== null)

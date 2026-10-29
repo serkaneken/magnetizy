@@ -32,8 +32,13 @@ async function Dashboard() {
   // A customer waiting for an answer is money on the table: it outranks every setup step
   const { waiting, week } = await withTenant(tenant, async (db) => ({
     waiting: await countWaiting(db),
-    week: (await loadBusinessResults(db, { now: new Date(), trialStartedAt: organization.createdAt }))
-      .last7Days,
+    week: (
+      await loadBusinessResults(db, {
+        now: new Date(),
+        trialStartedAt: organization.createdAt,
+        freezeReports: tenant.locationScope === "all",
+      })
+    ).last7Days,
   }));
 
   return (

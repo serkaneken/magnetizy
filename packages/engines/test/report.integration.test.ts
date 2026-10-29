@@ -65,7 +65,7 @@ describe("business results and trial reports", () => {
   afterAll(closeAll);
 
   const load = (now: Date) =>
-    withTenant(ctx, (db) => loadBusinessResults(db, { now, trialStartedAt }), appDb);
+    withTenant(ctx, (db) => loadBusinessResults(db, { now, trialStartedAt, freezeReports: true }), appDb);
 
   it("freezes each trial report at its checkpoint", async () => {
     const day4 = await load(new Date(trialStartedAt.getTime() + 4 * DAY));
@@ -85,6 +85,22 @@ describe("business results and trial reports", () => {
 
     const stored = await withTenant(ctx, (db) => db.select(trialReports), appDb);
     expect(stored).toHaveLength(2);
+  });
+
+  it("never freezes a report from a location-limited view", async () => {
+    const staff: TenantContext = { organizationId: ctx.organizationId, locationScope: [locationId] };
+    const seen = await withTenant(
+      staff,
+      (db) =>
+        loadBusinessResults(db, {
+          now: new Date(trialStartedAt.getTime() + 8 * DAY),
+          trialStartedAt,
+          freezeReports: false,
+        }),
+      appDb,
+    );
+    expect(seen.reports).toEqual([]);
+    expect(await withTenant(ctx, (db) => db.select(trialReports), appDb)).toEqual([]);
   });
 
   it("does not write a report before its checkpoint", async () => {
