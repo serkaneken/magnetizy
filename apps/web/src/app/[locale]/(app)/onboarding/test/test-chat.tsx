@@ -18,6 +18,7 @@ const REASONS = new Set([
   "unavailable",
   "refused",
   "invalid_output",
+  "unsupported_message",
 ]);
 
 function DecisionNote({ message }: { message: TestChatMessage }) {

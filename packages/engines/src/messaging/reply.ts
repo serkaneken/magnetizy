@@ -14,7 +14,13 @@ import { allowedPrices, loadReplyContext } from "./context";
 import { buildSystemPrompt } from "./prompt";
 
 export type HandoffReason =
-  "model_requested" | "low_confidence" | "unverified_price" | "no_business_data" | ReplyModelErrorCode;
+  | "model_requested"
+  | "low_confidence"
+  | "unverified_price"
+  | "no_business_data"
+  /** A photo, voice note or other non-text message: a person must look at it */
+  | "unsupported_message"
+  | ReplyModelErrorCode;
 
 export interface ReplyDecision {
   /** "reply": send the text as the assistant. "handoff": send the text and let a person take over. */

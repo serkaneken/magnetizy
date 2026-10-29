@@ -194,9 +194,29 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - **Kötüye kullanım sınırı** (Redis): ziyaretçi başına 10 dakikada 20, IP başına saatte 60, işletme başına
   saatte 300 mesaj.
 - **İnsana devir:** Bir konuşma işletmeye aktarıldığında (`handled_by = human`) asistan o konuşmada susar;
-  müşterinin sonraki mesajları gelen kutusunda bekler (gelen kutusu Sprint 2).
+  müşterinin sonraki mesajları gelen kutusunda bekler.
 - Bilinmeyen anahtar Next'in "not found" sayfasını gösterir. İçerik akışla geldiği için HTTP kodu 200'dür;
   sayfa `noindex` taşır.
+
+## WhatsApp (Cloud API)
+
+- **Bağlama:** İşletme Ayarlar → Kanallar'da telefon numarası kimliğini (phone number ID) ve erişim anahtarını girer.
+  Kaydetmeden önce Meta'ya sorulur (`checkWhatsAppNumber`); yanlış bilgi "bağlandı" görünmez. Anahtar AES-256-GCM ile
+  şifreli saklanır (`@ai-asistan/shared/crypto`, `ENCRYPTION_KEY`). Bir numara yalnızca bir işletmeye bağlanabilir.
+- **Gelen mesaj:** `POST /api/webhooks/whatsapp` imzayı (`X-Hub-Signature-256`, `META_APP_SECRET`) ham gövde üzerinden
+  doğrular, mesajları `whatsapp-webhooks` kuyruğuna ekler ve hemen 200 döner. Worker numaradan işletmeyi
+  `resolveChannelRoute` ile bulur ve web sohbetiyle aynı hattı (`handleInbound`) çalıştırır.
+- **Tek işlem:** Meta aynı mesajı birden çok kez gönderebilir; mesaj kimliği (`external_message_id`) zaten varsa atlanır.
+- **Müşteri:** Telefon numarası şifreli saklanır, anahtarlı hash (`phone_hash`) ile aranır. Her müşterinin şubede tek
+  konuşması vardır.
+- **Fotoğraf, ses kaydı vb.:** Asistan tahmin etmez; "yalnızca yazılı mesajları okuyabiliyorum" der ve konuşmayı
+  işletmeye aktarır (`unsupported_message`).
+- **Gönderim:** Cevap transaction dışında gönderilir, sonra `sent`/`failed` yazılır. Meta'ya ulaşılamazsa iş yeniden
+  denenir; reddedilen mesaj tekrar denenmez. Teslim/okundu bilgileri durumu yalnızca ileri taşır.
+- **24 saat kuralı:** Müşterinin son mesajından 24 saat sonra serbest mesaj gönderilemez. Gelen kutusu bu durumda
+  personelin cevabını kaydetmeden reddeder ve nedenini söyler. Şablon mesajlar (hatırlatma, geri kazanma) sonraki iştir.
+- Worker WhatsApp kuyruğunu tek tek işler (concurrency 1), böylece aynı müşterinin art arda mesajları yarışmaz.
+  Hacim artınca konuşma başına sıralı, genel olarak paralel işlemeye geçilecek.
 
 ## Gelen kutusu ve ölçüm olayları
 

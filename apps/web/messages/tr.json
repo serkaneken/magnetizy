@@ -215,7 +215,8 @@
       "not_configured": "AI anahtarı tanımlı değil (ANTHROPIC_API_KEY)",
       "unavailable": "AI servisine ulaşılamadı (API kredisi bitmiş olabilir)",
       "refused": "AI bu mesaja cevap vermeyi reddetti",
-      "invalid_output": "AI geçersiz bir cevap üretti"
+      "invalid_output": "AI geçersiz bir cevap üretti",
+      "unsupported_message": "Fotoğraf, ses kaydı gibi yazılı olmayan bir mesaj geldi"
     },
     "piiMasked": "Mesajdaki kart/kimlik bilgisi gizlendi, kaydedilmedi.",
     "error": "Mesaj gönderilemedi. Tekrar dene.",
@@ -446,7 +447,7 @@
     "copied": "Kopyalandı",
     "widgetTitle": "Web sitene ekle",
     "widgetText": "Bu satırı sitenin </body> etiketinden hemen önce yapıştır. Sağ altta sohbet balonu çıkar.",
-    "soon": "Yakında: WhatsApp ve Instagram bağlantısı, ve AI ile senin için hazırlanan web sitesi.",
+    "soon": "WhatsApp numaranı Ayarlar > Kanallar'dan bağlayabilirsin. Yakında: Instagram bağlantısı ve AI ile senin için hazırlanan web sitesi.",
     "done": "Kurulumu bitir"
   },
   "Settings": {
@@ -473,7 +474,26 @@
     "googleThisIsMe": "Bu benim",
     "googleConnected": "Bağlı: {name}",
     "googleRefresh": "Yenile",
-    "googleNoResults": "Sonuç bulunamadı. Adı ve ilçeyi değiştirip tekrar dene."
+    "googleNoResults": "Sonuç bulunamadı. Adı ve ilçeyi değiştirip tekrar dene.",
+    "whatsapp": {
+      "title": "WhatsApp numaran",
+      "hint": "Müşterilerin WhatsApp'tan yazdığında asistan kendi numaranla cevap verir. Meta'nın resmi WhatsApp Business API'si kullanılır; numaran kapanma riskine girmez.",
+      "phoneNumberId": "Telefon numarası kimliği (Phone number ID)",
+      "accessToken": "Erişim anahtarı (Access token)",
+      "tokenHint": "Meta Business ayarlarında, WhatsApp > API Kurulumu sayfasında bulunur. Şifreli saklanır, bir daha gösterilmez.",
+      "connect": "Bağla",
+      "checking": "Meta'ya soruluyor…",
+      "change": "Değiştir",
+      "cancel": "Vazgeç",
+      "connected": "Bağlı: {number}",
+      "windowNote": "WhatsApp kuralı: müşterinin son mesajından sonraki 24 saat içinde serbest cevap yazılabilir. Asistan bu süre içinde anında cevaplar.",
+      "errors": {
+        "invalid": "Kimlik yalnızca rakamlardan oluşmalı; anahtarı eksiksiz yapıştır.",
+        "rejected": "Meta bu kimlik ve anahtarı kabul etmedi. İkisini de tekrar kopyalayıp dene.",
+        "unavailable": "Meta'ya şu an ulaşılamadı. Birkaç dakika sonra tekrar dene.",
+        "number_in_use": "Bu numara başka bir işletmeye bağlı. Bir hata olduğunu düşünüyorsan bize yaz."
+      }
+    }
   },
   "Inbox": {
     "title": "Gelen kutusu",
@@ -505,7 +525,10 @@
     "waitingNote": "Müşteri senden cevap bekliyor.",
     "closedNote": "Bu konuşma kapandı.",
     "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene.",
-    "closedMarker": "Konuşma kapatıldı"
+    "closedMarker": "Konuşma kapatıldı",
+    "windowClosed": "Müşterinin son mesajının üzerinden 24 saat geçti. WhatsApp kuralı gereği artık serbest mesaj gönderilemiyor; müşteri yazınca tekrar cevap verebilirsin.",
+    "notConnected": "WhatsApp numaran bağlı değil. Ayarlar > Kanallar'dan bağla.",
+    "sendFailed": "Mesaj WhatsApp'a gönderilemedi. Birkaç dakika sonra tekrar dene."
   },
   "Results": {
     "nav": "Sonuçlarım",

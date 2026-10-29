@@ -1,11 +1,12 @@
 // Worker entrypoint: registers queue consumers and shuts them down cleanly.
-import { getEmbeddingProvider } from "@ai-asistan/ai";
+import { getEmbeddingProvider, getReplyModel } from "@ai-asistan/ai";
 import {
   ingestJobSchema,
   ingestKnowledgeSource,
   KNOWLEDGE_QUEUE,
   redisConnection,
 } from "@ai-asistan/engines/knowledge";
+import { processWhatsAppWebhook, WHATSAPP_QUEUE } from "@ai-asistan/engines/messaging";
 import { Worker } from "bullmq";
 
 const embedder = getEmbeddingProvider();
@@ -28,11 +29,24 @@ knowledgeWorker.on("failed", (job, err) => {
   console.error(`[worker] knowledge job ${job?.id} failed`, err);
 });
 
-console.info(`[worker] started (queues: ${KNOWLEDGE_QUEUE}, embeddings: ${embedder.model})`);
+// Customer messages: one conversation's messages must not race, and replies are model-bound
+const whatsappWorker = new Worker(
+  WHATSAPP_QUEUE,
+  (job) => processWhatsAppWebhook(job.data, { model: getReplyModel(), embedder }),
+  { connection: redisConnection(), concurrency: 1 },
+);
+
+whatsappWorker.on("failed", (job, err) => {
+  console.error(`[worker] whatsapp job ${job?.id} failed`, err);
+});
+
+console.info(
+  `[worker] started (queues: ${KNOWLEDGE_QUEUE}, ${WHATSAPP_QUEUE}, embeddings: ${embedder.model})`,
+);
 
 async function shutdown(signal: string): Promise<void> {
   console.info(`[worker] ${signal} received, finishing running jobs`);
-  await knowledgeWorker.close();
+  await Promise.all([knowledgeWorker.close(), whatsappWorker.close()]);
   process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown("SIGTERM"));

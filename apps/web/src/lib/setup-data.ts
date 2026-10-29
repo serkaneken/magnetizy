@@ -2,7 +2,12 @@ import "server-only";
 import { getDb, withTenant, type TenantContext } from "@ai-asistan/db";
 import { conversations } from "@ai-asistan/db/schema";
 import { listKnowledgeSources } from "@ai-asistan/engines/knowledge";
-import { getWebchatConnection, listChatMessages, type TestChatMessage } from "@ai-asistan/engines/messaging";
+import {
+  getWebchatConnection,
+  getWhatsAppConnection,
+  listChatMessages,
+  type TestChatMessage,
+} from "@ai-asistan/engines/messaging";
 import {
   DEFAULT_WORKING_HOURS,
   fromWeeklyHours,
@@ -93,6 +98,15 @@ export async function loadWebchatKey(tenant: TenantContext): Promise<string | nu
     return location ? getWebchatConnection(db, location.id) : null;
   });
   return connection?.externalId ?? null;
+}
+
+/** The connected WhatsApp number as Meta shows it; null when not connected. */
+export async function loadWhatsAppNumber(tenant: TenantContext): Promise<string | null> {
+  const connection = await withTenant(tenant, async (db) => {
+    const location = await getPrimaryLocation(db);
+    return location ? getWhatsAppConnection(db, location.id) : null;
+  });
+  return connection?.status === "active" ? (connection.displayName ?? connection.externalId) : null;
 }
 
 /** Read only: the test conversation is created by the first message, not by visiting the page. */

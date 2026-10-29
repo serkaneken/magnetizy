@@ -215,7 +215,8 @@
       "not_configured": "No AI key configured (ANTHROPIC_API_KEY)",
       "unavailable": "The AI service could not be reached (API credit may have run out)",
       "refused": "The AI declined to answer this message",
-      "invalid_output": "The AI produced an invalid answer"
+      "invalid_output": "The AI produced an invalid answer",
+      "unsupported_message": "A photo, voice note or other non-text message arrived"
     },
     "piiMasked": "Card/ID details in the message were masked and not stored.",
     "error": "The message could not be sent. Try again.",
@@ -446,7 +447,7 @@
     "copied": "Copied",
     "widgetTitle": "Add to your website",
     "widgetText": "Paste this line right before your site's </body> tag. A chat bubble appears in the bottom right.",
-    "soon": "Coming soon: WhatsApp and Instagram, and an AI-built website for you.",
+    "soon": "Connect your WhatsApp number in Settings > Channels. Coming soon: Instagram and an AI-built website for you.",
     "done": "Finish setup"
   },
   "Settings": {
@@ -473,7 +474,26 @@
     "googleThisIsMe": "This is me",
     "googleConnected": "Connected: {name}",
     "googleRefresh": "Refresh",
-    "googleNoResults": "No results. Try another name or district."
+    "googleNoResults": "No results. Try another name or district.",
+    "whatsapp": {
+      "title": "Your WhatsApp number",
+      "hint": "When customers write on WhatsApp, the assistant answers from your own number. Uses Meta's official WhatsApp Business API, so your number is never at risk of being banned.",
+      "phoneNumberId": "Phone number ID",
+      "accessToken": "Access token",
+      "tokenHint": "Found in Meta Business settings under WhatsApp > API Setup. Stored encrypted and never shown again.",
+      "connect": "Connect",
+      "checking": "Checking with Meta…",
+      "change": "Change",
+      "cancel": "Cancel",
+      "connected": "Connected: {number}",
+      "windowNote": "WhatsApp rule: free-form replies are allowed within 24 hours of the customer's last message. The assistant answers instantly within that window.",
+      "errors": {
+        "invalid": "The ID must be digits only; paste the full token.",
+        "rejected": "Meta did not accept this ID and token. Copy both again and retry.",
+        "unavailable": "Meta can't be reached right now. Try again in a few minutes.",
+        "number_in_use": "This number is connected to another business. Write to us if you think this is a mistake."
+      }
+    }
   },
   "Inbox": {
     "title": "Inbox",
@@ -505,7 +525,10 @@
     "waitingNote": "The customer is waiting for your reply.",
     "closedNote": "This conversation is closed.",
     "error": "That didn't work. Refresh the page and try again.",
-    "closedMarker": "Conversation closed"
+    "closedMarker": "Conversation closed",
+    "windowClosed": "More than 24 hours have passed since the customer's last message. WhatsApp no longer allows free-form messages; you can reply when the customer writes again.",
+    "notConnected": "Your WhatsApp number is not connected. Connect it in Settings > Channels.",
+    "sendFailed": "The message could not be sent to WhatsApp. Try again in a few minutes."
   },
   "Results": {
     "nav": "My results",

@@ -5,7 +5,7 @@ import {
   closeConversation,
   handBackToAssistant,
   InboxError,
-  replyAsStaff,
+  sendStaffReply,
   staffReplySchema,
   takeOver,
 } from "@ai-asistan/engines/messaging";
@@ -16,7 +16,7 @@ import { requireOrganization } from "@/lib/session";
 
 // Any member may work the inbox; RLS limits location staff to their own locations.
 
-export type InboxActionResult = { ok: true } | { error: "invalid" | "not_found" | "closed" };
+export type InboxActionResult = { ok: true } | { error: "invalid" | InboxError["code"] };
 
 const input = z.object({ locale: z.enum(LOCALES), conversationId: z.uuid() });
 
@@ -49,7 +49,7 @@ export async function replyAction(
   const message = staffReplySchema.safeParse(text);
   if (!message.success) return { error: "invalid" };
   return run({ locale, conversationId }, ({ tenant, userId }) =>
-    withTenant(tenant, (db) => replyAsStaff(db, { conversationId, userId, text: message.data })),
+    sendStaffReply(tenant, { conversationId, userId, text: message.data }),
   );
 }
 

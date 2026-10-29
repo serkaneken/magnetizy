@@ -52,11 +52,24 @@ export function toHistory(chat: TestChatMessage[]): ChatTurn[] {
 }
 
 /** Stores the (masked) customer message and the assistant's answer with the guardrail decision. */
+export interface ExchangeOptions {
+  channel?: "webchat" | "whatsapp";
+  /** The provider's id for the customer's message, so retries are recognised. */
+  externalMessageId?: string;
+  /** "queued" until the channel confirms delivery; web chat shows replies as soon as stored. */
+  assistantStatus?: "sent" | "queued";
+}
+
+/**
+ * Stores the (masked) customer message and the assistant's answer with the guardrail decision.
+ * Returns the assistant message's id, for the channel to deliver and update.
+ */
 export async function recordExchange(
   db: ScopedDb,
   conversationId: string,
   decision: ReplyDecision,
-): Promise<void> {
+  { channel = "webchat", externalMessageId, assistantStatus = "sent" }: ExchangeOptions = {},
+): Promise<string> {
   const now = Date.now();
   const stored: StoredDecision = {
     action: decision.action,
@@ -64,12 +77,13 @@ export async function recordExchange(
     detail: decision.detail,
     sources: decision.sources,
   };
-  await db.insert(messages, [
+  const inserted = await db.insert(messages, [
     {
       conversationId,
       role: "customer",
       content: decision.customerMessage,
-      channel: "webchat",
+      channel,
+      externalMessageId: externalMessageId ?? null,
       status: "received",
       createdAt: new Date(now),
     },
@@ -77,8 +91,8 @@ export async function recordExchange(
       conversationId,
       role: "assistant",
       content: decision.text,
-      channel: "webchat",
-      status: "sent",
+      channel,
+      status: assistantStatus,
       handledBy: "ai",
       intent: decision.intent,
       confidence: decision.confidence,
@@ -92,6 +106,9 @@ export async function recordExchange(
     { lastMessageAt: new Date(now + 1), lastInboundAt: new Date(now) },
     eq(conversations.id, conversationId),
   );
+  const reply = inserted.find((m) => m.role === "assistant");
+  if (!reply) throw new Error("insert returned no assistant message");
+  return reply.id;
 }
 
 /** Starts over with an empty test conversation; earlier ones are kept (they count as "tried"). */

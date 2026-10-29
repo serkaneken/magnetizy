@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@ai-asistan/ai": "workspace:*",
+    "@ai-asistan/channels": "workspace:*",
     "@ai-asistan/db": "workspace:*",
     "@ai-asistan/shared": "workspace:*",
     "@opentelemetry/api": "1.10.0",

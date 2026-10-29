@@ -15,6 +15,15 @@ const BUBBLE: Record<TestChatMessage["role"], string> = {
   system: "",
 };
 
+type ErrorMessage = "error" | "windowClosed" | "notConnected" | "sendFailed";
+
+// WhatsApp failures tell the owner what to do; everything else is a generic retry
+const ERRORS: Partial<Record<Extract<InboxActionResult, { error: string }>["error"], ErrorMessage>> = {
+  window_closed: "windowClosed",
+  not_connected: "notConnected",
+  send_failed: "sendFailed",
+};
+
 export function ConversationView({
   id,
   state,
@@ -27,7 +36,7 @@ export function ConversationView({
   const t = useTranslations("Inbox");
   const locale = useLocale();
   const [text, setText] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<ErrorMessage | null>(null);
   const [pending, startTransition] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -36,10 +45,10 @@ export function ConversationView({
   }, [messages.length]);
 
   function act(fn: () => Promise<InboxActionResult>, after?: () => void) {
-    setError(false);
+    setError(null);
     startTransition(async () => {
       const result = await fn();
-      if ("error" in result) setError(true);
+      if ("error" in result) setError(ERRORS[result.error] ?? "error");
       else after?.();
     });
   }
@@ -161,7 +170,7 @@ export function ConversationView({
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {t("error")}
+          {t(error)}
         </p>
       )}
     </div>

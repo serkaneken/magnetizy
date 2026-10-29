@@ -1,9 +1,18 @@
 import { maskPii } from "@ai-asistan/ai";
-import type { ScopedDb } from "@ai-asistan/db";
+import { sendWhatsAppText } from "@ai-asistan/channels";
+import { getDb, withTenant, type Database, type ScopedDb, type TenantContext } from "@ai-asistan/db";
 import { contacts, conversations, locations, messages } from "@ai-asistan/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { recordEvent } from "../metrics/events";
+import {
+  assertWindowOpen,
+  DeliveryError,
+  markFailed,
+  markSent,
+  whatsappTarget,
+  type WhatsAppTarget,
+} from "./delivery";
 import { listChatMessages, type TestChatMessage } from "./test-chat";
 
 /**
@@ -123,8 +132,11 @@ async function conversationOrThrow(db: ScopedDb, id: string) {
 }
 
 export class InboxError extends Error {
-  constructor(readonly code: "not_found" | "closed") {
-    super(code);
+  constructor(
+    readonly code: "not_found" | "closed" | "window_closed" | "not_connected" | "send_failed",
+    options?: ErrorOptions,
+  ) {
+    super(code, options);
   }
 }
 
@@ -135,22 +147,33 @@ export class InboxError extends Error {
 export async function replyAsStaff(
   db: ScopedDb,
   input: { conversationId: string; userId: string; text: string },
-) {
+  now: Date = new Date(),
+): Promise<{ messageId: string; text: string; target: WhatsAppTarget | null }> {
   const conversation = await conversationOrThrow(db, input.conversationId);
   if (conversation.status === "closed") throw new InboxError("closed");
   const text = maskPii(staffReplySchema.parse(input.text)).text;
-  const now = new Date();
-  await db.insert(messages, {
+  // Refuse before storing anything a WhatsApp customer would never receive
+  let target: WhatsAppTarget | null;
+  try {
+    target = await whatsappTarget(db, conversation.id);
+    if (target) assertWindowOpen(target, now);
+  } catch (e) {
+    if (e instanceof DeliveryError)
+      throw new InboxError(e.code === "window_closed" ? "window_closed" : "not_connected");
+    throw e;
+  }
+  const [message] = await db.insert(messages, {
     conversationId: conversation.id,
     role: "staff",
     content: text,
     channel: conversation.channel,
-    // Web chat delivers by the visitor's page polling; other channels get a sender in Sprint 2
-    status: "sent",
+    // Web chat delivers by the visitor's page polling; WhatsApp is sent after the commit
+    status: target ? "queued" : "sent",
     handledBy: "human",
     authorUserId: input.userId,
     createdAt: now,
   });
+  if (!message) throw new Error("insert returned no row");
   await db.update(
     conversations,
     { handledBy: "human", status: "open", assignedUserId: input.userId, lastMessageAt: now },
@@ -161,6 +184,25 @@ export async function replyAsStaff(
     { type: "staff_replied", locationId: conversation.locationId, conversationId: conversation.id },
     now,
   );
+  return { messageId: message.id, text, target };
+}
+
+/** Stores a staff reply, then delivers it on its channel outside the transaction. */
+export async function sendStaffReply(
+  ctx: TenantContext,
+  input: { conversationId: string; userId: string; text: string },
+  deps: { db?: Database; send?: typeof sendWhatsAppText } = {},
+): Promise<void> {
+  const database = deps.db ?? getDb();
+  const { messageId, text, target } = await withTenant(ctx, (db) => replyAsStaff(db, input), database);
+  if (!target) return;
+  try {
+    const sent = await (deps.send ?? sendWhatsAppText)(target.credentials, { to: target.to, text });
+    await withTenant(ctx, (db) => markSent(db, messageId, sent.messageId), database);
+  } catch (e) {
+    await withTenant(ctx, (db) => markFailed(db, messageId), database);
+    throw new InboxError("send_failed", { cause: e });
+  }
 }
 
 export async function takeOver(db: ScopedDb, input: { conversationId: string; userId: string }) {
