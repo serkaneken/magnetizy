@@ -407,7 +407,7 @@
     "error": "The message could not be sent. Please try again.",
     "privacy": "Please don't share card or ID details.",
     "hours": "Opening hours",
-    "closed": "Closed",
+    "closed": "Conversation ended",
     "services": "Services and prices",
     "contact": "Contact",
     "directions": "Get directions",
@@ -432,7 +432,8 @@
     "closeChat": "Close chat",
     "servicesSubtitle": "Prices are up to date. Ask the assistant anything and get an answer right away.",
     "hoursSubtitle": "Today is highlighted.",
-    "minutes": "{count} min"
+    "minutes": "{count} min",
+    "closedHint": "If you have another question, just write here."
   },
   "Channel": {
     "title": "Open your assistant to customers",
@@ -503,7 +504,8 @@
     "assistantNote": "The assistant is answering. Writing takes the conversation over.",
     "waitingNote": "The customer is waiting for your reply.",
     "closedNote": "This conversation is closed.",
-    "error": "That didn't work. Refresh the page and try again."
+    "error": "That didn't work. Refresh the page and try again.",
+    "closedMarker": "Conversation closed"
   },
   "Results": {
     "nav": "My results",

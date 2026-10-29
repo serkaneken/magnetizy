@@ -118,18 +118,29 @@ export function PublicChat({
             ))}
           </div>
         )}
-        {messages.map((m) => (
-          <p
-            key={m.id}
-            data-testid={`public-${m.role}`}
-            className={cn(
-              "max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line",
-              m.role === "customer" ? "justify-self-end bg-brand text-brand-foreground" : "bg-muted",
-            )}
-          >
-            {m.content}
-          </p>
-        ))}
+        {messages.map((m) =>
+          m.role === "closed" ? (
+            <div
+              key={m.id}
+              className="grid gap-0.5 py-2 text-center text-xs text-muted-foreground"
+              data-testid="public-closed"
+            >
+              <span>— {t("closed")} —</span>
+              <span>{t("closedHint")}</span>
+            </div>
+          ) : (
+            <p
+              key={m.id}
+              data-testid={`public-${m.role}`}
+              className={cn(
+                "max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line",
+                m.role === "customer" ? "justify-self-end bg-brand text-brand-foreground" : "bg-muted",
+              )}
+            >
+              {m.content}
+            </p>
+          ),
+        )}
         {pending && <p className="animate-pulse text-sm text-muted-foreground">…</p>}
         <div ref={endRef} />
       </div>

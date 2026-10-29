@@ -407,7 +407,7 @@
     "error": "Mesaj gönderilemedi. Lütfen tekrar deneyin.",
     "privacy": "Lütfen kart veya kimlik bilgisi paylaşmayın.",
     "hours": "Çalışma saatleri",
-    "closed": "Kapalı",
+    "closed": "Konuşma sonlandı",
     "services": "Hizmetler ve fiyatlar",
     "contact": "İletişim",
     "directions": "Yol tarifi al",
@@ -432,7 +432,8 @@
     "closeChat": "Sohbeti kapat",
     "servicesSubtitle": "Fiyatlar güncel. Sorunuz olursa asistana yazın, hemen cevaplasın.",
     "hoursSubtitle": "Bugün vurgulu gösteriliyor.",
-    "minutes": "{count} dk"
+    "minutes": "{count} dk",
+    "closedHint": "Yeni bir sorunuz olursa buradan yazabilirsiniz."
   },
   "Channel": {
     "title": "Asistanını müşterilerine aç",
@@ -503,7 +504,8 @@
     "assistantNote": "Asistan cevaplıyor. Yazarsan konuşmayı devralırsın.",
     "waitingNote": "Müşteri senden cevap bekliyor.",
     "closedNote": "Bu konuşma kapandı.",
-    "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene."
+    "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene.",
+    "closedMarker": "Konuşma kapatıldı"
   },
   "Results": {
     "nav": "Sonuçlarım",

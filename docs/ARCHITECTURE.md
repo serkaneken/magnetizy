@@ -207,6 +207,9 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
   sonraki müşteri mesajından itibaren yine cevaplar; personelin cevapları modele işletmenin kendi cevapları olarak gider.
 - Müşteri tarafında personel cevabı işletmenin sesiyle görünür. Web sohbeti, açık ve görünür sekmede 5 saniyede bir
   yeni mesajları çeker.
+- **Müşteri başına tek konuşma akışı** (WhatsApp mantığı): Kapatılan konuşmaya bir `system` işaret mesajı eklenir;
+  müşteri geçmişi ve "Konuşma sonlandı" ayracını görmeye devam eder. Müşteri tekrar yazarsa aynı konuşma yeniden açılır
+  (asistan cevaplar), gelen kutusunda yeni bir konuşma oluşmaz. İşaret mesajları modele gönderilmez.
 - Dashboard'daki tek aksiyon: bekleyen müşteri varsa kurulum adımından önce o gösterilir.
 - Gelen kutusunu tüm üyeler kullanır; şube personeli RLS sayesinde yalnızca kendi şubelerini görür.
 - **Ölçüm olayları** (`metric_events`, `packages/engines/src/metrics/events.ts`): `message_received`, `ai_replied`,

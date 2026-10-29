@@ -25,8 +25,8 @@ export interface StoredDecision {
 
 export interface TestChatMessage {
   id: string;
-  /** staff = a person at the business answered from the inbox */
-  role: "customer" | "assistant" | "staff";
+  /** staff = a person at the business answered from the inbox; system = a marker such as "closed" */
+  role: "customer" | "assistant" | "staff" | "system";
   content: string;
   decision: StoredDecision | null;
 }
@@ -36,16 +36,19 @@ export async function listChatMessages(db: ScopedDb, conversationId: string): Pr
   return rows
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
     .flatMap((m) => {
-      if (m.role !== "customer" && m.role !== "assistant" && m.role !== "staff") return [];
+      if (m.role !== "customer" && m.role !== "assistant" && m.role !== "staff" && m.role !== "system")
+        return [];
       const decision = m.toolCalls?.find((c) => c.name === "reply_decision")?.input as
         StoredDecision | undefined;
       return [{ id: m.id, role: m.role, content: m.content, decision: decision ?? null }];
     });
 }
 
-/** For the model, the business speaks with one voice: staff replies count as its own. */
+/** For the model, the business speaks with one voice: staff replies count as its own. Markers are left out. */
 export function toHistory(chat: TestChatMessage[]): ChatTurn[] {
-  return chat.map(({ role, content }) => ({ role: role === "customer" ? "customer" : "assistant", content }));
+  return chat
+    .filter((m) => m.role !== "system")
+    .map(({ role, content }) => ({ role: role === "customer" ? "customer" : "assistant", content }));
 }
 
 /** Stores the (masked) customer message and the assistant's answer with the guardrail decision. */

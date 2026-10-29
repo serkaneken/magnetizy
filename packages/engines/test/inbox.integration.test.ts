@@ -147,6 +147,35 @@ describe("inbox", () => {
     expect(events.every((e) => e.isAfterHours === false)).toBe(true);
   });
 
+  it("keeps one thread per customer: closing leaves a marker and writing again reopens it", async () => {
+    const visitorId = "visitor-returns-1234";
+    await handleWebchatMessage(
+      route,
+      { visitorId, message: "Merhaba" },
+      { model: model({ reply: "Merhaba!" }), embedder, db: appDb },
+    );
+    const [conversation] = await tenant((db) => listInbox(db));
+    await tenant((db) => closeConversation(db, conversation!.id));
+
+    // The customer still sees the history, with where it was closed
+    const seen = await listVisitorMessages(route, visitorId, appDb);
+    expect(seen.map((m) => m.role)).toEqual(["customer", "assistant", "system"]);
+
+    // Writing again reopens the same conversation; the assistant answers again
+    const back = model({ reply: "Tekrar hoş geldiniz!" });
+    await handleWebchatMessage(
+      route,
+      { visitorId, message: "Yine ben" },
+      { model: back, embedder, db: appDb },
+    );
+    const inbox = await tenant((db) => listInbox(db));
+    expect(inbox).toHaveLength(1);
+    expect(inbox[0]).toMatchObject({ id: conversation!.id, state: "assistant", lastMessage: "Yine ben" });
+    // The marker never reaches the model
+    const history = vi.mocked(back.generate).mock.calls[0]![0].messages;
+    expect(history.map((m) => m.content)).toEqual(["Merhaba", "Merhaba!", "Yine ben"]);
+  });
+
   it("does not let anyone answer a closed conversation", async () => {
     await handleWebchatMessage(
       route,

@@ -68,7 +68,9 @@ async function findVisitorConversation(
   const visitor = contact ?? (await db.insert(contacts, { webchatVisitorId: visitorId }))[0];
   if (!visitor) throw new Error("insert returned no row");
 
-  const open = await db.select(
+  // One thread per customer and location, like WhatsApp: a closed conversation stays visible
+  // and reopens when the customer writes again, instead of starting a new one in the inbox
+  const existing = await db.select(
     conversations,
     and(
       eq(conversations.contactId, visitor.id),
@@ -76,9 +78,15 @@ async function findVisitorConversation(
       eq(conversations.isTest, false),
     ),
   );
-  const latest = open
-    .filter((c) => c.status !== "closed")
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+  const latest = existing.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+  if (latest?.status === "closed" && create) {
+    const [reopened] = await db.update(
+      conversations,
+      { status: "open", handledBy: "ai", assignedUserId: null, closedAt: null },
+      eq(conversations.id, latest.id),
+    );
+    return reopened ?? latest;
+  }
   if (latest || !create) return latest ?? null;
   const [conversation] = await db.insert(conversations, {
     contactId: visitor.id,

@@ -12,6 +12,7 @@ const BUBBLE: Record<TestChatMessage["role"], string> = {
   customer: "justify-self-start bg-muted",
   assistant: "justify-self-end bg-background ring-1 ring-foreground/10",
   staff: "justify-self-end bg-brand text-brand-foreground",
+  system: "",
 };
 
 export function ConversationView({
@@ -71,26 +72,38 @@ export function ConversationView({
         aria-live="polite"
         className="grid max-h-[32rem] content-start gap-3 overflow-y-auto rounded-xl bg-muted/30 p-4"
       >
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={cn(
-              "grid max-w-[85%] gap-1",
-              m.role === "customer" ? "justify-self-start" : "justify-self-end",
-            )}
-          >
-            <span className="text-xs text-muted-foreground">{t(m.role)}</span>
+        {messages.map((m) =>
+          m.role === "system" ? (
             <p
-              data-testid={`message-${m.role}`}
-              className={cn("rounded-2xl px-3 py-2 text-sm whitespace-pre-line", BUBBLE[m.role])}
+              key={m.id}
+              className="py-1 text-center text-xs text-muted-foreground"
+              data-testid="message-closed"
             >
-              {m.content}
+              — {t("closedMarker")} —
             </p>
-            {m.decision?.action === "handoff" && (
-              <span className="text-xs text-amber-700 dark:text-amber-400">↪ {t("handedOff")}</span>
-            )}
-          </div>
-        ))}
+          ) : (
+            <div
+              key={m.id}
+              className={cn(
+                "grid max-w-[85%] gap-1",
+                m.role === "customer" ? "justify-self-start" : "justify-self-end",
+              )}
+            >
+              <span className="text-xs text-muted-foreground">
+                {t(m.role === "staff" ? "staff" : m.role === "customer" ? "customer" : "assistant")}
+              </span>
+              <p
+                data-testid={`message-${m.role}`}
+                className={cn("rounded-2xl px-3 py-2 text-sm whitespace-pre-line", BUBBLE[m.role])}
+              >
+                {m.content}
+              </p>
+              {m.decision?.action === "handoff" && (
+                <span className="text-xs text-amber-700 dark:text-amber-400">↪ {t("handedOff")}</span>
+              )}
+            </div>
+          ),
+        )}
         <div ref={endRef} />
       </section>
 

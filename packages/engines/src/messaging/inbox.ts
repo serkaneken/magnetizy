@@ -196,11 +196,24 @@ export async function handBackToAssistant(db: ScopedDb, conversationId: string) 
   });
 }
 
+/** Marker message shown to both sides where a conversation was closed. */
+export const CONVERSATION_CLOSED = "conversation_closed";
+
+/**
+ * Closes the conversation and leaves a marker in the thread. The customer keeps seeing the
+ * history; writing again reopens the same conversation (see findVisitorConversation).
+ */
 export async function closeConversation(db: ScopedDb, conversationId: string) {
   const conversation = await conversationOrThrow(db, conversationId);
-  await db.update(
-    conversations,
-    { status: "closed", closedAt: new Date() },
-    eq(conversations.id, conversation.id),
-  );
+  if (conversation.status === "closed") return;
+  const now = new Date();
+  await db.insert(messages, {
+    conversationId: conversation.id,
+    role: "system",
+    content: CONVERSATION_CLOSED,
+    channel: conversation.channel,
+    status: "sent",
+    createdAt: now,
+  });
+  await db.update(conversations, { status: "closed", closedAt: now }, eq(conversations.id, conversation.id));
 }

@@ -22,7 +22,8 @@ import { getRedis } from "@/lib/redis";
 
 export interface PublicMessage {
   id: string;
-  role: "customer" | "assistant";
+  /** "closed" marks where the business ended the conversation */
+  role: "customer" | "assistant" | "closed";
   content: string;
 }
 
@@ -43,8 +44,9 @@ async function route(key: string) {
 function toPublic(messages: TestChatMessage[]): PublicMessage[] {
   return messages.map(({ id, role, content }) => ({
     id,
-    role: role === "customer" ? "customer" : "assistant",
-    content,
+    role: role === "system" ? "closed" : role === "customer" ? "customer" : "assistant",
+    // Marker text is shown from the visitor's own language, never stored wording
+    content: role === "system" ? "" : content,
   }));
 }
 

@@ -248,6 +248,22 @@ test("inbox: a handed-over customer gets a person's reply, live", async ({ page,
 
   await page.getByRole("button", { name: "Asistana geri ver" }).click();
   await expect(page.getByTestId("conversation-state")).toContainText("Asistan cevaplıyor");
+
+  // Closing keeps the customer's history and shows where it ended
+  await page.getByRole("button", { name: "Konuşmayı kapat" }).click();
+  await expect(page.getByTestId("conversation-state")).toContainText("kapandı");
+  await expect(visitor.getByTestId("public-closed")).toBeVisible({ timeout: 15_000 });
+  await expect(visitor.getByText("Merhaba, ben Ayşe. Hemen yardımcı olayım.")).toBeVisible();
+
+  // Writing again reopens the same conversation instead of starting a new one
+  await visitor.getByLabel("Mesajınızı yazın…").fill("Bir sorum daha var");
+  await visitor.getByRole("button", { name: "Gönder" }).click();
+  await expect(visitor.getByTestId("public-assistant").last()).toBeVisible({ timeout: 30_000 });
+  await page.goto("/tr/inbox");
+  await expect(page.getByTestId("inbox-item")).toHaveCount(1);
+  await page.getByTestId("inbox-item").first().click();
+  await expect(page.getByTestId("message-closed")).toBeVisible();
+  await expect(page.getByText("Bir sorum daha var")).toBeVisible();
   await visitor.close();
 
   // The results screen counts the customer the business answered, from recorded events
