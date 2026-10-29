@@ -15,6 +15,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <Link href="/admin" className="font-semibold">
             {t("title")}
           </Link>
+          <Link href="/admin/playbook" className="text-muted-foreground hover:text-foreground">
+            {t("playbook.nav")}
+          </Link>
           <Link href="/admin/prospects" className="text-muted-foreground hover:text-foreground">
             {t("nav.prospects")}
           </Link>

@@ -83,13 +83,36 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await visitor.goto(new URL(demoUrl).pathname);
   await expect(visitor.getByRole("heading", { name: "FitPower Kocamustafapaşa" })).toBeVisible();
   await expect(visitor.getByText("1.500 TL")).toBeVisible();
-  await expect(visitor.getByText("Bize yazın").locator("..")).toHaveCSS(
-    "background-color",
-    "rgb(225, 29, 72)",
-  );
+  // The hero is painted in the prospect's brand color
+  await expect(visitor.locator("section").first()).toHaveCSS("background-color", "rgb(225, 29, 72)");
   await visitor.close();
 
   // Demos are not customers: they stay out of the command center
   await page.goto("/tr/admin");
   await expect(page.getByText("FitPower Kocamustafapaşa")).toHaveCount(0);
+});
+
+test("the hunting list gives every sector a ready talk track", async ({ page }) => {
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.goto("/tr/sign-up");
+  await page.getByLabel("Adın").fill("Avcı Test");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre").fill("supersecret123");
+  await page.getByRole("button", { name: "Hesabı oluştur" }).click();
+  await expect(page).toHaveURL(/\/tr\/onboarding\/create-org$/);
+  await makeFounder(email);
+
+  await page.goto("/tr/admin");
+  await page.getByRole("link", { name: "Av listem" }).click();
+  await expect(page.getByRole("heading", { name: "Av listem" })).toBeVisible();
+
+  const beauty = page.getByTestId("group-guzellik-bakim");
+  const kuafor = beauty
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Kuaför / berber" }) });
+  await kuafor.locator("summary").click();
+  await expect(kuafor.getByText("🥕 İlk haftada")).toBeVisible();
+  await expect(beauty.getByText("Gizli müşteri sorusu")).toBeVisible();
+  await kuafor.getByRole("link", { name: "Bu sektörde işletme bul" }).click();
+  await expect(page).toHaveURL(/\/tr\/admin\/prospects\?template=/);
 });

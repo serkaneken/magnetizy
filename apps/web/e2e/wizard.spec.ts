@@ -164,6 +164,8 @@ test("go live: a public business page and a widget for any website", async ({ pa
   await expect(visitor.getByRole("heading", { name: "Yıldız Kuaför" })).toBeVisible();
   await expect(visitor.getByText("Saç kesimi")).toBeVisible();
   await expect(visitor.getByText("Pazartesi")).toBeVisible();
+  // The chat opens from the hero's "Hemen yaz" button
+  await visitor.getByRole("link", { name: "💬 Hemen yaz" }).click();
   await visitor.getByLabel("Mesajınızı yazın…").fill("Otopark var mı?");
   await visitor.getByRole("button", { name: "Gönder" }).click();
   await expect(visitor.getByTestId("public-assistant")).toBeVisible({ timeout: 30_000 });

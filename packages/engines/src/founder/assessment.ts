@@ -171,7 +171,8 @@ export interface Gap {
 export type OpeningCode =
   "mystery_no_reply" | "mystery_slow_reply" | "no_website" | "no_instant_channel" | "pain";
 
-export type ObjectionCode = "too_expensive" | "we_already_reply" | "ai_mistakes" | "no_time" | "data_privacy";
+export type ObjectionCode =
+  "too_expensive" | "we_already_reply" | "google_profile" | "ai_mistakes" | "no_time" | "data_privacy";
 
 export interface Pitch {
   gaps: Gap[];
@@ -269,7 +270,14 @@ export function buildPitch(input: {
       .filter((g) => g.severity >= 2)
       .slice(0, 3)
       .map((g) => g.code),
-    objections: ["too_expensive", "we_already_reply", "ai_mistakes", "no_time", "data_privacy"],
+    objections: [
+      "too_expensive",
+      "we_already_reply",
+      "google_profile",
+      "ai_mistakes",
+      "no_time",
+      "data_privacy",
+    ],
     offerHostedPage: !input.website || gaps.some((g) => g.code === "website_unreachable"),
   };
 }

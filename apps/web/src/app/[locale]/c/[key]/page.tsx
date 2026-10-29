@@ -12,6 +12,7 @@ import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FloatingChat } from "./floating-chat";
 import { PublicChat } from "./public-chat";
 
 type Params = Promise<{ key: string }>;
@@ -65,99 +66,180 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
   const local = localTime(location.timezone, new Date());
   const open = isOpenAt(location.workingHours, local.weekday, local.time);
   const address = [location.address, location.city].filter(Boolean).join(", ");
+  const mapsUrl = address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    : null;
+  const telUrl = location.phone ? `tel:${location.phone.replace(/[^\d+]/g, "")}` : null;
+  const section = "mx-auto w-full max-w-5xl px-4 sm:px-6";
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[1fr_24rem]" style={brand}>
-      <div className="grid content-start gap-8">
-        <header className="grid gap-2">
-          {page.sector && <p className="text-sm font-medium text-brand">{page.sector}</p>}
-          <h1 className="text-4xl font-semibold tracking-tight">{page.businessName}</h1>
+    // A one-page website for businesses without one, in their own color, with the assistant built in
+    <div className="flex flex-1 flex-col" style={brand}>
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+        <div className={`${section} flex h-14 items-center justify-between gap-3`}>
+          <span className="truncate font-semibold">{page.businessName}</span>
+          <a
+            href="#chat"
+            className="rounded-full bg-brand px-4 py-1.5 text-sm font-medium text-brand-foreground"
+          >
+            {t("writeNow")}
+          </a>
+        </div>
+      </header>
+
+      <section className="bg-brand text-brand-foreground">
+        <div className={`${section} grid gap-5 py-16 sm:py-24`}>
+          {page.sector && (
+            <p className="text-sm font-medium tracking-wide uppercase opacity-80">{page.sector}</p>
+          )}
+          <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-6xl">
+            {page.businessName}
+          </h1>
+          {page.about && <p className="max-w-2xl text-lg text-pretty opacity-90 sm:text-xl">{page.about}</p>}
           {open !== null && (
-            <p className="flex items-center gap-2 text-sm">
+            <p className="flex w-fit items-center gap-2 rounded-full bg-brand-foreground/15 px-3 py-1 text-sm">
               <span
-                className={open ? "size-2 rounded-full bg-brand" : "size-2 rounded-full bg-muted-foreground"}
+                className={
+                  open ? "size-2 rounded-full bg-emerald-400" : "size-2 rounded-full bg-current opacity-60"
+                }
               />
               {open ? t("openNow") : t("closedNow")}
             </p>
           )}
-          {page.about && <p className="text-muted-foreground">{page.about}</p>}
-        </header>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <a href="#chat" className="rounded-full bg-brand-foreground px-5 py-2.5 font-medium text-brand">
+              💬 {t("writeNow")}
+            </a>
+            {telUrl && (
+              <a
+                href={telUrl}
+                className="rounded-full px-5 py-2.5 font-medium ring-1 ring-brand-foreground/50"
+              >
+                📞 {t("call")}
+              </a>
+            )}
+            {mapsUrl && (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full px-5 py-2.5 font-medium ring-1 ring-brand-foreground/50"
+              >
+                📍 {t("directions")}
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
 
-        {(address || location.phone) && (
-          <section className="grid gap-3">
-            <h2 className="font-medium">{t("contact")}</h2>
-            {address && <p className="text-sm">{address}</p>}
-            <div className="flex flex-wrap gap-2">
-              {address && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-foreground/15 hover:bg-muted"
-                >
-                  📍 {t("directions")}
-                </a>
-              )}
-              {location.phone && (
-                <a
-                  href={`tel:${location.phone.replace(/[^\d+]/g, "")}`}
-                  className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-foreground/15 hover:bg-muted"
-                >
-                  📞 {t("call")} {location.phone}
-                </a>
-              )}
+      {page.catalog.length > 0 && (
+        <section className={`${section} grid gap-6 py-14`}>
+          <div className="grid gap-1">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("services")}</h2>
+            <p className="text-muted-foreground">{t("servicesSubtitle")}</p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {page.catalog.map((item) => (
+              <li
+                key={item.id}
+                className="grid content-between gap-4 rounded-2xl p-5 ring-1 ring-foreground/10"
+              >
+                <div className="grid gap-1">
+                  <h3 className="text-lg font-medium">{item.name}</h3>
+                  {item.description && <p className="text-sm text-muted-foreground">{item.description}</p>}
+                  {item.durationMinutes && (
+                    <p className="text-sm text-muted-foreground">
+                      ⏱ {t("minutes", { count: item.durationMinutes })}
+                    </p>
+                  )}
+                </div>
+                <p className="text-xl font-semibold text-brand tabular-nums">
+                  {item.priceMinor === null
+                    ? t("priceOnRequest")
+                    : item.priceMaxMinor
+                      ? `${formatPrice(item.priceMinor, item.currency)} – ${formatPrice(item.priceMaxMinor, item.currency)}`
+                      : formatPrice(item.priceMinor, item.currency)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="border-t bg-muted/40">
+        <div className={`${section} grid gap-10 py-14 md:grid-cols-2`}>
+          {location.workingHours && (
+            <div className="grid content-start gap-4">
+              <div className="grid gap-1">
+                <h2 className="text-2xl font-semibold tracking-tight">{t("hours")}</h2>
+                <p className="text-sm text-muted-foreground">{t("hoursSubtitle")}</p>
+              </div>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 rounded-2xl bg-background p-5 ring-1 ring-foreground/10">
+                {WEEKDAYS.map((day) => {
+                  const slots = location.workingHours?.[day] ?? [];
+                  const today = day === local.weekday;
+                  return (
+                    <div key={day} className={today ? "contents font-semibold text-brand" : "contents"}>
+                      <dt>{t(`days.${day}`)}</dt>
+                      <dd className="text-right tabular-nums">
+                        {slots.length ? slots.map((s) => `${s.open}–${s.close}`).join(", ") : t("closed")}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
             </div>
-          </section>
-        )}
+          )}
+          {(address || location.phone) && (
+            <div className="grid content-start gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">{t("location")}</h2>
+              <div className="grid gap-3 rounded-2xl bg-background p-5 ring-1 ring-foreground/10">
+                {address && <p>{address}</p>}
+                {location.phone && <p className="text-muted-foreground">{location.phone}</p>}
+                {address && (
+                  // Keyless Google Maps embed of the address
+                  <iframe
+                    title={t("location")}
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
+                    className="h-48 w-full rounded-xl border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                )}
+                <div className="flex flex-wrap gap-2">
+                  {mapsUrl && (
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full px-4 py-1.5 text-sm ring-1 ring-foreground/15 hover:bg-muted"
+                    >
+                      📍 {t("directions")}
+                    </a>
+                  )}
+                  {telUrl && (
+                    <a
+                      href={telUrl}
+                      className="rounded-full px-4 py-1.5 text-sm ring-1 ring-foreground/15 hover:bg-muted"
+                    >
+                      📞 {t("call")}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
 
-        {location.workingHours && (
-          <section className="grid gap-3">
-            <h2 className="font-medium">{t("hours")}</h2>
-            <dl className="grid max-w-sm grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm">
-              {WEEKDAYS.map((day) => {
-                const slots = location.workingHours?.[day] ?? [];
-                return (
-                  <div key={day} className={day === local.weekday ? "contents font-medium" : "contents"}>
-                    <dt>{t(`days.${day}`)}</dt>
-                    <dd className="text-right tabular-nums">
-                      {slots.length ? slots.map((s) => `${s.open}–${s.close}`).join(", ") : t("closed")}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </section>
-        )}
+      <footer className="border-t">
+        <div className={`${section} flex flex-wrap justify-between gap-2 py-6 text-sm text-muted-foreground`}>
+          <span>© {page.businessName}</span>
+          <span>{t("poweredBy")}</span>
+        </div>
+      </footer>
 
-        {page.catalog.length > 0 && (
-          <section className="grid gap-3">
-            <h2 className="font-medium">{t("services")}</h2>
-            <ul className="divide-y rounded-xl ring-1 ring-foreground/10">
-              {page.catalog.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-                  <span>
-                    {item.name}
-                    {item.durationMinutes && (
-                      <span className="text-muted-foreground"> · {item.durationMinutes} dk</span>
-                    )}
-                  </span>
-                  <span className="font-medium tabular-nums">
-                    {item.priceMinor === null
-                      ? t("priceOnRequest")
-                      : item.priceMaxMinor
-                        ? `${formatPrice(item.priceMinor, item.currency)} – ${formatPrice(item.priceMaxMinor, item.currency)}`
-                        : formatPrice(item.priceMinor, item.currency)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-
-      <aside className="lg:sticky lg:top-6 lg:self-start">
-        <PublicChat chatKey={key} businessName={page.businessName} />
-      </aside>
-    </main>
+      <FloatingChat chatKey={key} businessName={page.businessName} />
+    </div>
   );
 }

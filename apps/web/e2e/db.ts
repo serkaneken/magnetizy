@@ -51,3 +51,40 @@ export async function replaceUsersOrganization(email: string, newName: string): 
     await client.end();
   }
 }
+
+const TEST_EMAILS = ["e2e+%@example.com", "shot+%@example.com"];
+const TEST_PROSPECTS = ["Test Kuaför %", "Silinecek %"];
+
+/**
+ * Removes what test runs created in the dev database: test users, the organizations only they
+ * belong to, test prospects and their demos. Real data is matched by none of these patterns.
+ */
+export async function cleanupTestData(): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    await client.query("begin");
+    const testUsers = "select id from users where email like any($1::text[])";
+    await client.query(
+      `delete from organizations o where exists (select 1 from memberships m where m.organization_id = o.id and m.user_id in (${testUsers}))
+         and not exists (select 1 from memberships m where m.organization_id = o.id and m.user_id not in (${testUsers}))`,
+      [TEST_EMAILS],
+    );
+    await client.query(
+      `delete from organizations where is_demo and id in
+         (select demo_organization_id from prospects where source = 'manual' and business_name like any($1::text[]))`,
+      [TEST_PROSPECTS],
+    );
+    await client.query(
+      "delete from prospects where source = 'manual' and business_name like any($1::text[])",
+      [TEST_PROSPECTS],
+    );
+    await client.query(`delete from users where id in (${testUsers})`, [TEST_EMAILS]);
+    await client.query("commit");
+  } catch (e) {
+    await client.query("rollback");
+    throw e;
+  } finally {
+    await client.end();
+  }
+}

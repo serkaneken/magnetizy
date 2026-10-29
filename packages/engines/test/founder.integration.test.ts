@@ -10,6 +10,7 @@ import {
   buildVisitCard,
   createDemo,
   getDemoKey,
+  loadPlaybook,
   sampleServices,
   createProspect,
   deleteProspect,
@@ -260,5 +261,30 @@ describe("sales demo", () => {
     expect(brandForeground("#ffd400")).toBe("#111111");
     expect(brandForeground("#1e3a8a")).toBe("#ffffff");
     expect(sampleServices("Spor salonu")).toContain("Aylık üyelik");
+  });
+});
+
+describe("playbook", () => {
+  it("lists each group's sellable sectors with their pipeline and upsells, best group first", async () => {
+    await system((tx) =>
+      createProspect(
+        tx,
+        prospectInputSchema.parse({ businessName: "Salon A", sectorTemplateId: kuafor, district: "Kadıköy" }),
+      ),
+    );
+    const playbook = await system((tx) => loadPlaybook(tx));
+    expect(playbook[0]?.slug).toBe("guzellik-bakim");
+    const beauty = playbook[0]!;
+    expect(beauty.sectors).toHaveLength(1);
+    expect(beauty.sectors[0]).toMatchObject({
+      sector: "Kuaför",
+      trialWin: "İlk hafta 5 randevu",
+      prospects: [{ businessName: "Salon A", status: "reached", area: "Kadıköy" }],
+    });
+    expect(beauty.upsells.map((u) => u.name).sort()).toEqual([
+      "Hatırlatma",
+      "Spa yorumları",
+      "Yorum cevaplayıcı",
+    ]);
   });
 });

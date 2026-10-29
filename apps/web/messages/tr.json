@@ -413,7 +413,14 @@
       "sat": "Cumartesi",
       "sun": "Pazar"
     },
-    "priceOnRequest": "Fiyat için sorun"
+    "priceOnRequest": "Fiyat için sorun",
+    "writeNow": "Hemen yaz",
+    "location": "Konum",
+    "openChat": "Sohbeti aç",
+    "closeChat": "Sohbeti kapat",
+    "servicesSubtitle": "Fiyatlar güncel. Sorunuz olursa asistana yazın, hemen cevaplasın.",
+    "hoursSubtitle": "Bugün vurgulu gösteriliyor.",
+    "minutes": "{count} dk"
   },
   "Channel": {
     "title": "Asistanını müşterilerine aç",
@@ -641,6 +648,10 @@
           "q": "\"Biz zaten mesajlara cevap veriyoruz.\"",
           "a": "\"Gündüz eminim veriyorsunuz. Peki akşam 23:00'te ya da pazar günü? İsterseniz şimdi birlikte deneyelim: telefonunuzdan kendi işletmenize yazın, bakalım ne kadar sürede cevap geliyor.\""
         },
+        "google_profile": {
+          "q": "\"Google'da zaten her şeyim var.\"",
+          "a": "\"Google vitrininiz; adresinizi ve saatlerinizi gösteriyor ama gece 23:00'te 'yarın yer var mı?' diye yazana cevap vermiyor. Google'ın işletme sohbeti de 2024'te kapandı. Biz tezgâhtaki satış elemanıyız: WhatsApp'tan, Instagram'dan, sitenizden gelen soruyu 10 saniyede cevaplıyor, randevuyu alıyor ve size 'bu müşteriyi yakaladım' diyoruz.\""
+        },
         "ai_mistakes": {
           "q": "\"Yapay zekâ yanlış bir şey söyler.\"",
           "a": "\"Asistan yalnızca sizin girdiğiniz bilgilerden cevap veriyor. Fiyat listenizde olmayan bir fiyat yazarsa mesaj hiç gönderilmiyor. Emin olmadığında 'işletmeye soruyorum' deyip konuşmayı size aktarıyor. İlk hafta isterseniz her cevabı siz onaylarsınız.\""
@@ -687,6 +698,28 @@
       "copied": "Kopyalandı",
       "invalid": "İşletme adını, rengi ve en az bir hizmeti kontrol et.",
       "aiNote": "Demodaki asistanın gerçekten cevap vermesi için Anthropic hesabında kredi olmalı."
+    },
+    "playbook": {
+      "nav": "Av listem",
+      "title": "Av listem",
+      "subtitle": "Her sektörün derdi, havucu ve konuşma planı. Saldırı Skoru'na göre sıralı; en üstteki grup bu haftanın hedefi.",
+      "score": "Skor {score}",
+      "lowData": "veri az",
+      "pain": "Dert",
+      "solution": "Asistan ne yapar",
+      "carrot": "🥕 İlk haftada",
+      "kpi": "Ölçtüğümüz",
+      "mystery": "Gizli müşteri sorusu",
+      "opening": "Açılış cümlesi",
+      "compliance": "Dikkat",
+      "pipeline": "Takipteki işletmeler ({count})",
+      "noPipeline": "Bu sektörde henüz takip ettiğin işletme yok.",
+      "find": "Bu sektörde işletme bul",
+      "openCard": "Kartı aç",
+      "upsells": "Müşteri olunca satılacak ek modüller ({count})",
+      "engine": "Motor {engine}",
+      "objectionsTitle": "Her ziyarette işine yarayacak itiraz cevapları",
+      "difficulty": "Zorluk {value}/5"
     }
   }
 }

@@ -413,7 +413,14 @@
       "sat": "Saturday",
       "sun": "Sunday"
     },
-    "priceOnRequest": "Price on request"
+    "priceOnRequest": "Price on request",
+    "writeNow": "Message us",
+    "location": "Location",
+    "openChat": "Open chat",
+    "closeChat": "Close chat",
+    "servicesSubtitle": "Prices are up to date. Ask the assistant anything and get an answer right away.",
+    "hoursSubtitle": "Today is highlighted.",
+    "minutes": "{count} min"
   },
   "Channel": {
     "title": "Open your assistant to customers",
@@ -641,6 +648,10 @@
           "q": "\"We already answer our messages.\"",
           "a": "\"I'm sure you do during the day. What about 11 pm, or Sunday? Let's try now: message your own business from your phone and see how fast the reply comes.\""
         },
+        "google_profile": {
+          "q": "\"I already have everything on Google.\"",
+          "a": "\"Google is your shop window: it shows your address and hours, but nobody answers the person asking 'any slots tomorrow?' at 11 pm, and Google's business chat closed in 2024. We're the salesperson at the counter: we answer WhatsApp, Instagram and website questions in 10 seconds, take the booking and tell you 'I caught this customer'.\""
+        },
         "ai_mistakes": {
           "q": "\"AI will say something wrong.\"",
           "a": "\"It only answers from what you enter. A reply with a price that isn't on your list is never sent. When unsure it says it will check with you and hands over. In the first week you can approve every reply.\""
@@ -687,6 +698,28 @@
       "copied": "Copied",
       "invalid": "Check the business name, the color and at least one service.",
       "aiNote": "For the demo assistant to really answer, the Anthropic account needs credit."
+    },
+    "playbook": {
+      "nav": "Hunting list",
+      "title": "Hunting list",
+      "subtitle": "Each sector's pain, carrot and talk track, ordered by attack score; the top group is this week's target.",
+      "score": "Score {score}",
+      "lowData": "low data",
+      "pain": "Pain",
+      "solution": "What the assistant does",
+      "carrot": "🥕 In week one",
+      "kpi": "What we measure",
+      "mystery": "Mystery shopper question",
+      "opening": "Opening line",
+      "compliance": "Watch out",
+      "pipeline": "Tracked businesses ({count})",
+      "noPipeline": "No tracked businesses in this sector yet.",
+      "find": "Find businesses in this sector",
+      "openCard": "Open card",
+      "upsells": "Add-on modules to sell once they're customers ({count})",
+      "engine": "Engine {engine}",
+      "objectionsTitle": "Objection answers for every visit",
+      "difficulty": "Difficulty {value}/5"
     }
   }
 }
