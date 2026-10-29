@@ -1,15 +1,21 @@
 "use server";
 
 import { withSystemAccess } from "@ai-asistan/db";
+import { sectorTemplates } from "@ai-asistan/db/schema";
 import {
   createDemo,
   demoInputSchema,
+  getProspect,
+  PlacesError,
+  saveProspectGoogleProfile,
   mysteryTestSchema,
   saveMysteryTest,
   saveWebsiteScan,
   scanWebsite,
 } from "@ai-asistan/engines/founder";
+import { fetchGoogleProfile } from "@ai-asistan/engines/growth";
 import { urlSourceSchema } from "@ai-asistan/engines/knowledge";
+import { eq } from "drizzle-orm";
 import { LOCALES } from "@ai-asistan/shared";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -80,4 +86,55 @@ export async function createDemoAction(rawLocale: string, input: unknown): Promi
   );
   refresh();
   return { key: webchatKey };
+}
+
+export type GoogleCheckResult = { ok: true } | { error: "not_configured" | "request_failed" | "not_found" };
+
+/** Fetches the prospect's Google listing and nearby competitors; Google calls run outside the transaction. */
+export async function checkProspectGoogleAction(
+  rawLocale: string,
+  prospectId: string,
+): Promise<GoogleCheckResult> {
+  const session = await requireFounder(localeSchema.parse(rawLocale));
+  const id = idSchema.parse(prospectId);
+  const target = await withSystemAccess(
+    "founder visit card: read prospect for Google check",
+    async (tx) => {
+      const prospect = await getProspect(tx, id);
+      if (!prospect?.sectorTemplateId) return null;
+      const [template] = await tx
+        .select({ sector: sectorTemplates.sector })
+        .from(sectorTemplates)
+        .where(eq(sectorTemplates.id, prospect.sectorTemplateId));
+      return template ? { prospect, sector: template.sector } : null;
+    },
+    { actorUserId: session.user.id },
+  );
+  if (!target) return { error: "not_found" };
+
+  const area = [target.prospect.district, target.prospect.city].filter(Boolean).join(" ") || "Türkiye";
+  let profile;
+  try {
+    profile = await fetchGoogleProfile({
+      placeId: target.prospect.googlePlaceId,
+      businessName: target.prospect.businessName,
+      sector: target.sector,
+      area,
+    });
+  } catch (e) {
+    if (e instanceof PlacesError) return { error: e.code };
+    throw e;
+  }
+  if (!profile) return { error: "not_found" };
+
+  await withSystemAccess(
+    "founder visit card: save Google profile",
+    (tx) => saveProspectGoogleProfile(tx, id, profile),
+    {
+      actorUserId: session.user.id,
+      metadata: { prospectId: id },
+    },
+  );
+  refresh();
+  return { ok: true };
 }

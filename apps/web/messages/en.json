@@ -456,14 +456,23 @@
       "sector": "Sector",
       "knowledge": "Knowledge base",
       "channel": "Channels",
-      "test": "Try the assistant"
+      "test": "Try the assistant",
+      "google": "Google listing"
     },
     "saved": "Saved. The assistant will answer with the new information from now on.",
     "nav": {
       "dashboard": "Dashboard",
       "settings": "Settings"
     },
-    "save": "Save"
+    "save": "Save",
+    "googleTitle": "Your Google Maps listing",
+    "googleHint": "Find and pick your business on Google. We'll compare your rating and reviews with nearby competitors on the results screen.",
+    "googleSearch": "Search",
+    "googleQuery": "Business name and district",
+    "googleThisIsMe": "This is me",
+    "googleConnected": "Connected: {name}",
+    "googleRefresh": "Refresh",
+    "googleNoResults": "No results. Try another name or district."
   },
   "Inbox": {
     "title": "Inbox",
@@ -549,7 +558,14 @@
     "reportChain": "Best location: {best}{missed, select, none {.} other {; losing the most customers: {missed}.}}",
     "continueCta": "I want to continue",
     "continueMessage": "Hi, I finished the 7-day trial for {business} and want to continue.",
-    "frozen": "Frozen on {date}; these numbers don't change."
+    "frozen": "Frozen on {date}; these numbers don't change.",
+    "googleConnect": "Connect your Google listing to compare your rating and reviews with nearby competitors.",
+    "googleConnectCta": "Connect Google listing",
+    "googleRank": "You rank #{rank} by rating among {total} nearby businesses",
+    "googleAverage": "Competitor average: {rating} ★ · {reviews} reviews",
+    "googleYou": "You: {rating} ★ · {reviews} reviews",
+    "googleStale": "Your Google data is older than 30 days; check again in Settings to refresh.",
+    "googleAllGood": "You're not behind your competitors on Google. Keep collecting reviews!"
   },
   "AppNav": {
     "dashboard": "Dashboard",
@@ -726,7 +742,12 @@
         "no_prices": "No prices on the site: \"how much?\" is asked every day.",
         "no_hours": "No opening hours found on the site.",
         "not_mobile_friendly": "The site isn't mobile friendly, while most customers browse on phones.",
-        "no_https": "The site doesn't use https; browsers show \"not secure\"."
+        "no_https": "The site doesn't use https; browsers show \"not secure\".",
+        "google_behind_rating": "Google rating {rating}; the average of {competitors} nearby competitors is {average}. Maps searchers pick them first.",
+        "google_behind_reviews": "{reviews} Google reviews; competitors average {average}. Review count also drives ranking.",
+        "google_low_rating": "Google rating {rating}: ratings below 4.3 put customers off.",
+        "google_few_reviews": "Only {reviews} Google reviews.",
+        "google_no_hours": "No opening hours on Google: people can't see whether it's open now."
       },
       "channelFrom": {
         "whatsapp": "on WhatsApp",
@@ -740,7 +761,8 @@
         "mystery_slow_reply": "\"At {sentAt} I wrote to you {channel}; the reply came {value} {unit, select, minutes {minutes} hours {hours} other {days}} later. Customers usually go with whoever answers first. Our assistant answers the same question in 10 seconds with your prices.\"",
         "no_website": "\"I looked you up on Google: your address is there, but no prices, hours or booking. Without any work on your side we can set up a page and an assistant that answers 24/7.\"",
         "no_instant_channel": "\"I looked at your website. It's nice, but a customer with a question has nowhere to ask right away. Someone browsing in the evening won't wait until morning.\"",
-        "pain": "\"The biggest pain for {sector} businesses is this: {pain}. Does that happen to you too?\""
+        "pain": "\"The biggest pain for {sector} businesses is this: {pain}. Does that happen to you too?\"",
+        "google_behind": "\"I compared you with {competitors} nearby businesses on Google: they average {averageRating} stars and {averageReviews} reviews, you have {rating} and {reviews}. On Maps, customers see them first. We can change that by collecting reviews from your happy customers automatically.\""
       },
       "carrotTitle": "The carrot: what they'll see in week one",
       "measure": "What we measure: {kpi}",
@@ -757,7 +779,12 @@
         "no_prices": "How many people ask \"how much?\" every day?",
         "no_hours": "Where do customers find your opening hours?",
         "not_mobile_friendly": "Do your customers mostly visit your site on their phones?",
-        "no_https": "Who manages your website?"
+        "no_https": "Who manages your website?",
+        "google_behind_rating": "Do your customers find you on Google? When did you last check your rating?",
+        "google_behind_reviews": "Do you ask happy customers for reviews?",
+        "google_low_rating": "How do you respond to bad reviews?",
+        "google_few_reviews": "Do you ask happy customers for reviews?",
+        "google_no_hours": "Who manages your Google listing?"
       },
       "objectionsTitle": "Answers to objections",
       "objections": {
@@ -789,7 +816,18 @@
       "closingTitle": "Closing",
       "closing": "\"Let's set it up together in 30 minutes so the assistant answers tonight's messages. We'll look at the results together in 7 days.\"",
       "principles": "Method: their own evidence first (the unanswered message), then the loss (customers who left), then a small, risk-free step (7 days free).",
-      "invalidUrl": "Enter a valid public website address."
+      "invalidUrl": "Enter a valid public website address.",
+      "googleTitle": "4. Google profile check",
+      "googleHint": "Compares the business's Google Maps rating and review count with nearby competitors.",
+      "googleCheck": "Check on Google",
+      "googleRefresh": "Check again",
+      "googleNotConfigured": "The Google check needs GOOGLE_MAPS_API_KEY enabled in .env.",
+      "googleFailed": "Couldn't reach Google. Try again shortly.",
+      "googleNotFound": "This business wasn't found on Google. Check the name and district.",
+      "googleSummary": "{rating} ★ · {reviews} reviews · #{rank} by rating among {total} businesses",
+      "googleNoRating": "No Google rating yet",
+      "googleCompetitors": "Nearby competitors",
+      "googleFetched": "From Google: {date}"
     },
     "demo": {
       "title": "3. Demo page",

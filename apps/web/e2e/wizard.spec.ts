@@ -260,6 +260,10 @@ test("inbox: a handed-over customer gets a person's reply, live", async ({ page,
   await expect(page.getByText("Kaydedildi.")).toBeVisible();
   await page.goto("/tr/results");
   await expect(page.getByText("Son 30 günde 1 / 20 yeni müşteri")).toBeVisible();
+  // "Get found": connect the Google listing from settings
+  await page.getByRole("link", { name: "Google kaydını bağla" }).click();
+  await expect(page).toHaveURL(/\/tr\/settings\/google$/);
+  await expect(page.getByRole("heading", { name: "Google Haritalar kaydın" })).toBeVisible();
   await page.goto("/tr/dashboard");
   await expect(page.getByTestId("week-strip")).toContainText("1");
 });

@@ -30,6 +30,8 @@ export const prospects = pgTable(
     // Pre-visit assessment; shapes are validated by zod in packages/engines/src/founder/assessment.ts
     websiteScan: jsonb("website_scan").$type<Record<string, unknown>>(),
     mysteryTest: jsonb("mystery_test").$type<Record<string, unknown>>(),
+    // Google profile snapshot with nearby competitors (cached at most 30 days)
+    googleProfile: jsonb("google_profile").$type<Record<string, unknown>>(),
     // Demo business built for the visit (organizations.is_demo)
     demoOrganizationId: uuid("demo_organization_id").references(() => organizations.id, {
       onDelete: "set null",

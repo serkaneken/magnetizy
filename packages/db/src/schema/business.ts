@@ -15,6 +15,10 @@ export const businessProfiles = pgTable("business_profiles", {
   tone: text("tone"),
   // New customers per month the owner wants; drives the progress bar on the results screen
   monthlyGoal: integer("monthly_goal"),
+  // The business's own Google listing (place id may be stored indefinitely per Google's terms)
+  googlePlaceId: text("google_place_id"),
+  // Latest Google profile snapshot; Google allows caching place details for at most 30 days
+  googleProfile: jsonb("google_profile").$type<Record<string, unknown>>(),
   // "#0f9d6b"; colors the hosted page and the chat widget
   brandColor: text("brand_color"),
   about: text("about"),

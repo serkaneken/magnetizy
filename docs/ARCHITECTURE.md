@@ -225,6 +225,12 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
   dondurulur ve bir daha değişmez. İki ve daha fazla şubesi olan işletmede ilk satır: "En iyi şube X, en çok müşteri
   kaçıran şube Y." 7. gün raporundaki "Devam etmek istiyorum" butonu, ödeme altyapısı gelene kadar kurucunun
   WhatsApp'ına (`CONTACT_WHATSAPP`) hazır bir mesajla gider.
+- **Bulunma havucu: Google profil kontrolü** (`packages/engines/src/growth/google-profile.ts`). Places API (New) ile
+  işletmenin puanı, yorum sayısı, fotoğraf sayısı (en fazla 10 döner), çalışma saati ve web sitesi bilgisi ile aynı
+  sektör ve bölgedeki en fazla 5 rakip alınır. API, işletme sahibinin yorumlara cevap verip vermediğini vermediği
+  için "cevapsız yorum" iddiası yapılmaz. Kalıcı olarak yalnızca yer kimliği saklanır; anlık görüntü (`google_profile`)
+  30 günden eskiyse gösterilmez. İşletme kaydını Ayarlar → Google kaydı'ndan bağlar; kurucu ziyaret kartından kontrol
+  eder ve rakiplerden geride kalma, açılış cümlesinde gizli müşteri kanıtından sonra gelir.
 - Ekran üç başlık altında büyür: **Yakalama** (şu an), **Bulunma** (Google profili, yorumlar, rakipler) ve
   **Geri getirme** (hatırlatma, geri kazanma). Her yeni havuç sonucunu buraya yazar.
 - İşletmenin **aylık hedefi** (`business_profiles.monthly_goal`), son 30 günde cevap alan müşterilerle karşılaştırılır.

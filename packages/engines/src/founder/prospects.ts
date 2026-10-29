@@ -2,6 +2,7 @@ import type { Queryable } from "@ai-asistan/db";
 import { prospects, sectorTemplates } from "@ai-asistan/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { readGoogleProfile, type GoogleProfile } from "../growth/google-profile";
 import { mysteryTestSchema, websiteScanSchema, type MysteryTest, type WebsiteScan } from "./assessment";
 
 export const PROSPECT_STATUSES = ["reached", "trial", "paid", "lost"] as const;
@@ -106,12 +107,29 @@ export async function saveMysteryTest(tx: Queryable, id: string, test: MysteryTe
   await tx.update(prospects).set({ mysteryTest: test }).where(eq(prospects.id, id));
 }
 
+export async function saveProspectGoogleProfile(
+  tx: Queryable,
+  id: string,
+  profile: GoogleProfile | null,
+): Promise<void> {
+  await tx.update(prospects).set({ googleProfile: profile }).where(eq(prospects.id, id));
+}
+
 /** Stored assessment, re-validated: jsonb columns are only as trustworthy as the last writer. */
-export function readAssessment(row: { websiteScan: unknown; mysteryTest: unknown }): {
+export function readAssessment(
+  row: { websiteScan: unknown; mysteryTest: unknown; googleProfile?: unknown },
+  now: Date = new Date(),
+): {
   scan: WebsiteScan | null;
   mystery: MysteryTest | null;
+  google: GoogleProfile | null;
 } {
   const scan = websiteScanSchema.safeParse(row.websiteScan);
   const mystery = mysteryTestSchema.safeParse(row.mysteryTest);
-  return { scan: scan.success ? scan.data : null, mystery: mystery.success ? mystery.data : null };
+  return {
+    scan: scan.success ? scan.data : null,
+    mystery: mystery.success ? mystery.data : null,
+    // Google's terms allow caching for 30 days; older snapshots are not shown
+    google: readGoogleProfile(row.googleProfile, now),
+  };
 }

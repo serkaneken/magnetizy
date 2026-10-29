@@ -5,10 +5,12 @@ import {
   type Gap,
   type VisitCard,
 } from "@ai-asistan/engines/founder";
+import { auditGoogleProfile } from "@ai-asistan/engines/growth";
 import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { MysteryTestForm, WebsiteScanForm } from "./assessment-forms";
 import { DemoBuilder } from "./demo-builder";
+import { GoogleCheck } from "./google-check";
 
 interface ProspectRow {
   id: string;
@@ -19,6 +21,7 @@ interface ProspectRow {
   website: string | null;
   websiteScan: unknown;
   mysteryTest: unknown;
+  googleProfile: unknown;
 }
 
 const SEVERITY_STYLE: Record<Gap["severity"], string> = {
@@ -40,8 +43,8 @@ export async function ProspectPitch({
   templateId: string;
 }) {
   const t = await getTranslations("Admin.assessment");
-  const { scan, mystery } = readAssessment(prospect);
-  const pitch = buildPitch({ template: card.offer, website: prospect.website, scan, mystery });
+  const { scan, mystery, google } = readAssessment(prospect);
+  const pitch = buildPitch({ template: card.offer, website: prospect.website, scan, mystery, google });
 
   // Channel names read naturally inside sentences ("WhatsApp'tan")
   const params = (p: Record<string, string | number>) => ({
@@ -131,6 +134,11 @@ export async function ProspectPitch({
         </div>
         <WebsiteScanForm prospectId={prospect.id} website={prospect.website} scan={scan} />
         <MysteryTestForm prospectId={prospect.id} test={mystery} />
+        <GoogleCheck
+          prospectId={prospect.id}
+          profile={google}
+          audit={google ? auditGoogleProfile(google) : null}
+        />
         <DemoBuilder
           appUrl={(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}
           demoKey={demoKey}

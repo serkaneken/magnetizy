@@ -78,6 +78,13 @@
       "when": 1793308463919,
       "tag": "0010_monthly_goal",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793309310939,
+      "tag": "0011_google_profile",
+      "breakpoints": true
     }
   ]
 }

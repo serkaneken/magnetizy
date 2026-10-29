@@ -1,6 +1,7 @@
 import { findPrices } from "@ai-asistan/ai";
 import { z } from "zod";
 import { htmlToText } from "../knowledge/extract";
+import { auditGoogleProfile, type GoogleProfile } from "../growth/google-profile";
 import { FetchPageError, fetchPublicPage, type FetchedPage } from "../knowledge/safe-fetch";
 
 /**
@@ -151,6 +152,11 @@ export function sentAfterHours(test: MysteryTest): boolean {
 
 export type GapCode =
   | "mystery_no_reply"
+  | "google_behind_rating"
+  | "google_behind_reviews"
+  | "google_low_rating"
+  | "google_few_reviews"
+  | "google_no_hours"
   | "mystery_slow_reply"
   | "no_website"
   | "website_unreachable"
@@ -169,7 +175,7 @@ export interface Gap {
 }
 
 export type OpeningCode =
-  "mystery_no_reply" | "mystery_slow_reply" | "no_website" | "no_instant_channel" | "pain";
+  "mystery_no_reply" | "mystery_slow_reply" | "google_behind" | "no_website" | "no_instant_channel" | "pain";
 
 export type ObjectionCode =
   "too_expensive" | "we_already_reply" | "google_profile" | "ai_mistakes" | "no_time" | "data_privacy";
@@ -200,6 +206,7 @@ export function findGaps(input: {
   website: string | null;
   scan: WebsiteScan | null;
   mystery: MysteryTest | null;
+  google?: GoogleProfile | null;
 }): Gap[] {
   const gaps: Gap[] = [];
   const { mystery, scan } = input;
@@ -224,6 +231,21 @@ export function findGaps(input: {
     }
   }
 
+  // Google Maps is where most walk-in customers find a business: how it compares nearby
+  if (input.google) {
+    const GOOGLE_GAPS: Partial<Record<string, GapCode>> = {
+      behind_competitors_rating: "google_behind_rating",
+      behind_competitors_reviews: "google_behind_reviews",
+      low_rating: "google_low_rating",
+      few_reviews: "google_few_reviews",
+      no_hours: "google_no_hours",
+    };
+    for (const finding of auditGoogleProfile(input.google).findings) {
+      const code = GOOGLE_GAPS[finding.code];
+      if (code) gaps.push({ code, severity: finding.severity, params: finding.params });
+    }
+  }
+
   if (!input.website) {
     gaps.push({ code: "no_website", severity: 3, params: {} });
   } else if (scan && !scan.ok) {
@@ -241,23 +263,42 @@ export function findGaps(input: {
   return gaps.sort((a, b) => b.severity - a.severity);
 }
 
+function chooseOpening(gaps: Gap[], google: GoogleProfile | null): Pitch["opening"] {
+  const mystery = gaps.find((g) => g.code === "mystery_no_reply" || g.code === "mystery_slow_reply");
+  if (mystery) return { code: mystery.code as OpeningCode, params: mystery.params };
+
+  const behind = gaps.some((g) => g.code === "google_behind_rating" || g.code === "google_behind_reviews");
+  if (behind && google) {
+    const average = auditGoogleProfile(google).competitorAverage;
+    return {
+      code: "google_behind",
+      params: {
+        rating: google.rating ?? 0,
+        reviews: google.reviewCount ?? 0,
+        averageRating: average?.rating ?? 0,
+        averageReviews: average?.reviewCount ?? 0,
+        competitors: google.competitors.length,
+      },
+    };
+  }
+
+  const fallback = gaps.find((g) => g.code === "no_website" || g.code === "no_instant_channel");
+  return fallback
+    ? { code: fallback.code as OpeningCode, params: fallback.params }
+    : { code: "pain", params: {} };
+}
+
 /** Opens with the strongest evidence: their own unanswered message beats any statistic. */
 export function buildPitch(input: {
   template: { painPoint: string; aiAction: string; trialWin: string; kpi: string };
   website: string | null;
   scan: WebsiteScan | null;
   mystery: MysteryTest | null;
+  google?: GoogleProfile | null;
 }): Pitch {
   const gaps = findGaps(input);
-  const first = gaps[0];
-  const opening: Pitch["opening"] =
-    first &&
-    (first.code === "mystery_no_reply" ||
-      first.code === "mystery_slow_reply" ||
-      first.code === "no_website" ||
-      first.code === "no_instant_channel")
-      ? { code: first.code, params: first.params }
-      : { code: "pain", params: {} };
+  // Strongest evidence first: their own unanswered message, then Google next to competitors
+  const opening = chooseOpening(gaps, input.google ?? null);
 
   return {
     gaps,

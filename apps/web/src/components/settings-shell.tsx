@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "cn";
 
-export const SETTINGS_TABS = ["business", "sector", "knowledge", "channel", "test"] as const;
+export const SETTINGS_TABS = ["business", "sector", "knowledge", "channel", "google", "test"] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export function SettingsShell({ tab, children }: { tab: SettingsTab; children: ReactNode }) {

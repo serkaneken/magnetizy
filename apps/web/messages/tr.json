@@ -456,14 +456,23 @@
       "sector": "Sektör",
       "knowledge": "Bilgi bankası",
       "channel": "Kanallar",
-      "test": "Asistanı dene"
+      "test": "Asistanı dene",
+      "google": "Google kaydı"
     },
     "saved": "Kaydedildi. Asistan bundan sonra yeni bilgilerle cevap verecek.",
     "nav": {
       "dashboard": "Panel",
       "settings": "Ayarlar"
     },
-    "save": "Kaydet"
+    "save": "Kaydet",
+    "googleTitle": "Google Haritalar kaydın",
+    "googleHint": "İşletmeni Google'da bul ve seç. Puanını ve yorumlarını çevrendeki rakiplerle Sonuçlarım ekranında karşılaştıracağız.",
+    "googleSearch": "Ara",
+    "googleQuery": "İşletme adı ve ilçe",
+    "googleThisIsMe": "Bu benim",
+    "googleConnected": "Bağlı: {name}",
+    "googleRefresh": "Yenile",
+    "googleNoResults": "Sonuç bulunamadı. Adı ve ilçeyi değiştirip tekrar dene."
   },
   "Inbox": {
     "title": "Gelen kutusu",
@@ -549,7 +558,14 @@
     "reportChain": "En iyi şube {best}{missed, select, none {.} other {, en çok müşteri kaçıran şube {missed}.}}",
     "continueCta": "Devam etmek istiyorum",
     "continueMessage": "Merhaba, {business} için 7 günlük denemeyi bitirdim, devam etmek istiyorum.",
-    "frozen": "Bu rapor {date} tarihinde donduruldu; sayılar değişmez."
+    "frozen": "Bu rapor {date} tarihinde donduruldu; sayılar değişmez.",
+    "googleConnect": "Google kaydını bağla, puanını ve yorumlarını çevrendeki rakiplerle karşılaştıralım.",
+    "googleConnectCta": "Google kaydını bağla",
+    "googleRank": "Puanda çevrendeki {total} işletme arasında {rank}. sıradasın",
+    "googleAverage": "Rakiplerin ortalaması: {rating} ★ · {reviews} yorum",
+    "googleYou": "Sen: {rating} ★ · {reviews} yorum",
+    "googleStale": "Google bilgilerin 30 günden eski; yenilemek için Ayarlar'dan tekrar kontrol et.",
+    "googleAllGood": "Google'da rakiplerinden geride değilsin. Yorum toplamaya devam!"
   },
   "AppNav": {
     "dashboard": "Panel",
@@ -726,7 +742,12 @@
         "no_prices": "Sitede fiyat yok: \"Fiyat ne kadar?\" sorusu her gün tekrar soruluyor.",
         "no_hours": "Sitede çalışma saatleri bulunamadı.",
         "not_mobile_friendly": "Site mobile uygun değil: müşterilerin çoğu telefondan bakıyor.",
-        "no_https": "Site güvenli bağlantı (https) kullanmıyor; tarayıcı \"güvenli değil\" uyarısı gösteriyor."
+        "no_https": "Site güvenli bağlantı (https) kullanmıyor; tarayıcı \"güvenli değil\" uyarısı gösteriyor.",
+        "google_behind_rating": "Google puanı {rating}; çevredeki {competitors} rakibin ortalaması {average}. Haritalar'da arayan önce onları seçiyor.",
+        "google_behind_reviews": "Google'da {reviews} yorumu var; rakiplerin ortalaması {average}. Yorum sayısı sıralamayı da belirliyor.",
+        "google_low_rating": "Google puanı {rating}: 4,3'ün altındaki puanlar müşteriyi caydırıyor.",
+        "google_few_reviews": "Google'da yalnızca {reviews} yorum var.",
+        "google_no_hours": "Google kaydında çalışma saatleri yok: \"şu an açık mı?\" bilgisi görünmüyor."
       },
       "channelFrom": {
         "whatsapp": "WhatsApp'tan",
@@ -740,7 +761,8 @@
         "mystery_slow_reply": "\"{sentAt}'te size {channel} yazdım, cevap {value} {unit, select, minutes {dakika} hours {saat} other {gün}} sonra geldi. Müşteri bu sürede genelde ilk cevap veren yere gidiyor. Bizim asistan aynı soruya 10 saniyede, sizin fiyatlarınızla cevap veriyor.\"",
         "no_website": "\"Sizi Google'da aradım; adresiniz var ama fiyat, saat ya da randevu bilgisi bulamadım. Size hiçbir şey yapmanıza gerek kalmadan bir sayfa ve 7/24 cevap veren bir asistan hazırlayabiliriz.\"",
         "no_instant_channel": "\"Sitenize baktım; güzel ama müşteri bir şey sormak istediğinde hemen yazabileceği bir yer yok. Akşam bakan müşteri sabaha kadar beklemiyor.\"",
-        "pain": "\"{sector} işletmelerinin en büyük derdi şu: {pain}. Sizde de böyle oluyor mu?\""
+        "pain": "\"{sector} işletmelerinin en büyük derdi şu: {pain}. Sizde de böyle oluyor mu?\"",
+        "google_behind": "\"Sizi ve çevrenizdeki {competitors} işletmeyi Google'da karşılaştırdım: onların ortalaması {averageRating} puan ve {averageReviews} yorum, sizinki {rating} puan ve {reviews} yorum. Müşteri Haritalar'da önce onları görüyor. Memnun müşterilerinizden otomatik yorum toplayarak bunu değiştirebiliriz.\""
       },
       "carrotTitle": "Havuç: ilk haftada göreceği",
       "measure": "Ölçtüğümüz: {kpi}",
@@ -757,7 +779,12 @@
         "no_prices": "Günde kaç kişi \"fiyat ne kadar?\" diye soruyor?",
         "no_hours": "Müşteriler çalışma saatlerinizi nereden öğreniyor?",
         "not_mobile_friendly": "Müşterileriniz sitenize daha çok telefondan mı bakıyor?",
-        "no_https": "Sitenizi kim yönetiyor?"
+        "no_https": "Sitenizi kim yönetiyor?",
+        "google_behind_rating": "Müşterileriniz sizi Google'da mı buluyor? Puanınızı en son ne zaman kontrol ettiniz?",
+        "google_behind_reviews": "Memnun müşterilerinizden yorum istiyor musunuz?",
+        "google_low_rating": "Kötü yorumlara nasıl dönüş yapıyorsunuz?",
+        "google_few_reviews": "Memnun müşterilerinizden yorum istiyor musunuz?",
+        "google_no_hours": "Google kaydınızı kim yönetiyor?"
       },
       "objectionsTitle": "İtirazlara cevaplar",
       "objections": {
@@ -789,7 +816,18 @@
       "closingTitle": "Kapanış",
       "closing": "\"Şimdi 30 dakikada birlikte kuralım; bu akşam gelen mesajları asistan karşılasın. 7 gün sonra sonuca birlikte bakarız.\"",
       "principles": "Yöntem: önce kendi kanıtı (cevapsız mesajı), sonra kayıp (kaçan müşteri), sonra küçük ve risksiz adım (7 gün ücretsiz).",
-      "invalidUrl": "Geçerli, herkese açık bir web sitesi adresi gir."
+      "invalidUrl": "Geçerli, herkese açık bir web sitesi adresi gir.",
+      "googleTitle": "4. Google profil kontrolü",
+      "googleHint": "İşletmenin Google Haritalar'daki puanını ve yorum sayısını çevresindeki rakiplerle karşılaştırır.",
+      "googleCheck": "Google'da kontrol et",
+      "googleRefresh": "Yeniden kontrol et",
+      "googleNotConfigured": "Google kontrolü için .env dosyasında GOOGLE_MAPS_API_KEY açık olmalı.",
+      "googleFailed": "Google'a ulaşılamadı. Biraz sonra tekrar dene.",
+      "googleNotFound": "Bu işletme Google'da bulunamadı. Adı ve ilçeyi kontrol et.",
+      "googleSummary": "{rating} ★ · {reviews} yorum · rakipler arasında puanı {rank}. sırada ({total} işletme)",
+      "googleNoRating": "Google'da henüz puanı yok",
+      "googleCompetitors": "Çevredeki rakipler",
+      "googleFetched": "Google'dan alındı: {date}"
     },
     "demo": {
       "title": "3. Demo sayfası",

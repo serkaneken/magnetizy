@@ -142,3 +142,44 @@ describe("findGaps and buildPitch", () => {
     expect(pitch.questions).toEqual([]);
   });
 });
+
+describe("Google in the talk track", () => {
+  const google = {
+    placeId: "me",
+    name: "Salon",
+    rating: 4.2,
+    reviewCount: 46,
+    photoCount: 10,
+    hasHours: true,
+    hasWebsite: true,
+    hasPhone: true,
+    mapsUrl: null,
+    competitors: [
+      { name: "A", rating: 4.8, reviewCount: 320 },
+      { name: "B", rating: 4.6, reviewCount: 240 },
+    ],
+    fetchedAt: "2026-10-30T10:00:00.000Z",
+  };
+
+  it("opens with the competitor comparison when there is no mystery shopper result", () => {
+    const pitch = buildPitch({ template, website: null, scan: null, mystery: null, google });
+    expect(pitch.opening).toEqual({
+      code: "google_behind",
+      params: { rating: 4.2, reviews: 46, averageRating: 4.7, averageReviews: 280, competitors: 2 },
+    });
+    expect(pitch.gaps.map((g) => g.code)).toEqual(
+      expect.arrayContaining(["google_behind_rating", "google_behind_reviews"]),
+    );
+  });
+
+  it("still leads with the business's own unanswered message", () => {
+    const mystery = mysteryTestSchema.parse({
+      channel: "whatsapp",
+      sentAt: "2026-10-27T22:40",
+      repliedAt: null,
+    });
+    expect(buildPitch({ template, website: null, scan: null, mystery, google }).opening.code).toBe(
+      "mystery_no_reply",
+    );
+  });
+});

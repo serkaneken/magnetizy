@@ -69,6 +69,10 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await expect(page.getByText("✗ WhatsApp butonu")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("gaps")).toContainText("WhatsApp butonu ya da sohbet kutusu yok");
 
+  // Google check: explains a missing key, or shows the rating next to competitors when it is set
+  await page.getByRole("button", { name: "Google'da kontrol et" }).click();
+  await expect(page.getByTestId("google-check")).toContainText(/GOOGLE_MAPS_API_KEY|★|bulunamadı/);
+
   // A demo page in the prospect's own name and colors, ready to show on the phone
   await page.locator("#demo-name").fill("FitPower Kocamustafapaşa");
   await page.getByRole("textbox", { name: "Marka rengi" }).fill("#e11d48");

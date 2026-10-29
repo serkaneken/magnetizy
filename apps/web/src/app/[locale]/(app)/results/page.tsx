@@ -1,6 +1,7 @@
 import { getDb, withTenant } from "@ai-asistan/db";
 import { businessProfiles, catalogItems, sectorTemplates } from "@ai-asistan/db/schema";
 import { formatPrice } from "@ai-asistan/engines/messaging";
+import { auditGoogleProfile, readGoogleProfile } from "@ai-asistan/engines/growth";
 import { loadBusinessResults, type ReportMetrics, type StoredReport } from "@ai-asistan/engines/metrics";
 import { cn } from "cn";
 import { eq } from "drizzle-orm";
@@ -9,6 +10,15 @@ import { Suspense, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requireOrganization } from "@/lib/session";
+
+// Audit findings worded for the owner (shared with the founder's visit card)
+const GOOGLE_GAP_KEYS: Partial<Record<string, string>> = {
+  behind_competitors_rating: "google_behind_rating",
+  behind_competitors_reviews: "google_behind_reviews",
+  low_rating: "google_low_rating",
+  few_reviews: "google_few_reviews",
+  no_hours: "google_no_hours",
+};
 
 export default function ResultsPage() {
   return (
@@ -66,6 +76,7 @@ function Pillar({
 
 async function Results() {
   const t = await getTranslations("Results");
+  const tg = await getTranslations("Admin.assessment.gaps");
   const locale = await getLocale();
   const { tenant, organization } = await requireOrganization();
   const now = new Date();
@@ -85,6 +96,8 @@ async function Results() {
         .where(eq(sectorTemplates.id, profile.sectorTemplateId))
     : [];
 
+  const google = readGoogleProfile(profile?.googleProfile, now);
+  const googleAudit = google ? auditGoogleProfile(google) : null;
   const week = results.last7Days;
   const month = results.last30Days;
   const average = prices.length ? Math.round(prices.reduce((s, p) => s + p, 0) / prices.length) : null;
@@ -242,8 +255,52 @@ async function Results() {
       </Pillar>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Pillar title={t("pillars.found.title")} subtitle={t("pillars.found.subtitle")} badge={t("soon")}>
-          <p className="text-sm text-muted-foreground">{t("foundSoon")}</p>
+        <Pillar title={t("pillars.found.title")} subtitle={t("pillars.found.subtitle")}>
+          {google && googleAudit ? (
+            <div className="grid gap-3 text-sm" data-testid="google-results">
+              {googleAudit.ratingRank !== null && googleAudit.totalCompared > 1 && (
+                <p className="text-lg font-semibold">
+                  {t("googleRank", { rank: googleAudit.ratingRank, total: googleAudit.totalCompared })}
+                </p>
+              )}
+              <p>{t("googleYou", { rating: google.rating ?? "–", reviews: google.reviewCount ?? 0 })}</p>
+              {googleAudit.competitorAverage && (
+                <p className="text-muted-foreground">
+                  {t("googleAverage", {
+                    rating: googleAudit.competitorAverage.rating,
+                    reviews: googleAudit.competitorAverage.reviewCount,
+                  })}
+                </p>
+              )}
+              {googleAudit.findings.length === 0 ? (
+                <p className="text-brand">{t("googleAllGood")}</p>
+              ) : (
+                <ul className="grid list-disc gap-1 pl-5">
+                  {googleAudit.findings
+                    .filter((f) => GOOGLE_GAP_KEYS[f.code])
+                    .map((f) => (
+                      <li key={f.code}>{tg(GOOGLE_GAP_KEYS[f.code] as "google_low_rating", f.params)}</li>
+                    ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {profile?.googleProfile ? t("googleStale") : t("googleConnect")}
+              </p>
+              <Link
+                href="/settings/google"
+                className={buttonVariants({
+                  size: "sm",
+                  variant: "outline",
+                  className: "justify-self-start",
+                })}
+              >
+                {t("googleConnectCta")}
+              </Link>
+            </>
+          )}
         </Pillar>
         <Pillar title={t("pillars.return.title")} subtitle={t("pillars.return.subtitle")} badge={t("soon")}>
           <p className="text-sm text-muted-foreground">{t("returnSoon")}</p>
