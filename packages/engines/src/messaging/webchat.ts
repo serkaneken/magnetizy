@@ -131,12 +131,15 @@ export async function handleWebchatMessage(
     return withTenant(
       ctx,
       async (db) => {
+        // Message times all come from the app clock: mixing in the database's now() can order
+        // a reply before the question when the two clocks differ by a few milliseconds
         await db.insert(messages, {
           conversationId: prepared.conversation.id,
           role: "customer",
           content: maskPii(input.message).text,
           channel: "webchat",
           status: "received",
+          createdAt: new Date(),
         });
         await recordEvent(db, {
           type: "message_received",
