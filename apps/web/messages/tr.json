@@ -60,7 +60,10 @@
       }
     },
     "setupDone": "Kurulum tamam. Asistanın müşterilerine cevap vermeye hazır.",
-    "editSettings": "Bilgilerini Ayarlar'dan güncelleyebilirsin."
+    "editSettings": "Bilgilerini Ayarlar'dan güncelleyebilirsin.",
+    "waitingTitle": "{count, plural, one {# müşteri} other {# müşteri}} cevabını bekliyor",
+    "waitingDescription": "Asistan bu konuşmaları sana aktardı. Ne kadar hızlı dönersen müşteriyi o kadar kolay tutarsın.",
+    "waitingCta": "Gelen kutusunu aç"
   },
   "Wizard": {
     "progress": "Adım {current}/{total}",
@@ -453,6 +456,37 @@
       "settings": "Ayarlar"
     },
     "save": "Kaydet"
+  },
+  "Inbox": {
+    "title": "Gelen kutusu",
+    "subtitle": "Asistanın sana aktardığı müşteriler en üstte. Cevap yazdığında konuşmayı devralırsın; asistan o konuşmada susar.",
+    "nav": "Gelen kutusu",
+    "waitingTitle": "Cevabını bekleyenler ({count})",
+    "othersTitle": "Diğer konuşmalar",
+    "empty": "Henüz konuşma yok. Müşteriler web sohbetinden yazdığında burada görünecek.",
+    "noneWaiting": "Bekleyen müşteri yok. Asistan hepsini karşılıyor.",
+    "visitor": "Web ziyaretçisi",
+    "states": {
+      "waiting": "Bekliyor",
+      "mine": "Sende",
+      "assistant": "Asistanda",
+      "closed": "Kapandı"
+    },
+    "back": "Gelen kutusuna dön",
+    "customer": "Müşteri",
+    "assistant": "Asistan",
+    "staff": "Sen",
+    "handedOff": "Asistan aktardı",
+    "replyPlaceholder": "Müşteriye cevap yaz…",
+    "send": "Gönder",
+    "takeOver": "Devral",
+    "handBack": "Asistana geri ver",
+    "close": "Konuşmayı kapat",
+    "mineNote": "Konuşma sende; asistan bu konuşmada cevap vermiyor.",
+    "assistantNote": "Asistan cevaplıyor. Yazarsan konuşmayı devralırsın.",
+    "waitingNote": "Müşteri senden cevap bekliyor.",
+    "closedNote": "Bu konuşma kapandı.",
+    "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene."
   },
   "Admin": {
     "title": "Komuta merkezi",

@@ -60,7 +60,10 @@
       }
     },
     "setupDone": "Setup complete. Your assistant is ready to answer customers.",
-    "editSettings": "You can update your details in Settings."
+    "editSettings": "You can update your details in Settings.",
+    "waitingTitle": "{count, plural, one {# customer is} other {# customers are}} waiting for you",
+    "waitingDescription": "The assistant handed these conversations to you. The faster you reply, the easier you keep the customer.",
+    "waitingCta": "Open inbox"
   },
   "Wizard": {
     "progress": "Step {current} of {total}",
@@ -453,6 +456,37 @@
       "settings": "Settings"
     },
     "save": "Save"
+  },
+  "Inbox": {
+    "title": "Inbox",
+    "subtitle": "Customers the assistant handed to you are on top. Replying takes the conversation over; the assistant stays quiet in it.",
+    "nav": "Inbox",
+    "waitingTitle": "Waiting for you ({count})",
+    "othersTitle": "Other conversations",
+    "empty": "No conversations yet. They appear here when customers write in the web chat.",
+    "noneWaiting": "Nobody is waiting. The assistant is handling everyone.",
+    "visitor": "Website visitor",
+    "states": {
+      "waiting": "Waiting",
+      "mine": "Yours",
+      "assistant": "Assistant",
+      "closed": "Closed"
+    },
+    "back": "Back to inbox",
+    "customer": "Customer",
+    "assistant": "Assistant",
+    "staff": "You",
+    "handedOff": "Handed over by the assistant",
+    "replyPlaceholder": "Write a reply to the customer…",
+    "send": "Send",
+    "takeOver": "Take over",
+    "handBack": "Hand back to assistant",
+    "close": "Close conversation",
+    "mineNote": "This conversation is yours; the assistant isn't answering in it.",
+    "assistantNote": "The assistant is answering. Writing takes the conversation over.",
+    "waitingNote": "The customer is waiting for your reply.",
+    "closedNote": "This conversation is closed.",
+    "error": "That didn't work. Refresh the page and try again."
   },
   "Admin": {
     "title": "Command center",

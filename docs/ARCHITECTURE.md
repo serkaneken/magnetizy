@@ -198,6 +198,22 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - Bilinmeyen anahtar Next'in "not found" sayfasını gösterir. İçerik akışla geldiği için HTTP kodu 200'dür;
   sayfa `noindex` taşır.
 
+## Gelen kutusu ve ölçüm olayları
+
+- **Durumlar:** `waiting` (asistan aktardı, `status = pending_human`), `mine` (personel devraldı, `handled_by = human`),
+  `assistant` (asistan cevaplıyor), `closed`. Liste bekleyenlerle başlar; en uzun bekleyen en üsttedir. Önizleme,
+  müşterinin son mesajıdır.
+- Personelin cevap yazması konuşmayı devralmaktır: asistan o konuşmada susar. "Asistana geri ver" ile asistan bir
+  sonraki müşteri mesajından itibaren yine cevaplar; personelin cevapları modele işletmenin kendi cevapları olarak gider.
+- Müşteri tarafında personel cevabı işletmenin sesiyle görünür. Web sohbeti, açık ve görünür sekmede 5 saniyede bir
+  yeni mesajları çeker.
+- Dashboard'daki tek aksiyon: bekleyen müşteri varsa kurulum adımından önce o gösterilir.
+- Gelen kutusunu tüm üyeler kullanır; şube personeli RLS sayesinde yalnızca kendi şubelerini görür.
+- **Ölçüm olayları** (`metric_events`, `packages/engines/src/metrics/events.ts`): `message_received`, `ai_replied`,
+  `handed_off`, `staff_replied`, `conversation_taken_over`, `conversation_returned_to_ai`. Her olay, şubenin kendi saat
+  dilimi ve çalışma saatlerine göre `is_after_hours` taşır. Test sohbetleri olay üretmez. Deneme raporları ve "Sonuçlarım"
+  ekranı yalnızca bu olaylardan hesaplanacaktır.
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan

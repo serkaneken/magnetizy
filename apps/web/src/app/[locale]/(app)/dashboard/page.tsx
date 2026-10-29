@@ -1,4 +1,5 @@
 import { withTenant } from "@ai-asistan/db";
+import { countWaiting } from "@ai-asistan/engines/messaging";
 import { getOnboardingProgress, nextOnboardingStep } from "@ai-asistan/engines/onboarding";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -27,6 +28,8 @@ async function Dashboard() {
     ? nextOnboardingStep(await withTenant(tenant, (db) => getOnboardingProgress(db)))
     : null;
   const href = step ? STEP_PATHS[step] : undefined;
+  // A customer waiting for an answer is money on the table: it outranks every setup step
+  const waiting = await withTenant(tenant, (db) => countWaiting(db));
 
   return (
     <div className="grid gap-6">
@@ -39,7 +42,22 @@ async function Dashboard() {
       </div>
 
       {/* "I'm feeling lucky": exactly one next action */}
-      {step ? (
+      {waiting > 0 ? (
+        <Card className="ring-amber-500/40">
+          <CardHeader>
+            <p className="text-xs font-medium tracking-wide text-amber-700 uppercase dark:text-amber-400">
+              {t("nextStepLabel")}
+            </p>
+            <CardTitle className="text-lg">{t("waitingTitle", { count: waiting })}</CardTitle>
+            <CardDescription>{t("waitingDescription")}</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Link href="/inbox" className={buttonVariants()}>
+              {t("waitingCta")}
+            </Link>
+          </CardFooter>
+        </Card>
+      ) : step ? (
         <Card>
           <CardHeader>
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

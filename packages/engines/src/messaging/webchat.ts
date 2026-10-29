@@ -11,6 +11,7 @@ import { channelConnections, contacts, conversations, messages } from "@ai-asist
 import { and, eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
+import { recordEvent } from "../metrics/events";
 import { loadReplyContext, type ReplyContext } from "./context";
 import { replyToCustomer, type ReplyDeps } from "./reply";
 import { listChatMessages, recordExchange, toHistory, type TestChatMessage } from "./test-chat";
@@ -137,6 +138,13 @@ export async function handleWebchatMessage(
           channel: "webchat",
           status: "received",
         });
+        await recordEvent(db, {
+          type: "message_received",
+          locationId: route.locationId,
+          conversationId: prepared.conversation.id,
+          contactId: prepared.conversation.contactId,
+          properties: { channel: "webchat", handledBy: "human" },
+        });
         return listChatMessages(db, prepared.conversation.id);
       },
       database,
@@ -158,6 +166,17 @@ export async function handleWebchatMessage(
     ctx,
     async (db) => {
       await recordExchange(db, prepared.conversation.id, decision);
+      const event = {
+        locationId: route.locationId,
+        conversationId: prepared.conversation.id,
+        contactId: prepared.conversation.contactId,
+      };
+      await recordEvent(db, { ...event, type: "message_received", properties: { channel: "webchat" } });
+      await recordEvent(db, {
+        ...event,
+        type: decision.action === "reply" ? "ai_replied" : "handed_off",
+        properties: { intent: decision.intent, reason: decision.reason },
+      });
       if (decision.action === "handoff") {
         // The business answers from here on; the assistant stays quiet in this conversation
         await db.update(

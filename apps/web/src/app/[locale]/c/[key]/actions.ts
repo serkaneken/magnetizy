@@ -10,6 +10,7 @@ import {
   webchatKeySchema,
   webchatLimits,
   webchatMessageSchema,
+  type TestChatMessage,
 } from "@ai-asistan/engines/messaging";
 import { LOCALES } from "@ai-asistan/shared";
 import { headers } from "next/headers";
@@ -35,11 +36,16 @@ async function route(key: string) {
   return found && found.status === "active" ? found : null;
 }
 
-/** Visitors see only the conversation text, never guardrail decisions or sources. */
-function toPublic(
-  messages: { id: string; role: "customer" | "assistant"; content: string }[],
-): PublicMessage[] {
-  return messages.map(({ id, role, content }) => ({ id, role, content }));
+/**
+ * Visitors see only the conversation text, never guardrail decisions or sources. Staff replies
+ * appear as the business, like the assistant's: the customer talks to one business.
+ */
+function toPublic(messages: TestChatMessage[]): PublicMessage[] {
+  return messages.map(({ id, role, content }) => ({
+    id,
+    role: role === "customer" ? "customer" : "assistant",
+    content,
+  }));
 }
 
 export async function loadVisitorChatAction(key: string, visitorId: string): Promise<PublicChatResult> {

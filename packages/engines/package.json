@@ -11,7 +11,8 @@
     "./knowledge": "./src/knowledge/index.ts",
     "./founder": "./src/founder/index.ts",
     "./messaging": "./src/messaging/index.ts",
-    "./catalog": "./src/catalog/index.ts"
+    "./catalog": "./src/catalog/index.ts",
+    "./metrics": "./src/metrics/index.ts"
   },
   "scripts": {
     "lint": "eslint src test",

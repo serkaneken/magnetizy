@@ -51,6 +51,20 @@ export function PublicChat({
     });
   }, [chatKey]);
 
+  // A person at the business may answer from the inbox: pick up new messages while the chat is
+  // open. Only once a conversation exists, only in a visible tab, and never during a send.
+  const hasConversation = messages.length > 0;
+  useEffect(() => {
+    if (!visitor || !hasConversation || pending) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      loadVisitorChatAction(chatKey, visitor).then((r) => {
+        if ("messages" in r) setMessages(r.messages);
+      });
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [chatKey, visitor, hasConversation, pending]);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
   }, [messages, pending]);

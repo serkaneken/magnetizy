@@ -198,6 +198,59 @@ test("go live: a public business page and a widget for any website", async ({ pa
   await visitor.close();
 });
 
+/** Runs the whole setup and creates the web chat; returns the hosted page's key. */
+async function goLive(page: Page): Promise<string> {
+  await signUpWithOrganization(page);
+  await completeDetails(page);
+  await page.goto("/tr/onboarding/knowledge");
+  await page.getByRole("tab", { name: "Metin yaz" }).click();
+  await page.getByLabel("Başlık").fill("SSS");
+  await page.getByLabel("Metin").fill("Otoparkımız binanın arkasında ve ücretsizdir.");
+  await page.getByRole("button", { name: "Metni ekle" }).click();
+  await page.goto("/tr/onboarding/test");
+  await page.getByRole("button", { name: "Bugün açık mısınız?" }).click();
+  await expect(page.getByTestId("chat-assistant")).toBeVisible({ timeout: 30_000 });
+  await page.goto("/tr/onboarding/channel");
+  await page.getByRole("button", { name: "Sohbet kutumu oluştur" }).click();
+  const pageUrl = (await page.getByTestId("page-url").textContent())!;
+  return /\/c\/([A-Za-z0-9_-]{24})$/.exec(pageUrl)![1]!;
+}
+
+test("inbox: a handed-over customer gets a person's reply, live", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const key = await goLive(page);
+
+  const visitor = await browser.newPage();
+  await visitor.goto(`/tr/c/${key}`);
+  await visitor.getByRole("link", { name: "💬 Hemen yaz" }).click();
+  await visitor.getByLabel("Mesajınızı yazın…").fill("Yetkiliyle görüşmek istiyorum");
+  await visitor.getByRole("button", { name: "Gönder" }).click();
+  await expect(visitor.getByTestId("public-assistant")).toBeVisible({ timeout: 30_000 });
+
+  // The waiting customer is the dashboard's one next action
+  await page.goto("/tr/dashboard");
+  await expect(page.getByText("1 müşteri cevabını bekliyor")).toBeVisible();
+  await page.getByRole("link", { name: "Gelen kutusunu aç" }).click();
+  await expect(page).toHaveURL(/\/tr\/inbox$/);
+  const item = page.getByTestId("inbox-item").first();
+  await expect(item).toContainText("Bekliyor");
+  await item.click();
+  await expect(page.getByTestId("conversation-state")).toContainText("cevap bekliyor");
+
+  await page.getByLabel("Müşteriye cevap yaz…").fill("Merhaba, ben Ayşe. Hemen yardımcı olayım.");
+  await page.getByRole("button", { name: "Gönder" }).click();
+  await expect(page.getByTestId("conversation-state")).toContainText("Konuşma sende");
+
+  // The visitor sees the business's reply without reloading
+  await expect(visitor.getByText("Merhaba, ben Ayşe. Hemen yardımcı olayım.")).toBeVisible({
+    timeout: 15_000,
+  });
+
+  await page.getByRole("button", { name: "Asistana geri ver" }).click();
+  await expect(page.getByTestId("conversation-state")).toContainText("Asistan cevaplıyor");
+  await visitor.close();
+});
+
 test("later steps cannot be opened before the sector is chosen", async ({ page }) => {
   await signUpWithOrganization(page);
   await page.goto("/tr/onboarding/details");
