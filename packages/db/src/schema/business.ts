@@ -13,6 +13,8 @@ export const businessProfiles = pgTable("business_profiles", {
   email: text("email"),
   website: text("website"),
   tone: text("tone"),
+  // New customers per month the owner wants; drives the progress bar on the results screen
+  monthlyGoal: integer("monthly_goal"),
   // "#0f9d6b"; colors the hosted page and the chat widget
   brandColor: text("brand_color"),
   about: text("about"),

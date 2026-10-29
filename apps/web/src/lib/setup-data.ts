@@ -40,6 +40,7 @@ export async function loadBusinessDetails(tenant: TenantContext): Promise<Busine
     city: location?.city ?? "",
     phone: location?.phone ?? profile?.phone ?? "",
     tone: TONES.includes(profile?.tone as Tone) ? (profile?.tone as Tone) : "friendly",
+    monthlyGoal: profile?.monthlyGoal ?? null,
     workingHours: location?.workingHours ? fromWeeklyHours(location.workingHours) : DEFAULT_WORKING_HOURS,
     services: catalog.length
       ? catalog.map((c) => ({

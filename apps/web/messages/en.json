@@ -63,7 +63,12 @@
     "editSettings": "You can update your details in Settings.",
     "waitingTitle": "{count, plural, one {# customer is} other {# customers are}} waiting for you",
     "waitingDescription": "The assistant handed these conversations to you. The faster you reply, the easier you keep the customer.",
-    "waitingCta": "Open inbox"
+    "waitingCta": "Open inbox",
+    "weekTitle": "This week",
+    "weekAnswered": "customers answered",
+    "weekAfterHours": "after hours",
+    "weekHandedOff": "handed to you",
+    "weekMore": "All results →"
   },
   "Wizard": {
     "progress": "Step {current} of {total}",
@@ -119,7 +124,10 @@
       "services": "Add at least one service.",
       "service": "Check row {row}: the service needs a name and the price must be a number (e.g. 350 or 1,250.50).",
       "templateNotSelectable": "This sector can't be chosen right now. Pick another one."
-    }
+    },
+    "goalSection": "Your goal",
+    "goalLabel": "How many new customers do you want per month? (optional)",
+    "goalHint": "We'll show your progress toward it on the results screen."
   },
   "Knowledge": {
     "title": "What should your assistant know?",
@@ -487,6 +495,67 @@
     "waitingNote": "The customer is waiting for your reply.",
     "closedNote": "This conversation is closed.",
     "error": "That didn't work. Refresh the page and try again."
+  },
+  "Results": {
+    "nav": "My results",
+    "title": "My results",
+    "subtitle": "What the assistant did for you, from recorded activity only.",
+    "headline": "In the last 7 days {answered, plural, =0 {nobody wrote yet} one {I answered # customer} other {I answered # customers}}{afterHours, plural, =0 {.} other {; # after hours.}}",
+    "headlineEmpty": "No customers have written yet. Share your page and your results will build up here.",
+    "potential": "If the {count} after-hours customers I answered book, ≈ {value}",
+    "potentialFormula": "{count} customers × your average listed price ({average})",
+    "goalTitle": "Your monthly goal",
+    "goalProgress": "{answered} / {goal} new customers in the last 30 days",
+    "goalMissing": "No goal set. Tell us how many new customers you want per month and we'll track it here.",
+    "goalSet": "Set a goal",
+    "carrotTitle": "Your sector's week-one carrot",
+    "measure": "What we measure: {kpi}",
+    "pillars": {
+      "capture": {
+        "title": "Capture",
+        "subtitle": "Never missing incoming demand"
+      },
+      "found": {
+        "title": "Get found",
+        "subtitle": "New customers finding you"
+      },
+      "return": {
+        "title": "Bring back",
+        "subtitle": "Past customers coming again"
+      }
+    },
+    "tiles": {
+      "customers": "Customers who wrote",
+      "answered": "Got an answer",
+      "afterHours": "Answered after hours",
+      "byAssistant": "Answered by the assistant",
+      "handedOff": "Handed to you",
+      "waiting": "Still waiting",
+      "staffReply": "Your median reply time",
+      "minutes": "{count} min",
+      "underMinute": "under 1 min"
+    },
+    "foundSoon": "Coming soon: your Google rating, review count and a comparison with nearby competitors. We'll ask happy customers for reviews automatically.",
+    "returnSoon": "Coming soon: reminders when a customer is due (\"5 weeks since your last cut\") and winning back customers who haven't come in a while.",
+    "soon": "Soon",
+    "waitingCta": "Open inbox",
+    "reportsTitle": "Your trial reports",
+    "reportsEmpty": "Your first report will be here on day 3 of the trial.",
+    "reports": {
+      "day3": "Day 3 progress report",
+      "day7": "Day 7 results report"
+    },
+    "reportLine": "I answered {answered} customers, {afterHours} after hours.",
+    "reportChain": "Best location: {best}{missed, select, none {.} other {; losing the most customers: {missed}.}}",
+    "continueCta": "I want to continue",
+    "continueMessage": "Hi, I finished the 7-day trial for {business} and want to continue.",
+    "frozen": "Frozen on {date}; these numbers don't change."
+  },
+  "AppNav": {
+    "dashboard": "Dashboard",
+    "inbox": "Inbox",
+    "results": "My results",
+    "settings": "Settings"
   },
   "Admin": {
     "title": "Command center",

@@ -139,7 +139,11 @@ export async function saveBusinessDetails(db: ScopedDb, details: BusinessDetails
     },
     eq(locations.id, location.id),
   );
-  await db.update(businessProfiles, { tone: details.tone, phone: details.phone });
+  await db.update(businessProfiles, {
+    tone: details.tone,
+    phone: details.phone,
+    monthlyGoal: details.monthlyGoal ?? null,
+  });
   await db.delete(catalogItems, isNull(catalogItems.locationId));
   // now() is fixed for the whole transaction; offset createdAt so items keep the order they were typed in
   const base = Date.now();

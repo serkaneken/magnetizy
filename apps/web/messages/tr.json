@@ -63,7 +63,12 @@
     "editSettings": "Bilgilerini Ayarlar'dan güncelleyebilirsin.",
     "waitingTitle": "{count, plural, one {# müşteri} other {# müşteri}} cevabını bekliyor",
     "waitingDescription": "Asistan bu konuşmaları sana aktardı. Ne kadar hızlı dönersen müşteriyi o kadar kolay tutarsın.",
-    "waitingCta": "Gelen kutusunu aç"
+    "waitingCta": "Gelen kutusunu aç",
+    "weekTitle": "Bu hafta",
+    "weekAnswered": "cevap alan müşteri",
+    "weekAfterHours": "mesai dışında",
+    "weekHandedOff": "sana aktarılan",
+    "weekMore": "Tüm sonuçlar →"
   },
   "Wizard": {
     "progress": "Adım {current}/{total}",
@@ -119,7 +124,10 @@
       "services": "En az bir hizmet ekleyin.",
       "service": "{row}. satırı kontrol edin: hizmet adı gerekli, fiyat sayı olmalı (örn. 350 veya 1.250,50).",
       "templateNotSelectable": "Bu sektör şu an seçilemiyor. Başka bir sektör seçin."
-    }
+    },
+    "goalSection": "Hedefin",
+    "goalLabel": "Ayda kaç yeni müşteri istiyorsun? (isteğe bağlı)",
+    "goalHint": "Sonuçlarım ekranında hedefe ne kadar yaklaştığını göstereceğiz."
   },
   "Knowledge": {
     "title": "Asistan neyi bilsin?",
@@ -487,6 +495,67 @@
     "waitingNote": "Müşteri senden cevap bekliyor.",
     "closedNote": "Bu konuşma kapandı.",
     "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene."
+  },
+  "Results": {
+    "nav": "Sonuçlarım",
+    "title": "Sonuçlarım",
+    "subtitle": "Asistanın senin için ne yaptığı, yalnızca gerçekleşen kayıtlarla.",
+    "headline": "Son 7 günde {answered, plural, =0 {henüz kimse yazmadı} other {# müşteriye cevap verdim}}{afterHours, plural, =0 {.} other {; bunlardan # tanesi mesai dışındaydı.}}",
+    "headlineEmpty": "Henüz müşteri yazmadı. Sayfanı paylaştığında sonuçların burada birikecek.",
+    "potential": "Mesai dışında cevap verdiğim {count} müşteri randevuya dönerse ≈ {value}",
+    "potentialFormula": "{count} müşteri × fiyat listenin ortalaması ({average})",
+    "goalTitle": "Aylık hedefin",
+    "goalProgress": "Son 30 günde {answered} / {goal} yeni müşteri",
+    "goalMissing": "Hedef belirlemedin. Ayda kaç yeni müşteri istediğini yaz, ilerlemeni burada gösterelim.",
+    "goalSet": "Hedef belirle",
+    "carrotTitle": "Sektörünün ilk hafta havucu",
+    "measure": "Ölçtüğümüz: {kpi}",
+    "pillars": {
+      "capture": {
+        "title": "Yakalama",
+        "subtitle": "Gelen talebi kaçırmamak"
+      },
+      "found": {
+        "title": "Bulunma",
+        "subtitle": "Yeni müşterinin seni bulması"
+      },
+      "return": {
+        "title": "Geri getirme",
+        "subtitle": "Eski müşterinin tekrar gelmesi"
+      }
+    },
+    "tiles": {
+      "customers": "Yazan müşteri",
+      "answered": "Cevap alan",
+      "afterHours": "Mesai dışında cevap",
+      "byAssistant": "Asistanın kendi cevapladığı",
+      "handedOff": "Sana aktarılan",
+      "waiting": "Hâlâ cevap bekleyen",
+      "staffReply": "Senin ortalama dönüş süren",
+      "minutes": "{count} dk",
+      "underMinute": "1 dk'dan az"
+    },
+    "foundSoon": "Yakında: Google puanın, yorum sayın ve çevrendeki rakiplerle karşılaştırma. Memnun müşterilerinden otomatik yorum isteyeceğiz.",
+    "returnSoon": "Yakında: Sırası gelen müşterine hatırlatma (\"son kesiminizin üzerinden 5 hafta geçti\") ve uzun süredir gelmeyenleri geri kazanma.",
+    "soon": "Yakında",
+    "waitingCta": "Gelen kutusunu aç",
+    "reportsTitle": "Deneme raporların",
+    "reportsEmpty": "İlk raporun denemenin 3. gününde burada olacak.",
+    "reports": {
+      "day3": "3. gün ara raporu",
+      "day7": "7. gün sonuç raporu"
+    },
+    "reportLine": "{answered} müşteriye cevap verdim; bunlardan {afterHours} tanesi mesai dışındaydı.",
+    "reportChain": "En iyi şube {best}{missed, select, none {.} other {, en çok müşteri kaçıran şube {missed}.}}",
+    "continueCta": "Devam etmek istiyorum",
+    "continueMessage": "Merhaba, {business} için 7 günlük denemeyi bitirdim, devam etmek istiyorum.",
+    "frozen": "Bu rapor {date} tarihinde donduruldu; sayılar değişmez."
+  },
+  "AppNav": {
+    "dashboard": "Panel",
+    "inbox": "Gelen kutusu",
+    "results": "Sonuçlarım",
+    "settings": "Ayarlar"
   },
   "Admin": {
     "title": "Komuta merkezi",

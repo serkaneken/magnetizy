@@ -258,6 +258,22 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
         </div>
       </fieldset>
 
+      <section className="grid gap-2">
+        <h2 className="font-medium">{t("goalSection")}</h2>
+        <FormField
+          id="monthly-goal"
+          type="number"
+          min={1}
+          max={100000}
+          inputMode="numeric"
+          label={t("goalLabel")}
+          hint={t("goalHint")}
+          value={values.monthlyGoal ?? ""}
+          onChange={(e) => set("monthlyGoal", e.target.value === "" ? null : Number(e.target.value))}
+          className="w-32"
+        />
+      </section>
+
       {errors.length > 0 && (
         <div role="alert" className="grid gap-1 text-sm text-destructive">
           {errors.map((e) => (

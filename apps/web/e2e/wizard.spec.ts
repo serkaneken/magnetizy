@@ -249,6 +249,19 @@ test("inbox: a handed-over customer gets a person's reply, live", async ({ page,
   await page.getByRole("button", { name: "Asistana geri ver" }).click();
   await expect(page.getByTestId("conversation-state")).toContainText("Asistan cevaplıyor");
   await visitor.close();
+
+  // The results screen counts the customer the business answered, from recorded events
+  await page.getByRole("link", { name: "Sonuçlarım" }).click();
+  await expect(page).toHaveURL(/\/tr\/results$/);
+  await expect(page.getByTestId("results-headline")).toContainText("1 müşteriye cevap verdim");
+  await page.getByRole("link", { name: "Hedef belirle" }).click();
+  await page.getByLabel("Ayda kaç yeni müşteri istiyorsun? (isteğe bağlı)").fill("20");
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  await expect(page.getByText("Kaydedildi.")).toBeVisible();
+  await page.goto("/tr/results");
+  await expect(page.getByText("Son 30 günde 1 / 20 yeni müşteri")).toBeVisible();
+  await page.goto("/tr/dashboard");
+  await expect(page.getByTestId("week-strip")).toContainText("1");
 });
 
 test("later steps cannot be opened before the sector is chosen", async ({ page }) => {

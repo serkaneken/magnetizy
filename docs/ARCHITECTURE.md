@@ -214,6 +214,21 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
   dilimi ve çalışma saatlerine göre `is_after_hours` taşır. Test sohbetleri olay üretmez. Deneme raporları ve "Sonuçlarım"
   ekranı yalnızca bu olaylardan hesaplanacaktır.
 
+## Sonuçlarım ve deneme raporları
+
+- `packages/engines/src/metrics/results.ts` sonuçları **yalnızca** `metric_events` olaylarından hesaplar: yazan müşteri,
+  cevap alan, mesai dışında cevap alan, asistanın kendi cevapladığı, işletmeye aktarılan, hâlâ bekleyen ve personelin
+  medyan dönüş süresi. Müşteri, ilk mesajının düştüğü döneme sayılır.
+- **Potansiyel değer** tek tahmindir ve ekranda formülüyle gösterilir: mesai dışında cevap alan müşteri × fiyat
+  listesinin ortalaması. Fiyat yoksa gösterilmez; dönüşüm oranı uydurulmaz.
+- **Deneme raporları** (`report.ts`): Denemenin 3. ve 7. gününde o güne kadarki sayılar `trial_reports` tablosuna
+  dondurulur ve bir daha değişmez. İki ve daha fazla şubesi olan işletmede ilk satır: "En iyi şube X, en çok müşteri
+  kaçıran şube Y." 7. gün raporundaki "Devam etmek istiyorum" butonu, ödeme altyapısı gelene kadar kurucunun
+  WhatsApp'ına (`CONTACT_WHATSAPP`) hazır bir mesajla gider.
+- Ekran üç başlık altında büyür: **Yakalama** (şu an), **Bulunma** (Google profili, yorumlar, rakipler) ve
+  **Geri getirme** (hatırlatma, geri kazanma). Her yeni havuç sonucunu buraya yazar.
+- İşletmenin **aylık hedefi** (`business_profiles.monthly_goal`), son 30 günde cevap alan müşterilerle karşılaştırılır.
+
 ## Web (Next.js 16)
 
 - Next.js 16'da `middleware.ts` dosyasının adı `proxy.ts` oldu. Cache Components açık; oturum okuyan

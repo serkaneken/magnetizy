@@ -84,6 +84,8 @@ export const businessDetailsSchema = z.object({
   tone: z.enum(TONES),
   workingHours: workingHoursInputSchema,
   services: z.array(serviceSchema).min(1).max(100),
+  /** New customers per month the owner aims for; optional, shown as progress on the results screen. */
+  monthlyGoal: z.number().int().min(1).max(100_000).nullable().optional(),
 });
 export type BusinessDetailsInput = z.input<typeof businessDetailsSchema>;
 export type BusinessDetails = z.output<typeof businessDetailsSchema>;
