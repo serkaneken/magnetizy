@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { PlacesError } from "../src/founder";
-import { auditGoogleProfile, fetchGoogleProfile, readGoogleProfile, type GoogleProfile } from "../src/growth";
+import {
+  auditGoogleProfile,
+  fetchGoogleProfile,
+  googleReviewUrl,
+  readGoogleProfile,
+  type GoogleProfile,
+} from "../src/growth";
 
 const base: GoogleProfile = {
   placeId: "me",
@@ -108,5 +114,14 @@ describe("fetchGoogleProfile", () => {
       hasHours: false,
       competitors: [{ name: "Rakip 1", rating: 4.8, reviewCount: 320 }],
     });
+  });
+});
+
+describe("googleReviewUrl", () => {
+  it("opens the place's review form and encodes the id", () => {
+    expect(googleReviewUrl("ChIJN1t_tDeuEmsRUsoyG83frY4")).toBe(
+      "https://search.google.com/local/writereview?placeid=ChIJN1t_tDeuEmsRUsoyG83frY4",
+    );
+    expect(googleReviewUrl("a b&c")).toBe("https://search.google.com/local/writereview?placeid=a%20b%26c");
   });
 });

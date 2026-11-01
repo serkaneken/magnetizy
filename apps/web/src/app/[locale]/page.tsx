@@ -274,7 +274,7 @@ async function How() {
   );
 }
 
-const FEATURE_ICONS = ["💬", "📅", "🛡️", "🤝", "📈", "🔒", "🏬", "🌍"];
+const FEATURE_ICONS = ["💬", "📅", "🛡️", "🧠", "📈", "🔒", "🏬", "⭐"];
 
 async function Features() {
   const t = await getTranslations("Landing.features");

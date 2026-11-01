@@ -207,3 +207,11 @@ export function auditGoogleProfile(profile: GoogleProfile): GoogleAudit {
 export async function saveBusinessGoogleProfile(db: ScopedDb, profile: GoogleProfile): Promise<void> {
   await db.update(businessProfiles, { googlePlaceId: profile.placeId, googleProfile: profile });
 }
+
+/**
+ * Google's own "write a review" link for a place: opens the review form directly, so a happy
+ * customer needs one scan instead of a search. Built from the place id only.
+ */
+export function googleReviewUrl(placeId: string): string {
+  return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`;
+}

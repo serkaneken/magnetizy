@@ -141,3 +141,66 @@ export async function seedAppointmentRequest(email: string, service: { name: str
     await client.end();
   }
 }
+
+/** Test-only: links the user's business to a Google listing, as choosing it in settings would. */
+export async function setGooglePlaceId(email: string, placeId: string): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    await client.query(
+      `update business_profiles set google_place_id = $2 where organization_id in
+         (select m.organization_id from memberships m join users u on u.id = m.user_id where u.email = $1)`,
+      [email, placeId],
+    );
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Test-only: a customer question the assistant handed over because the business data had no
+ * answer, stored the way the reply pipeline stores it.
+ */
+export async function seedKnowledgeGap(email: string, question: string): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    await client.query("begin");
+    const { rows } = await client.query<{ organization_id: string; location_id: string }>(
+      `select m.organization_id, l.id as location_id from memberships m
+         join users u on u.id = m.user_id
+         join locations l on l.organization_id = m.organization_id
+       where u.email = $1 order by l.created_at limit 1`,
+      [email],
+    );
+    const target = rows[0];
+    if (!target) throw new Error(`no business for ${email}`);
+    const org = target.organization_id;
+    const { rows: contact } = await client.query<{ id: string }>(
+      "insert into contacts (organization_id, webchat_visitor_id) values ($1, $2) returning id",
+      [org, `e2e-gap-${Date.now()}`],
+    );
+    const { rows: conversation } = await client.query<{ id: string }>(
+      `insert into conversations (organization_id, location_id, contact_id, channel, status, handled_by)
+       values ($1, $2, $3, 'webchat', 'pending_human', 'human') returning id`,
+      [org, target.location_id, contact[0]!.id],
+    );
+    const decision = { action: "handoff", reason: "model_requested", detail: "no data", sources: [] };
+    await client.query(
+      `insert into messages (organization_id, conversation_id, role, content, channel, status, created_at)
+       values ($1, $2, 'customer', $3, 'webchat', 'received', now() - interval '1 second')`,
+      [org, conversation[0]!.id, question],
+    );
+    await client.query(
+      `insert into messages (organization_id, conversation_id, role, content, channel, status, handled_by, intent, tool_calls)
+       values ($1, $2, 'assistant', 'Bunu işletmeye soruyorum.', 'webchat', 'sent', 'ai', 'other', $3::jsonb)`,
+      [org, conversation[0]!.id, JSON.stringify([{ name: "reply_decision", input: decision }])],
+    );
+    await client.query("commit");
+  } catch (e) {
+    await client.query("rollback");
+    throw e;
+  } finally {
+    await client.end();
+  }
+}

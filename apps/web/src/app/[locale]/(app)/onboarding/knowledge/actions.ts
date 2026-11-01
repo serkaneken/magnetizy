@@ -3,11 +3,14 @@
 import { getEmbeddingProvider } from "@ai-asistan/ai";
 import { withTenant } from "@ai-asistan/db";
 import {
+  answerKnowledgeGap,
   createPdfSource,
   createTextSource,
   createUrlSource,
   deleteKnowledgeSource,
+  dismissKnowledgeGap,
   enqueueIngest,
+  gapAnswerSchema,
   MAX_SOURCE_CHARS,
   pdfToText,
   resetKnowledgeSource,
@@ -135,4 +138,25 @@ export async function searchKnowledgeAction(rawLocale: string, query: string): P
       limit: 3,
     }),
   );
+}
+
+/** The owner answers a question the assistant could not; the answer is indexed like any source. */
+export async function answerGapAction(rawLocale: string, input: unknown): Promise<KnowledgeActionState> {
+  const { tenant } = await manager(rawLocale);
+  const parsed = gapAnswerSchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid_text" };
+  const sourceId = await withTenant(tenant, (db) => answerKnowledgeGap(db, parsed.data));
+  if (!sourceId) {
+    refresh();
+    return { ok: true };
+  }
+  return enqueue(tenant.organizationId, sourceId);
+}
+
+export async function dismissGapAction(rawLocale: string, id: string): Promise<KnowledgeActionState> {
+  const { tenant } = await manager(rawLocale);
+  if (!idSchema.safeParse(id).success) return { error: "invalid_text" };
+  await withTenant(tenant, (db) => dismissKnowledgeGap(db, id));
+  refresh();
+  return { ok: true };
 }

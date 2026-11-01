@@ -8,6 +8,8 @@ import {
 import { auditGoogleProfile } from "@ai-asistan/engines/growth";
 import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { MysteryTestForm, WebsiteScanForm } from "./assessment-forms";
 import { DemoBuilder } from "./demo-builder";
 import { GoogleCheck } from "./google-check";
@@ -19,6 +21,7 @@ interface ProspectRow {
   district: string | null;
   publicPhone: string | null;
   website: string | null;
+  googlePlaceId: string | null;
   websiteScan: unknown;
   mysteryTest: unknown;
   googleProfile: unknown;
@@ -43,6 +46,7 @@ export async function ProspectPitch({
   templateId: string;
 }) {
   const t = await getTranslations("Admin.assessment");
+  const tp = await getTranslations("Poster");
   const { scan, mystery, google } = readAssessment(prospect);
   const pitch = buildPitch({ template: card.offer, website: prospect.website, scan, mystery, google });
 
@@ -134,6 +138,14 @@ export async function ProspectPitch({
         </div>
         <WebsiteScanForm prospectId={prospect.id} website={prospect.website} scan={scan} />
         <MysteryTestForm prospectId={prospect.id} test={mystery} />
+        {prospect.googlePlaceId && (
+          <Link
+            href={`/poster/prospect/${prospect.id}`}
+            className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
+          >
+            {tp("gift")}
+          </Link>
+        )}
         <GoogleCheck
           prospectId={prospect.id}
           profile={google}

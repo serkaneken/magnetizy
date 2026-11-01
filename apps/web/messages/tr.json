@@ -72,7 +72,10 @@
     "appointmentsTitle": "{count, plural, one {# randevu talebi} other {# randevu talebi}} onayını bekliyor",
     "appointmentsDescription": "Asistan sohbette randevu topladı. Tek tıkla onayla, müşteriye hemen haber gitsin.",
     "appointmentsCta": "Talepleri gör",
-    "weekAppointments": "randevu talebi"
+    "weekAppointments": "randevu talebi",
+    "gapsTitle": "Asistan {count, plural, one {# soruyu} other {# soruyu}} bilemedi",
+    "gapsDescription": "Cevabını bir kez yaz, asistan bir dahakine kendisi cevaplasın.",
+    "gapsCta": "Asistana öğret"
   },
   "Wizard": {
     "progress": "Adım {current}/{total}",
@@ -196,7 +199,17 @@
     "searchPlaceholder": "Örn. Otopark var mı?",
     "search": "Ara",
     "noMatches": "Eşleşen bilgi bulunamadı. Asistan bu soruyu sana aktarır.",
-    "continue": "Devam et"
+    "continue": "Devam et",
+    "gaps": {
+      "title": "Asistanın bilemediği {count, plural, one {# soru} other {# soru}}",
+      "hint": "Müşteriler bunları sordu, bilgi bankasında cevabı yoktu; asistan da uydurmadı, sana aktardı. Cevabı bir kez yaz, bir dahakine kendisi cevaplasın.",
+      "times": "{count} kişi sordu",
+      "answerLabel": "Cevap: {question}",
+      "placeholder": "Örn: Evet, binanın önünde ücretsiz otopark var.",
+      "teach": "Asistana öğret",
+      "dismiss": "Bunu ben cevaplarım",
+      "error": "Kaydedilemedi. Tekrar dene."
+    }
   },
   "TestChat": {
     "title": "Asistanı dene",
@@ -307,19 +320,19 @@
       "items": [
         {
           "title": "7/24 cevap",
-          "text": "WhatsApp ve web sitendeki sohbet kutusundan gelen mesajlara saniyeler içinde cevap. Web siten yoksa sana özel bir sayfa veririz. Instagram yakında."
+          "text": "WhatsApp ve web sitendeki sohbet kutusundan gelen mesajlara saniyeler içinde, müşteri hangi dilde yazarsa o dilde cevap. Web siten yoksa sana özel bir sayfa veririz. Instagram yakında."
         },
         {
           "title": "Randevu yakalama",
           "text": "Hizmeti, gün-saati ve müşterinin adını toplar. Talep panelinde tek tıkla onaylarsın; müşteriye yazdığı kanaldan haber gider."
         },
         {
-          "title": "Uydurmaz",
-          "text": "Fiyat, saat ve adresi yalnızca senin girdiğin bilgilerden söyler. Listende olmayan bir fiyat yazarsa cevap gönderilmez."
+          "title": "Uydurmaz, sana devreder",
+          "text": "Fiyat, saat ve adresi yalnızca senin bilgilerinden söyler. Emin olmadığı soruyu, şikâyeti ve \"yetkiliyle görüşmek istiyorum\" mesajını sana aktarır; istediğin an devralırsın."
         },
         {
-          "title": "Gerektiğinde sana devreder",
-          "text": "Emin olmadığı, şikayet ya da \"yetkiliyle görüşmek istiyorum\" mesajlarını sana aktarır. İstediğin an konuşmayı devralırsın."
+          "title": "Her hafta akıllanır",
+          "text": "Bilemediği soruları sana tek listede gösterir: \"4 kişi otopark sordu.\" Cevabı bir kez yazarsın, bir daha sana sormaz."
         },
         {
           "title": "Kazancı TL olarak görürsün",
@@ -334,8 +347,8 @@
           "text": "Her şubenin kendi saatleri, numarası ve raporu. Zincirin özeti tek cümlede: en iyi ve en çok müşteri kaçıran şube."
         },
         {
-          "title": "Türkçe ve İngilizce",
-          "text": "Müşteri hangi dilde yazarsa o dilde cevap verir; turistlere de."
+          "title": "Google yorum posteri",
+          "text": "Tezgâh için QR'lı poster: memnun müşteri okutur, doğrudan Google yorum ekranına gider. Yorum linkini WhatsApp'tan da gönderebilirsin."
         }
       ]
     },
@@ -983,5 +996,22 @@
     "callCustomer": "Müşteriye mesaj gönderilemedi (WhatsApp'ta 24 saat geçmiş olabilir). Telefonla haber ver: {phone}",
     "alreadyDecided": "Bu talep zaten cevaplanmış. Sayfayı yenile.",
     "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene."
+  },
+  "Poster": {
+    "title": "Bizi beğendiniz mi?",
+    "subtitle": "Google'da yorumunuz, bizi yeni müşterilerin bulmasını sağlar. 30 saniye sürer.",
+    "scan": "Telefonunuzun kamerasıyla okutun",
+    "chatTitle": "Randevu ve sorularınız için",
+    "chatText": "Bu kodu okutun, 7/24 hemen cevap verelim.",
+    "thanks": "Teşekkür ederiz!",
+    "print": "Yazdır",
+    "printHint": "A4 kâğıda yazdırıp tezgâha veya kasaya koy. Okutan müşteri doğrudan Google yorum ekranına gider.",
+    "needsGoogle": "Poster, işletmenin Google kaydına bağlanıyor. Önce Ayarlar > Google kaydı'ndan işletmeni seç.",
+    "connectGoogle": "Google kaydını bağla",
+    "settingsTitle": "Yorum toplama",
+    "settingsHint": "Memnun müşterinin yorum yazması tek okutma sürsün: tezgâh posteri ve doğrudan yorum linki.",
+    "open": "Yorum posterini aç",
+    "copyHint": "Linki memnun müşterine WhatsApp'tan gönderebilirsin.",
+    "gift": "🎁 Hediye yorum posteri"
   }
 }

@@ -1,4 +1,5 @@
 import { withTenant } from "@ai-asistan/db";
+import { countKnowledgeGaps } from "@ai-asistan/engines/knowledge";
 import { countPendingAppointments, countWaiting } from "@ai-asistan/engines/messaging";
 import { loadBusinessResults } from "@ai-asistan/engines/metrics";
 import { getOnboardingProgress, nextOnboardingStep } from "@ai-asistan/engines/onboarding";
@@ -31,9 +32,11 @@ async function Dashboard() {
   const href = step ? STEP_PATHS[step] : undefined;
   // A customer waiting for an answer is money on the table: it outranks every setup step.
   // An appointment waiting for one click comes first: it is the sale itself.
-  const { appointments, waiting, week } = await withTenant(tenant, async (db) => ({
+  const { appointments, waiting, gaps, week } = await withTenant(tenant, async (db) => ({
     appointments: await countPendingAppointments(db),
     waiting: await countWaiting(db),
+    // Teaching the assistant is a manager's job, like setup
+    gaps: canSetUp ? await countKnowledgeGaps(db) : 0,
     week: (
       await loadBusinessResults(db, {
         now: new Date(),
@@ -103,6 +106,21 @@ async function Dashboard() {
                 <span className="text-sm text-muted-foreground">{t("comingSoon")}</span>
               </>
             )}
+          </CardFooter>
+        </Card>
+      ) : gaps > 0 ? (
+        <Card className="ring-amber-500/40" data-testid="next-gaps">
+          <CardHeader>
+            <p className="text-xs font-medium tracking-wide text-amber-700 uppercase dark:text-amber-400">
+              {t("nextStepLabel")}
+            </p>
+            <CardTitle className="text-lg">{t("gapsTitle", { count: gaps })}</CardTitle>
+            <CardDescription>{t("gapsDescription")}</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Link href="/settings/knowledge#gaps" className={buttonVariants()}>
+              {t("gapsCta")}
+            </Link>
           </CardFooter>
         </Card>
       ) : (

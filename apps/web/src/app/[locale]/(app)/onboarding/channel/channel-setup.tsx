@@ -6,7 +6,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { createWebchatAction } from "./actions";
 
-function CopyButton({ value }: { value: string }) {
+export function CopyButton({ value }: { value: string }) {
   const t = useTranslations("Channel");
   const [copied, setCopied] = useState(false);
   return (

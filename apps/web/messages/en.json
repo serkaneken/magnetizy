@@ -72,7 +72,10 @@
     "appointmentsTitle": "{count, plural, one {# appointment request} other {# appointment requests}} waiting for you",
     "appointmentsDescription": "The assistant collected appointments in chat. Confirm with one click and the customer hears back right away.",
     "appointmentsCta": "See requests",
-    "weekAppointments": "appointment requests"
+    "weekAppointments": "appointment requests",
+    "gapsTitle": "The assistant couldn't answer {count, plural, one {# question} other {# questions}}",
+    "gapsDescription": "Write the answer once and the assistant will answer it next time.",
+    "gapsCta": "Teach the assistant"
   },
   "Wizard": {
     "progress": "Step {current} of {total}",
@@ -196,7 +199,17 @@
     "searchPlaceholder": "e.g. Is there parking?",
     "search": "Search",
     "noMatches": "Nothing matched. The assistant would hand this question to you.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "gaps": {
+      "title": "{count, plural, one {# question} other {# questions}} the assistant couldn't answer",
+      "hint": "Customers asked these and the knowledge base had no answer, so the assistant passed them to you instead of guessing. Write the answer once and it will answer next time.",
+      "times": "asked {count} times",
+      "answerLabel": "Answer: {question}",
+      "placeholder": "E.g. Yes, there is free parking in front of the building.",
+      "teach": "Teach the assistant",
+      "dismiss": "I'll handle these myself",
+      "error": "Couldn't save. Try again."
+    }
   },
   "TestChat": {
     "title": "Try your assistant",
@@ -307,19 +320,19 @@
       "items": [
         {
           "title": "Answers 24/7",
-          "text": "Replies within seconds to WhatsApp and your website chat. No website? We give you a page of your own. Instagram coming soon."
+          "text": "Replies within seconds to WhatsApp and your website chat, in whatever language the customer writes. No website? We give you a page of your own. Instagram coming soon."
         },
         {
           "title": "Appointment capture",
           "text": "Collects the service, day, time and the customer's name. You confirm with one click; the customer hears back on the channel they wrote from."
         },
         {
-          "title": "No made-up answers",
-          "text": "Prices, hours and the address come only from what you entered. A reply with a price that isn't on your list is never sent."
+          "title": "Never makes things up",
+          "text": "Prices, hours and the address come only from your data. Unsure questions, complaints and \"I want to talk to a person\" go to you; take over any time."
         },
         {
-          "title": "Hands over when needed",
-          "text": "Unsure answers, complaints and \"I want to talk to someone\" go to you. Take over any conversation at any time."
+          "title": "Gets smarter every week",
+          "text": "Shows you the questions it couldn't answer in one list: \"4 people asked about parking.\" Answer once and it won't ask you again."
         },
         {
           "title": "See what you earned",
@@ -334,8 +347,8 @@
           "text": "Each location gets its own hours, number and report. The chain summary in one sentence: the best location and the one losing the most customers."
         },
         {
-          "title": "Turkish and English",
-          "text": "Answers in the language the customer writes in, tourists included."
+          "title": "Google review poster",
+          "text": "A QR poster for your counter: happy customers scan it and land on your Google review form. Send the review link on WhatsApp too."
         }
       ]
     },
@@ -983,5 +996,22 @@
     "callCustomer": "We couldn't message the customer (24 hours may have passed on WhatsApp). Call them: {phone}",
     "alreadyDecided": "This request was already answered. Refresh the page.",
     "error": "Something went wrong. Refresh the page and try again."
+  },
+  "Poster": {
+    "title": "Enjoyed your visit?",
+    "subtitle": "A Google review helps new customers find us. It takes 30 seconds.",
+    "scan": "Scan with your phone camera",
+    "chatTitle": "Appointments and questions",
+    "chatText": "Scan this code and we'll answer right away, 24/7.",
+    "thanks": "Thank you!",
+    "print": "Print",
+    "printHint": "Print on A4 and put it on the counter or by the till. Scanning opens the Google review form directly.",
+    "needsGoogle": "The poster links to your Google listing. First choose your business in Settings > Google listing.",
+    "connectGoogle": "Connect Google listing",
+    "settingsTitle": "Collect reviews",
+    "settingsHint": "One scan to a review for every happy customer: a counter poster and a direct review link.",
+    "open": "Open review poster",
+    "copyHint": "You can send the link to happy customers on WhatsApp.",
+    "gift": "🎁 Gift review poster"
   }
 }
