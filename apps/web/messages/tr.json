@@ -105,7 +105,7 @@
       "sun": "Pazar"
     },
     "servicesSection": "Hizmetler ve fiyatlar",
-    "servicesHint": "Fiyatı boş bırakırsan asistan fiyat sorulduğunda soruyu sana aktarır.",
+    "servicesHint": "Değişen fiyatlarda aralık yaz (ör. 350-600). Fiyatı boş bırakırsan asistan fiyat uydurmaz; işletmenin netleştireceğini söyler ve randevu teklif eder.",
     "serviceName": "Hizmet",
     "servicePrice": "Fiyat (TL)",
     "serviceDuration": "Süre (dk)",
@@ -324,7 +324,7 @@
         },
         {
           "title": "Randevu yakalama",
-          "text": "Hizmeti, gün-saati ve müşterinin adını toplar. Talep panelinde tek tıkla onaylarsın; müşteriye yazdığı kanaldan haber gider."
+          "text": "Hizmeti, gün-saati ve müşterinin adını toplar. Talep düştüğü an telefonuna bildirim gelir; tek tıkla onaylarsın, müşteriye yazdığı kanaldan haber gider."
         },
         {
           "title": "Uydurmaz, sana devreder",
@@ -436,7 +436,7 @@
       "moves": [
         {
           "title": "Randevuya çevirir",
-          "text": "Fiyat soran müşteriye randevu teklif eder; hizmeti, gün-saati ve adını toplar. Talep panelinde tek tıkla onaylarsın, müşteriye otomatik haber gider.",
+          "text": "Fiyat soran müşteriye randevu teklif eder; fiyatı listende yoksa uydurmaz, \"işletme netleştirecek\" deyip yine randevu önerir. Talep anında telefonuna bildirim olarak düşer, tek tıkla onaylarsın.",
           "example": "Saç kesimi 350 TL. Yarın kaçta gelmek istersin?"
         },
         {
@@ -507,7 +507,7 @@
     "copy": "Kopyala",
     "copied": "Kopyalandı",
     "widgetTitle": "Web sitene ekle",
-    "widgetText": "Bu satırı sitenin </body> etiketinden hemen önce yapıştır. Sağ altta sohbet balonu çıkar.",
+    "widgetText": "Bu satırı sitenin '</body>' etiketinden hemen önce yapıştır. Sağ altta sohbet balonu çıkar.",
     "soon": "WhatsApp numaranı Ayarlar > Kanallar'dan bağlayabilirsin. Yakında: Instagram bağlantısı ve AI ile senin için hazırlanan web sitesi.",
     "done": "Kurulumu bitir"
   },
@@ -952,7 +952,7 @@
       "city": "Şehir / ilçe",
       "phone": "Telefon (isteğe bağlı)",
       "services": "Hizmetler ve fiyatlar",
-      "servicesHint": "Instagram'da gördüğün fiyatları yaz. Bilmediğin fiyatı boş bırak; demo asistanı o soruyu \"işletmeye soruyorum\" diye cevaplar.",
+      "servicesHint": "Instagram'da gördüğün fiyatları yaz; değişenlerde aralık yaz (ör. 350-600). Bilmediğin fiyatı boş bırak; demo asistanı fiyat uydurmaz, işletmenin netleştireceğini söyleyip randevu teklif eder.",
       "serviceName": "Hizmet",
       "servicePrice": "Fiyat (TL)",
       "addService": "Hizmet ekle",
@@ -1022,5 +1022,15 @@
     "open": "Yorum posterini aç",
     "copyHint": "Linki memnun müşterine WhatsApp'tan gönderebilirsin.",
     "gift": "🎁 Hediye yorum posteri"
+  },
+  "Push": {
+    "title": "Yeni talep gelince telefonuna bildirim gelsin",
+    "hint": "Randevu talebi düştüğünde ya da bir müşteri seni beklediğinde bu cihaza anında bildirim gelir. Hızlı onay, kaçmayan müşteri demek.",
+    "enable": "Bildirimleri aç",
+    "on": "Bu cihazda bildirimler açık.",
+    "turnOff": "Kapat",
+    "denied": "Bildirimler tarayıcıda engellenmiş. Tarayıcı ayarlarından bu siteye izin verip sayfayı yenile.",
+    "iosInstall": "iPhone'da: Safari'de Paylaş > Ana Ekrana Ekle'ye dokun, paneli ana ekrandan aç ve buradan bildirimleri aç.",
+    "failed": "Bildirim açılamadı. Tekrar dene; olmazsa başka bir tarayıcıda dene."
   }
 }

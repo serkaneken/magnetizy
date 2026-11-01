@@ -31,6 +31,11 @@ export const replyOutputSchema = z.object({
   /** Ids of the knowledge chunks the reply relies on. */
   sourceIds: z.array(z.string()),
   /**
+   * What the customer asked that the data did not contain, when the assistant still moved
+   * the conversation on (e.g. "price of ombre"). Shown to the owner to fill in.
+   */
+  missingInfo: z.string().nullable(),
+  /**
    * Filled only once the customer has given everything an appointment request needs;
    * the business confirms it. Our code validates every field again before storing it.
    */

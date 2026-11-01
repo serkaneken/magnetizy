@@ -153,6 +153,7 @@ export async function saveBusinessDetails(db: ScopedDb, details: BusinessDetails
     details.services.map((s, i) => ({
       name: s.name,
       priceMinor: s.priceMinor,
+      priceMaxMinor: s.priceMaxMinor,
       durationMinutes: s.durationMinutes,
       createdAt: new Date(base + i),
     })),

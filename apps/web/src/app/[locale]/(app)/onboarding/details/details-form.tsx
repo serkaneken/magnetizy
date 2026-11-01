@@ -204,7 +204,7 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
                   value={s.price}
                   onChange={(e) => setService(i, { price: e.target.value })}
                   aria-invalid={invalid.has(`services.${i}`)}
-                  maxLength={20}
+                  maxLength={30}
                 />
               </div>
               <div className="grid gap-1.5">

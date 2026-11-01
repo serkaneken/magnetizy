@@ -57,6 +57,7 @@ function model(...outputs: Partial<ReplyOutput>[]): ReplyModel & { prompts: Repl
         needsHuman: false,
         handoffReason: null,
         sourceIds: [],
+        missingInfo: null,
         booking: null,
         ...output,
       };

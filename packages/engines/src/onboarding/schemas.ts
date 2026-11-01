@@ -1,5 +1,5 @@
 import type { WeeklyHours } from "@ai-asistan/db/schema";
-import { parsePriceToMinor } from "@ai-asistan/shared";
+import { parsePriceRange, parsePriceToMinor } from "@ai-asistan/shared";
 import { z } from "zod";
 
 export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -57,7 +57,7 @@ const serviceSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
     // Optional: a service without a price makes the assistant hand price questions to a human
-    price: z.string().trim().max(20),
+    price: z.string().trim().max(30),
     durationMinutes: z
       .number()
       .int()
@@ -68,14 +68,16 @@ const serviceSchema = z
     upsellWith: z.string().trim().max(120).optional(),
   })
   .transform((s, ctx) => {
-    const priceMinor = s.price === "" ? null : parsePriceToMinor(s.price);
-    if (s.price !== "" && priceMinor === null) {
+    // "350" or a range like "350-600": the assistant quotes ranges as written
+    const price = s.price === "" ? null : parsePriceRange(s.price);
+    if (s.price !== "" && price === null) {
       ctx.addIssue({ code: "custom", path: ["price"], message: "invalid_price" });
       return z.NEVER;
     }
     return {
       name: s.name,
-      priceMinor,
+      priceMinor: price?.minMinor ?? null,
+      priceMaxMinor: price?.maxMinor ?? null,
       durationMinutes: s.durationMinutes,
       upsellWith: s.upsellWith && s.upsellWith !== s.name ? s.upsellWith : null,
     };

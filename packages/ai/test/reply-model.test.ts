@@ -9,6 +9,7 @@ const valid = {
   needsHuman: false,
   handoffReason: null,
   sourceIds: [],
+  missingInfo: null,
   booking: null,
 };
 

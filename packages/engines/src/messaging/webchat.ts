@@ -11,8 +11,7 @@ import { and, eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { loadReplyContext, type ReplyContext } from "./context";
-import { findContact, findThread, handleInbound } from "./inbound";
-import type { ReplyDeps } from "./reply";
+import { findContact, findThread, handleInbound, type InboundDeps } from "./inbound";
 import { listChatMessages, type TestChatMessage } from "./test-chat";
 
 /** Public key in the embed snippet and the hosted page URL; unguessable, so it also routes. */
@@ -81,7 +80,7 @@ export async function listVisitorMessages(
 export async function handleWebchatMessage(
   route: ChannelRoute,
   input: { visitorId: string; message: string; locale?: "tr" | "en" },
-  deps: ReplyDeps,
+  deps: InboundDeps,
 ): Promise<TestChatMessage[]> {
   const result = await handleInbound(
     route,

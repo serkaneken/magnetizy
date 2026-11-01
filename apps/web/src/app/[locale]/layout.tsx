@@ -11,6 +11,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin",
 
 export const metadata: Metadata = {
   title: "AI Asistan",
+  // Home-screen app on iPhone: needed there for owner notifications
+  appleWebApp: { capable: true, title: "AI Asistan", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
 
 export function generateStaticParams() {

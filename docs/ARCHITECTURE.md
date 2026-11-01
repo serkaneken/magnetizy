@@ -258,6 +258,27 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - **Ölçüm:** `appointment_requested` (değer: liste fiyatları toplamı), `appointment_confirmed`, `appointment_declined`,
   `follow_up_sent`. Sonuçlarım'daki "onaylananların değeri" gerçek liste fiyatlarının toplamıdır, tahmin değildir.
 
+## İşletmeye anlık bildirim (web push)
+
+- Yeni randevu talebi, insana aktarılan müşteri ve devralınmış sohbete gelen müşteri mesajı, işletmenin cihazlarına
+  web push bildirimi olarak gider (`packages/engines/src/notifications/push.ts`). Dış servis hesabı gerekmez: VAPID
+  anahtarları (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) her mesajı imzalar, tarayıcı üreticisi iletir.
+- Bildirim yalnızca o şubeyi görebilen üyelere gider: sahip ve yöneticiler hepsine, şube personeli kendi şubesine.
+- Bildirim, müşteriye cevap yazıldıktan ve transaction kapandıktan sonra gönderilir; hata loglanır, sohbet asla bozulmaz.
+  Tarayıcının düşürdüğü abonelikler (404/410) silinir. Anahtarlar tanımlı değilse bildirim sessizce atlanır.
+- Cihazlar `push_subscriptions` tablosunda (RLS) tutulur. Panelde Randevular ve Gelen kutusu ekranlarında "Bildirimleri
+  aç" kutusu vardır. iPhone'da web push yalnızca ana ekrana eklenmiş uygulamada çalışır; `app/manifest.ts` ve ikonlar
+  bunun içindir, kutu da iPhone'da bunu anlatır.
+- Meta onayı gelince aynı bildirimler WhatsApp şablonuyla da gönderilecek.
+
+## Fiyatı bilinmeyen hizmetler
+
+- Hizmet fiyatı tek fiyat ya da aralık olarak girilir ("350-600"). Aralık, asistan tarafından olduğu gibi söylenir;
+  fiyat korumasında iki uç da geçerli fiyattır, aradaki uydurma rakamlar engellenir.
+- Fiyatı listede olmayan bir hizmet sorulursa asistan tahmin vermez, "başlangıç fiyatı" söylemez; işletmenin
+  netleştireceğini söyler ve yine randevu ya da ön görüşme teklif eder. Konuşma insana aktarılmaz, müşteri ilerler.
+  Eksik bilgi `missingInfo` olarak kaydedilir ve "Asistanın bilemediği sorular" listesine düşer.
+
 ## Sonuçlarım ve deneme raporları
 
 - `packages/engines/src/metrics/results.ts` sonuçları **yalnızca** `metric_events` olaylarından hesaplar: yazan müşteri,

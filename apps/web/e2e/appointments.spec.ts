@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { seedAppointmentRequest } from "./db";
+import { countPushDevices, seedAppointmentRequest } from "./db";
 
 test("an appointment the assistant caught is confirmed with one click and counted as money", async ({
   page,
@@ -37,4 +37,66 @@ test("an appointment the assistant caught is confirmed with one click and counte
   // Results show real money, from the price list
   await page.goto("/tr/results");
   await expect(page.getByTestId("results-sales")).toContainText("Onaylanan 1 randevu: 450 TL");
+});
+
+test("the owner turns on phone notifications for new requests", async ({ page }) => {
+  // Headless Chromium always reports notifications as blocked and has no push service, so the
+  // browser side is stood in for; everything from the button to the stored device is real.
+  await page.addInitScript(() => {
+    let permission = "default";
+    const subscription = {
+      endpoint: `https://push.example.com/e2e-${Date.now()}`,
+      toJSON: () => ({
+        endpoint: subscription.endpoint,
+        keys: { p256dh: "p256dh-e2e-key-0123456789", auth: "auth-e2e-key-0123" },
+      }),
+      unsubscribe: async () => true,
+    };
+    let subscribed = false;
+    const registration = {
+      pushManager: {
+        subscribe: async () => {
+          subscribed = true;
+          return subscription;
+        },
+        getSubscription: async () => (subscribed ? subscription : null),
+      },
+    };
+    Object.defineProperty(window, "Notification", {
+      value: {
+        get permission() {
+          return permission;
+        },
+        requestPermission: async () => (permission = "granted"),
+      },
+    });
+    Object.defineProperty(window, "PushManager", { value: function PushManager() {} });
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        register: async () => registration,
+        getRegistration: async () => (subscribed ? registration : undefined),
+      },
+    });
+  });
+
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.goto("/tr/sign-up");
+  await page.getByLabel("Adın").fill("Ayşe Test");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre").fill("supersecret123");
+  await page.getByRole("button", { name: "Hesabı oluştur" }).click();
+  await page.getByLabel("İşletme adı").fill("Yıldız Kuaför");
+  await page.getByRole("button", { name: "Devam" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+
+  await page.goto("/tr/appointments");
+  const toggle = page.getByTestId("push-toggle");
+  await expect(toggle).toContainText("Yeni talep gelince telefonuna bildirim gelsin");
+  await toggle.getByRole("button", { name: "Bildirimleri aç" }).click();
+  await expect(page.getByTestId("push-on")).toContainText("Bu cihazda bildirimler açık.");
+  expect(await countPushDevices(email)).toBe(1);
+
+  await page.getByRole("button", { name: "Kapat" }).click();
+  await expect(page.getByTestId("push-toggle")).toBeVisible();
+  expect(await countPushDevices(email)).toBe(0);
 });

@@ -2,7 +2,6 @@
 
 import { AppointmentError, decideAppointment } from "@ai-asistan/engines/messaging";
 import { LOCALES } from "@ai-asistan/shared";
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/session";
 
@@ -22,8 +21,9 @@ export async function decideAction(raw: z.input<typeof input>): Promise<DecideRe
   if (!parsed.success) return { error: "invalid" };
   const { tenant } = await requireOrganization(parsed.data.locale);
   try {
+    // No refresh here: the card keeps showing whether the customer was told (or whom to call);
+    // the list catches up on its next automatic refresh
     const result = await decideAppointment(tenant, parsed.data);
-    refresh();
     return { ok: true, ...result };
   } catch (e) {
     if (e instanceof AppointmentError) return { error: e.code };

@@ -204,3 +204,18 @@ export async function seedKnowledgeGap(email: string, question: string): Promise
     await client.end();
   }
 }
+
+/** Test-only: how many devices the user registered for push notifications. */
+export async function countPushDevices(email: string): Promise<number> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ n: string }>(
+      "select count(*) as n from push_subscriptions p join users u on u.id = p.user_id where u.email = $1",
+      [email],
+    );
+    return Number(rows[0]?.n ?? 0);
+  } finally {
+    await client.end();
+  }
+}

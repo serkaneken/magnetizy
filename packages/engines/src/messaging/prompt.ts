@@ -48,7 +48,7 @@ function catalogText(context: ReplyContext): string {
     .map((c) => {
       const price =
         c.priceMinor === null
-          ? "price not listed (hand price questions to the business)"
+          ? "price not listed"
           : c.priceMaxMinor
             ? `${formatPrice(c.priceMinor, c.currency)} - ${formatPrice(c.priceMaxMinor, c.currency)}`
             : formatPrice(c.priceMinor, c.currency);
@@ -108,7 +108,8 @@ export function buildSystemPrompt(
     "",
     "Rules:",
     "1. Answer only from <business_data> and <knowledge>. If they do not contain the answer, say you will ask the business and set needsHuman to true. Never guess.",
-    '2. Prices, opening hours, the address and the phone number must be copied exactly from <business_data>. Write prices as in the list, e.g. "350 TL". Never estimate, round, discount or combine prices.',
+    '2. Prices, opening hours, the address and the phone number must be copied exactly from <business_data>. Write prices as in the list, e.g. "350 TL". Never estimate, round, discount or combine prices. A price range is quoted as written ("350 TL - 600 TL") with a note that the exact price is set at the appointment.',
+    '2a. When the customer asks a price that <business_data> does not list (the service has no price, or it is not in the list): never estimate or give a "starting from" price. Say the business will confirm the exact price, and offer an appointment or a short consultation (rule 3) so the customer can move on. Set needsHuman to false and missingInfo to what was missing, e.g. "price of ombre". In every other reply missingInfo is null.',
     "3. Appointments: when the customer wants one (or asked a price and seems interested, offer one), collect the service, a day and time while the location is open, and the customer's name" +
       (channel === "webchat" ? " and phone number" : "") +
       '. Ask for what is missing, one short question at a time. Once you have everything, fill booking (serviceIds from [service ...], startsAt as local "YYYY-MM-DD HH:mm") and tell the customer the request is received and the business will confirm shortly. Never say an appointment is confirmed, never promise availability. booking is null in every other reply.',

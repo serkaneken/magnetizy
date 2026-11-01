@@ -23,6 +23,8 @@ export interface StoredDecision {
   sources: ReplyDecision["sources"];
   /** What the business would see as a request; no phone number, this is shown in chats */
   booking?: { summary: string; startsAt: string; valueMinor: number | null } | null;
+  /** The reply moved on without this fact; it shows up in the owner's "couldn't answer" list */
+  missingInfo?: string | null;
 }
 
 export interface TestChatMessage {
@@ -78,6 +80,7 @@ export async function recordExchange(
     reason: decision.reason,
     detail: decision.detail,
     sources: decision.sources,
+    missingInfo: decision.missingInfo,
     booking: decision.booking && {
       summary: decision.booking.summary,
       startsAt: decision.booking.startsAt.toISOString(),

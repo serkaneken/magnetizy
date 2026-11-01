@@ -6,7 +6,8 @@ import { createTextSource } from "./service";
 
 /**
  * Questions the assistant could not answer from the business's data: it said "I'll ask the
- * business" because the answer was missing or it was unsure. Complaints, requests for a
+ * business" because the answer was missing or it was unsure, or it moved on without a fact
+ * (an unlisted price: "the business will confirm, shall I book you?"). Complaints, requests for a
  * person and appointment problems are not knowledge gaps and are left out. The owner
  * answers once; the answer goes into the knowledge base and the assistant knows it next time.
  */
@@ -40,7 +41,7 @@ function normalize(text: string): string {
 
 function decisionOf(m: { toolCalls: ToolCallRecord[] | null }) {
   const input = m.toolCalls?.find((c) => c.name === "reply_decision")?.input as
-    { action?: string; reason?: string } | undefined;
+    { action?: string; reason?: string; missingInfo?: string | null } | undefined;
   return input ?? null;
 }
 
@@ -60,13 +61,16 @@ async function openGaps(db: ScopedDb, now: Date): Promise<GapGroup[]> {
       and(
         eq(messages.role, "assistant"),
         gte(messages.createdAt, since),
-        sql`${messages.toolCalls} @> '[{"name":"reply_decision","input":{"action":"handoff"}}]'::jsonb`,
+        // Handed over, or answered while noting what was missing (an unlisted price)
+        sql`jsonb_path_exists(${messages.toolCalls}, '$[*] ? (@.name == "reply_decision" && (@.input.action == "handoff" || @.input.missingInfo.type() == "string"))')`,
       ),
     )
   ).filter((m) => {
-    const reason = decisionOf(m)?.reason;
+    const decision = decisionOf(m);
+    if (!decision || NOT_GAPS.has(m.intent ?? "") || isHandled(m)) return false;
+    if (decision.missingInfo) return true;
     return (
-      reason !== undefined && GAP_REASONS.includes(reason) && !NOT_GAPS.has(m.intent ?? "") && !isHandled(m)
+      decision.action === "handoff" && decision.reason !== undefined && GAP_REASONS.includes(decision.reason)
     );
   });
   if (!handoffs.length) return [];

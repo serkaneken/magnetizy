@@ -105,7 +105,7 @@
       "sun": "Sunday"
     },
     "servicesSection": "Services and prices",
-    "servicesHint": "Leave the price empty and the assistant hands price questions over to you.",
+    "servicesHint": "For prices that vary, write a range (e.g. 350-600). Leave it empty and the assistant never guesses; it says the business will confirm the price and offers an appointment.",
     "serviceName": "Service",
     "servicePrice": "Price (TRY)",
     "serviceDuration": "Duration (min)",
@@ -324,7 +324,7 @@
         },
         {
           "title": "Appointment capture",
-          "text": "Collects the service, day, time and the customer's name. You confirm with one click; the customer hears back on the channel they wrote from."
+          "text": "Collects the service, day, time and the customer's name. Your phone gets an alert the moment a request arrives; confirm with one click and the customer hears back on their channel."
         },
         {
           "title": "Never makes things up",
@@ -436,7 +436,7 @@
       "moves": [
         {
           "title": "Turns it into a booking",
-          "text": "Offers an appointment to customers who ask for prices; collects the service, day, time and name. You confirm with one click and the customer is told automatically.",
+          "text": "Offers an appointment to customers who ask for prices; if a price isn't on your list it never guesses, says the business will confirm and still offers a booking. The request lands on your phone as an alert; confirm with one click.",
           "example": "A haircut is 350 TL. What time tomorrow suits you?"
         },
         {
@@ -507,7 +507,7 @@
     "copy": "Copy",
     "copied": "Copied",
     "widgetTitle": "Add to your website",
-    "widgetText": "Paste this line right before your site's </body> tag. A chat bubble appears in the bottom right.",
+    "widgetText": "Paste this line right before your site's '</body>' tag. A chat bubble appears in the bottom right.",
     "soon": "Connect your WhatsApp number in Settings > Channels. Coming soon: Instagram and an AI-built website for you.",
     "done": "Finish setup"
   },
@@ -952,7 +952,7 @@
       "city": "City / district",
       "phone": "Phone (optional)",
       "services": "Services and prices",
-      "servicesHint": "Type the prices you saw on Instagram. Leave unknown prices empty; the demo assistant will say it's checking with the business.",
+      "servicesHint": "Write the prices you saw on Instagram; use a range where it varies (e.g. 350-600). Leave unknown prices empty; the demo assistant never guesses, says the business will confirm and offers an appointment.",
       "serviceName": "Service",
       "servicePrice": "Price (TRY)",
       "addService": "Add service",
@@ -1022,5 +1022,15 @@
     "open": "Open review poster",
     "copyHint": "You can send the link to happy customers on WhatsApp.",
     "gift": "🎁 Gift review poster"
+  },
+  "Push": {
+    "title": "Get a phone alert for new requests",
+    "hint": "When an appointment request arrives or a customer is waiting for you, this device gets an alert right away. Faster confirmation, fewer lost customers.",
+    "enable": "Turn on notifications",
+    "on": "Notifications are on for this device.",
+    "turnOff": "Turn off",
+    "denied": "Notifications are blocked in the browser. Allow them for this site in the browser settings, then reload.",
+    "iosInstall": "On iPhone: in Safari tap Share > Add to Home Screen, open the panel from the home screen and turn notifications on here.",
+    "failed": "Couldn't turn on notifications. Try again, or try another browser."
   }
 }

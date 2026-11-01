@@ -4,6 +4,8 @@ import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
+import { pushConfig } from "@ai-asistan/engines/notifications";
+import { PushToggle } from "@/components/push-toggle";
 import { requireOrganization } from "@/lib/session";
 import { AutoRefresh } from "./auto-refresh";
 
@@ -26,6 +28,7 @@ async function Inbox() {
   const t = await getTranslations("Inbox");
   const locale = await getLocale();
   const { tenant } = await requireOrganization();
+  const push = pushConfig();
   const items = await withTenant(tenant, (db) => listInbox(db));
   const waiting = items.filter((i) => i.state === "waiting");
   const others = items.filter((i) => i.state !== "waiting");
@@ -73,6 +76,7 @@ async function Inbox() {
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
+      {push && <PushToggle publicKey={push.publicKey} />}
       {items.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>
       ) : (

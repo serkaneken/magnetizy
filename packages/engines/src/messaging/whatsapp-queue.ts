@@ -9,8 +9,7 @@ import { Queue } from "bullmq";
 import { z } from "zod";
 import { redisConnection } from "../knowledge/queue";
 import { applyStatusUpdate, markFailed, markSent, whatsappTarget } from "./delivery";
-import { handleInbound } from "./inbound";
-import type { ReplyDeps } from "./reply";
+import { handleInbound, type InboundDeps } from "./inbound";
 
 /**
  * Webhooks are acknowledged right away and processed here: Meta retries slow webhooks, and
@@ -53,7 +52,7 @@ export async function enqueueWhatsAppWebhook(job: { messages: InboundMessage[]; 
   });
 }
 
-export interface WhatsAppProcessDeps extends ReplyDeps {
+export interface WhatsAppProcessDeps extends InboundDeps {
   send?: typeof sendWhatsAppText;
 }
 

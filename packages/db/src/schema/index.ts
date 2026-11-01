@@ -14,3 +14,4 @@ export * from "./metrics";
 export * from "./billing";
 export * from "./audit";
 export * from "./prospects";
+export * from "./notifications";

@@ -1,9 +1,11 @@
 import { maskPii } from "@ai-asistan/ai";
 import { getDb, tenantForRoute, withTenant, type ChannelRoute, type ScopedDb } from "@ai-asistan/db";
-import { contacts, conversations, messages } from "@ai-asistan/db/schema";
+import { contacts, conversations, locations, messages } from "@ai-asistan/db/schema";
 import { encrypt, lookupHash } from "@ai-asistan/shared/crypto";
 import { and, eq } from "drizzle-orm";
 import { recordEvent } from "../metrics/events";
+import { webPushNotifier, type Notifier } from "../notifications/push";
+import { formatAppointmentTime } from "./appointments";
 import { saveBookingRequest } from "./booking";
 import { replyToCustomer, type ReplyDecision, type ReplyDeps } from "./reply";
 import { listChatMessages, recordExchange, toHistory, type TestChatMessage } from "./test-chat";
@@ -115,14 +117,27 @@ function unsupportedDecision(locale: "tr" | "en"): ReplyDecision {
     customerMessage: UNSUPPORTED_PLACEHOLDER,
     pii: [],
     booking: null,
+    missingInfo: null,
   };
 }
+
+export interface InboundDeps extends ReplyDeps {
+  /** Tells the business's people; web push by default (a no-op until VAPID keys are set). */
+  notify?: Notifier;
+}
+
+// Turkish for now: the panel's first market; the owner's own locale comes with user settings
+const NOTIFY_TEXT = {
+  booking: { title: "📅 Yeni randevu talebi" },
+  waiting: { title: "💬 Müşteri cevabını bekliyor" },
+} as const;
 
 export async function handleInbound(
   route: ChannelRoute,
   input: InboundInput,
-  deps: ReplyDeps,
+  deps: InboundDeps,
 ): Promise<InboundResult> {
+  const notify = deps.notify ?? webPushNotifier(undefined, { db: deps.db });
   const ctx = tenantForRoute(route);
   const database = deps.db ?? getDb();
   const locale = input.locale ?? "tr";
@@ -192,6 +207,14 @@ export async function handleInbound(
       },
       database,
     );
+    await notify(ctx, {
+      locationId: route.locationId,
+      title: NOTIFY_TEXT.waiting.title,
+      body:
+        input.kind === "unsupported" ? UNSUPPORTED_PLACEHOLDER : maskPii(input.message).text.slice(0, 120),
+      url: `/tr/inbox/${conversation.id}`,
+      tag: `conversation-${conversation.id}`,
+    });
     return { conversationId: conversation.id, duplicate: false, reply: null, messages: chat };
   }
 
@@ -212,7 +235,7 @@ export async function handleInbound(
         );
 
   // 3. Write
-  return withTenant(
+  const result = await withTenant(
     ctx,
     async (db) => {
       const replyId = await recordExchange(db, conversation.id, decision, {
@@ -248,13 +271,37 @@ export async function handleInbound(
           eq(conversations.id, conversation.id),
         );
       }
+      const [location] = await db.select(locations, eq(locations.id, route.locationId));
       return {
         conversationId: conversation.id,
         duplicate: false,
         reply: { messageId: replyId, text: decision.text },
         messages: await listChatMessages(db, conversation.id),
+        timezone: location?.timezone ?? "Europe/Istanbul",
       };
     },
     database,
   );
+
+  // 4. Tell the business, after the commit, outside any transaction
+  const { timezone, ...inbound } = result;
+  if (decision.booking) {
+    const b = decision.booking;
+    await notify(ctx, {
+      locationId: route.locationId,
+      title: NOTIFY_TEXT.booking.title,
+      body: `${b.customerName} · ${b.summary} · ${formatAppointmentTime(b.startsAt, timezone, "tr")}`,
+      url: "/tr/appointments",
+      tag: `booking-${conversation.id}`,
+    });
+  } else if (decision.action === "handoff") {
+    await notify(ctx, {
+      locationId: route.locationId,
+      title: NOTIFY_TEXT.waiting.title,
+      body: decision.customerMessage.slice(0, 120),
+      url: `/tr/inbox/${conversation.id}`,
+      tag: `conversation-${conversation.id}`,
+    });
+  }
+  return inbound;
 }

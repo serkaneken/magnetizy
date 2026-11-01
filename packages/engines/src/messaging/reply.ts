@@ -40,6 +40,8 @@ export interface ReplyDecision {
   pii: PiiKind[];
   /** A validated appointment request to store as pending; the business confirms it. */
   booking: ValidBooking | null;
+  /** Something the customer asked that the data lacked, though the reply moved on ("price of ombre"). */
+  missingInfo: string | null;
 }
 
 export interface ChatTurn {
@@ -89,6 +91,7 @@ export async function replyToCustomer(
     detail: null,
     sources: [],
     booking: null,
+    missingInfo: null,
   };
   const handoff = (reason: HandoffReason, extra: Partial<ReplyDecision> = {}): ReplyDecision => ({
     ...base,
@@ -142,7 +145,12 @@ export async function replyToCustomer(
   const sources = knowledge
     .filter((k) => usedIds.has(k.chunkId))
     .map(({ chunkId, sourceTitle }) => ({ chunkId, sourceTitle }));
-  const decided = { intent: output.intent, confidence: output.confidence, sources };
+  const decided = {
+    intent: output.intent,
+    confidence: output.confidence,
+    sources,
+    missingInfo: output.missingInfo?.trim().slice(0, 200) || null,
+  };
 
   // A made-up price is the most expensive mistake: block before anything else
   if (unverifiedPrices(output.reply, allowedPrices(context)).length) {

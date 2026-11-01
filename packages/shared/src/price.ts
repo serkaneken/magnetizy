@@ -20,3 +20,20 @@ export function parsePriceToMinor(raw: string): number | null {
   const minor = Math.round(Number(normalized) * 100);
   return minor <= MAX_PRICE_MINOR ? minor : null;
 }
+
+/**
+ * A price or a range as owners write it: "350", "350-600", "350 – 600 TL".
+ * The upper bound is null for a single price; null overall when the text is not a price
+ * or the range runs backwards.
+ */
+export function parsePriceRange(raw: string): { minMinor: number; maxMinor: number | null } | null {
+  const parts = raw.split(/\s*[-–—]\s*/);
+  if (parts.length === 1) {
+    const single = parsePriceToMinor(raw);
+    return single === null ? null : { minMinor: single, maxMinor: null };
+  }
+  if (parts.length !== 2) return null;
+  const [low, high] = parts.map((p) => parsePriceToMinor(p ?? ""));
+  if (low == null || high == null || high <= low) return null;
+  return { minMinor: low, maxMinor: high };
+}

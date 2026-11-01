@@ -51,7 +51,10 @@ export async function loadBusinessDetails(tenant: TenantContext): Promise<Busine
     services: catalog.length
       ? catalog.map((c) => ({
           name: c.name,
-          price: formatMinor(c.priceMinor),
+          price:
+            c.priceMaxMinor === null
+              ? formatMinor(c.priceMinor)
+              : `${formatMinor(c.priceMinor)}-${formatMinor(c.priceMaxMinor)}`,
           durationMinutes: c.durationMinutes,
           upsellWith: catalog.find((other) => other.id === c.upsellItemId)?.name ?? "",
         }))

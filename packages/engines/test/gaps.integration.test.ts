@@ -23,6 +23,7 @@ function model(output: Partial<ReplyOutput>): ReplyModel {
       needsHuman: false,
       handoffReason: null,
       sourceIds: [],
+      missingInfo: null,
       booking: null,
       ...output,
     })),
@@ -64,6 +65,12 @@ describe("knowledge gaps: what the assistant could not answer", () => {
       intent: "human_request",
       needsHuman: true,
     });
+    // Moved on to an appointment offer, but the price was missing: still something to fill in
+    await ask("visitor-gap-0000000007", "Ombre ne kadar?", {
+      reply: "Ombre fiyatını işletme netleştirecek; isterseniz bir saat ayarlayalım mı?",
+      intent: "price",
+      missingInfo: "price of ombre",
+    });
     // Answered fine: not a gap
     await ask("visitor-gap-0000000006", "Kaçta açılıyorsunuz?", { reply: "09:00'da açılıyoruz." });
   }
@@ -73,6 +80,7 @@ describe("knowledge gaps: what the assistant could not answer", () => {
     const gaps = await withTenant(owner, (db) => listKnowledgeGaps(db), appDb);
     expect(gaps.map((g) => [g.question, g.times])).toEqual([
       ["otopark var mı", 2],
+      ["Ombre ne kadar?", 1],
       ["Kartla ödeme alıyor musunuz?", 1],
     ]);
   });
@@ -92,7 +100,7 @@ describe("knowledge gaps: what the assistant could not answer", () => {
     expect(source?.content).toBe("Soru: otopark var mı\nCevap: Evet, binanın önünde ücretsiz otopark var.");
 
     const left = await withTenant(owner, (db) => listKnowledgeGaps(db), appDb);
-    expect(left.map((g) => g.question)).toEqual(["Kartla ödeme alıyor musunuz?"]);
+    expect(left.map((g) => g.question)).toEqual(["Ombre ne kadar?", "Kartla ödeme alıyor musunuz?"]);
     // Answering a closed gap again does nothing
     expect(
       await withTenant(owner, (db) => answerKnowledgeGap(db, { id: parking!.id, answer: "Tekrar" }), appDb),
@@ -102,8 +110,8 @@ describe("knowledge gaps: what the assistant could not answer", () => {
   it("lets the owner dismiss a question that is not for the assistant", async () => {
     await seed();
     const gaps = await withTenant(owner, (db) => listKnowledgeGaps(db), appDb);
-    await withTenant(owner, (db) => dismissKnowledgeGap(db, gaps[1]!.id), appDb);
-    expect(await withTenant(owner, (db) => countKnowledgeGaps(db), appDb)).toBe(1);
+    await withTenant(owner, (db) => dismissKnowledgeGap(db, gaps[2]!.id), appDb);
+    expect(await withTenant(owner, (db) => countKnowledgeGaps(db), appDb)).toBe(2);
     expect(await withTenant(owner, (db) => db.select(knowledgeSources), appDb)).toHaveLength(0);
   });
 });

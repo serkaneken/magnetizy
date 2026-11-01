@@ -23,6 +23,7 @@ function model(output: Partial<ReplyOutput>): ReplyModel {
       needsHuman: false,
       handoffReason: null,
       sourceIds: [],
+      missingInfo: null,
       booking: null,
       ...output,
     })),

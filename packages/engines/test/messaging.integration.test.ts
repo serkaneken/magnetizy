@@ -31,6 +31,7 @@ function fakeModel(output: Partial<ReplyOutput> | Error): ReplyModel & ReplyProm
         needsHuman: false,
         handoffReason: null,
         sourceIds: [],
+        missingInfo: null,
         booking: null,
         ...output,
       } as ReplyOutput;
@@ -59,6 +60,8 @@ describe("reply pipeline", () => {
         await db.insert(catalogItems, [
           { name: "Saç kesimi", priceMinor: 35000 },
           { name: "Fön", priceMinor: 20000 },
+          { name: "Ombre", priceMinor: 120000, priceMaxMinor: 250000 },
+          { name: "Keratin bakım" },
         ]);
       },
       appDb,
@@ -80,6 +83,31 @@ describe("reply pipeline", () => {
     expect(system).toMatch(/- \[service [0-9a-f-]{36}\] Saç kesimi: 350 TL/);
     expect(system).toContain("Monday: 09:00-19:00");
     expect(system).toContain("<business_data>");
+  });
+
+  it("quotes ranges as written and keeps selling when a price is not listed", async () => {
+    const model = fakeModel({
+      reply: "Keratin bakımın fiyatını işletme netleştirecek. Size uygun bir gün ayarlayalım mı?",
+      intent: "price",
+      missingInfo: "price of keratin",
+    });
+    const decision = await ask(model, "Keratin bakım ne kadar?");
+    // Not handed over: the customer is offered an appointment instead of waiting
+    expect(decision).toMatchObject({ action: "reply", reason: null, missingInfo: "price of keratin" });
+
+    const system = model.prompts[0]!.system;
+    expect(system).toContain("Ombre: 1.200 TL - 2.500 TL");
+    expect(system).toContain("Keratin bakım: price not listed");
+    expect(system).toContain('never estimate or give a "starting from" price');
+
+    // Both ends of a range are real prices; anything in between is not
+    expect(await ask(fakeModel({ reply: "Ombre 1.200 TL - 2.500 TL arası." }), "Ombre?")).toMatchObject({
+      action: "reply",
+    });
+    expect(await ask(fakeModel({ reply: "Ombre yaklaşık 1.800 TL." }), "Ombre?")).toMatchObject({
+      action: "handoff",
+      reason: "unverified_price",
+    });
   });
 
   it("blocks a made-up price even when the model is confident", async () => {

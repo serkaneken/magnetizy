@@ -2,6 +2,8 @@ import { withTenant } from "@ai-asistan/db";
 import { formatAppointmentTime, formatPrice, listAppointments } from "@ai-asistan/engines/messaging";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { pushConfig } from "@ai-asistan/engines/notifications";
+import { PushToggle } from "@/components/push-toggle";
 import { requireOrganization } from "@/lib/session";
 import { AutoRefresh } from "../inbox/auto-refresh";
 import { AppointmentCard, type AppointmentView } from "./appointment-card";
@@ -18,6 +20,7 @@ async function Appointments() {
   const t = await getTranslations("Appointments");
   const locale = (await getLocale()) === "en" ? "en" : "tr";
   const { tenant } = await requireOrganization();
+  const push = pushConfig();
   const items = await withTenant(tenant, (db) => listAppointments(db));
   // Location names only matter to businesses with more than one location
   const multiLocation = new Set(items.map((i) => i.locationName)).size > 1;
@@ -43,6 +46,7 @@ async function Appointments() {
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
+      {push && <PushToggle publicKey={push.publicKey} />}
       <section className="grid gap-2">
         <h2 className="font-medium">{t("pendingTitle", { count: pending.length })}</h2>
         {pending.length === 0 ? (

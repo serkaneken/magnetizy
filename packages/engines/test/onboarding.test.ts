@@ -100,9 +100,23 @@ describe("businessDetailsSchema", () => {
   it("converts prices to minor units and keeps unpriced services", () => {
     const parsed = businessDetailsSchema.parse(valid);
     expect(parsed.services).toEqual([
-      { name: "Saç kesimi", priceMinor: 35000, durationMinutes: 30, upsellWith: null },
-      { name: "Boya", priceMinor: null, durationMinutes: null, upsellWith: null },
+      { name: "Saç kesimi", priceMinor: 35000, priceMaxMinor: null, durationMinutes: 30, upsellWith: null },
+      { name: "Boya", priceMinor: null, priceMaxMinor: null, durationMinutes: null, upsellWith: null },
     ]);
+  });
+
+  it("keeps a price range as the owner wrote it", () => {
+    const parsed = businessDetailsSchema.parse({
+      ...valid,
+      services: [{ name: "Ombre", price: "1.200-2.500", durationMinutes: 120 }],
+    });
+    expect(parsed.services[0]).toMatchObject({ priceMinor: 120000, priceMaxMinor: 250000 });
+    expect(
+      businessDetailsSchema.safeParse({
+        ...valid,
+        services: [{ name: "Ombre", price: "2500-1200", durationMinutes: null }],
+      }).success,
+    ).toBe(false);
   });
 
   it("points at the sections that need fixing", () => {
