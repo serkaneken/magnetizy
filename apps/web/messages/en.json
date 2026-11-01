@@ -247,7 +247,7 @@
     "hero": {
       "badge": "AI sales assistant for small businesses",
       "title": "The assistant that turns messages into bookings, even while you sleep.",
-      "subtitle": "Answers WhatsApp, Instagram and website messages 24/7 from your own information. Offers an appointment to people who ask for prices, suggests add-ons and gently follows up with those who go quiet. You confirm with one click and see what you earned in money.",
+      "subtitle": "Answers WhatsApp and website messages 24/7 from your own information (Instagram coming soon). Offers an appointment to people who ask for prices, suggests add-ons and gently follows up with those who go quiet. You confirm with one click and see what you earned in money.",
       "cta": "Try free for 7 days",
       "secondary": "How it works",
       "note": "No card required. Set up in 30 minutes."
@@ -306,8 +306,8 @@
       "title": "What you get",
       "items": [
         {
-          "title": "24/7 answers",
-          "text": "Replies in seconds on WhatsApp, Instagram and your website chat box."
+          "title": "Answers 24/7",
+          "text": "Replies within seconds to WhatsApp and your website chat. No website? We give you a page of your own. Instagram coming soon."
         },
         {
           "title": "Appointment capture",
@@ -326,12 +326,12 @@
           "text": "We add up your listed prices for confirmed appointments: not an estimate, real earnings. Requests caught after hours are shown separately."
         },
         {
-          "title": "Privacy first",
-          "text": "Data is stored in the EU (Frankfurt). Card and ID numbers are masked automatically. No marketing messages without consent."
+          "title": "Your data is safe",
+          "text": "Each business's data is separated at the database level. Customer phone numbers are stored encrypted; card and ID numbers are masked automatically. We never send bulk ads."
         },
         {
-          "title": "Multi-location ready",
-          "text": "Each location gets its own number, hours and report, plus a one-line chain summary."
+          "title": "Multi-location businesses (coming soon)",
+          "text": "Each location gets its own hours, number and report. The chain summary in one sentence: the best location and the one losing the most customers."
         },
         {
           "title": "Turkish and English",
@@ -389,11 +389,11 @@
         },
         {
           "q": "Can I step into conversations?",
-          "a": "Yes. You see every conversation live and can take over at any time; the assistant stays quiet meanwhile. In the first week you can approve each reply before it's sent."
+          "a": "Yes. You see every conversation live in your panel and can take over at any time; the assistant stays quiet meanwhile. Hand it back and it continues where it left off. An approval mode for every reply is coming soon."
         },
         {
           "q": "Is my customers' data safe?",
-          "a": "Data is stored in the EU (Frankfurt) and each business's data is separated at the database level. Card and ID numbers are masked and never stored. Conversations are deleted automatically after the period you choose."
+          "a": "Each business's data is separated at the database level; no other business can see it. Customer phone numbers and connection keys are stored encrypted; card and ID numbers are masked automatically and never stored. Automatic deletion after a period you choose is coming soon."
         },
         {
           "q": "What happens after the trial?",
@@ -414,7 +414,7 @@
     },
     "footer": {
       "rights": "All rights reserved.",
-      "data": "Data stored in the EU (Frankfurt)."
+      "data": "Customer data is stored encrypted."
     },
     "sales": {
       "eyebrow": "Answering is not enough",
@@ -885,7 +885,7 @@
         },
         "google_profile": {
           "q": "\"I already have everything on Google.\"",
-          "a": "\"Google is your shop window: it shows your address and hours, but nobody answers the person asking 'any slots tomorrow?' at 11 pm, and Google's business chat closed in 2024. We're the salesperson at the counter: we answer WhatsApp, Instagram and website questions in 10 seconds, take the booking and tell you 'I caught this customer'.\""
+          "a": "\"Google is your shop window: it shows your address and hours, but nobody answers the person asking 'any slots tomorrow?' at 11 pm, and Google's business chat closed in 2024. We're the salesperson at the counter: we answer WhatsApp and website questions in 10 seconds (Instagram coming soon), take the booking request and tell you 'I caught this customer'.\""
         },
         "ai_mistakes": {
           "q": "\"AI will say something wrong.\"",
@@ -897,7 +897,7 @@
         },
         "data_privacy": {
           "q": "\"What about my customers' data?\"",
-          "a": "\"Data stays in the EU (Frankfurt). Card and ID numbers are masked and never stored. No marketing messages go to anyone without consent.\""
+          "a": "\"Each business's data is kept separate and customer phone numbers are stored encrypted. Card and ID numbers are masked and never stored. We never send bulk ads to anyone.\""
         }
       },
       "closingTitle": "Closing",

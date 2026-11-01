@@ -247,7 +247,7 @@
     "hero": {
       "badge": "KOBİ'ler için yapay zekâ satış asistanı",
       "title": "Sen uyurken bile müşterini randevuya çeviren asistan.",
-      "subtitle": "WhatsApp'tan, Instagram'dan ve web sitenden gelen mesajlara 7/24 senin bilgilerinle cevap verir. Fiyat sorana randevu teklif eder, ek hizmet önerir, sessiz kalanı nazikçe hatırlatır. Sen tek tıkla onaylarsın, kazancı TL olarak görürsün.",
+      "subtitle": "WhatsApp'tan ve web sitenden gelen mesajlara 7/24 senin bilgilerinle cevap verir (Instagram yakında). Fiyat sorana randevu teklif eder, ek hizmet önerir, sessiz kalanı nazikçe hatırlatır. Sen tek tıkla onaylarsın, kazancı TL olarak görürsün.",
       "cta": "7 gün ücretsiz dene",
       "secondary": "Nasıl çalışır?",
       "note": "Kart bilgisi istemiyoruz. Kurulum 30 dakika."
@@ -307,7 +307,7 @@
       "items": [
         {
           "title": "7/24 cevap",
-          "text": "WhatsApp, Instagram ve web sitesindeki sohbet kutusundan gelen mesajlara saniyeler içinde cevap."
+          "text": "WhatsApp ve web sitendeki sohbet kutusundan gelen mesajlara saniyeler içinde cevap. Web siten yoksa sana özel bir sayfa veririz. Instagram yakında."
         },
         {
           "title": "Randevu yakalama",
@@ -326,12 +326,12 @@
           "text": "Onaylanan randevuların fiyat listendeki tutarını toplarız: tahmin değil, gerçek kazanç. Mesai dışında yakalananlar ayrıca gösterilir."
         },
         {
-          "title": "KVKK'ya uygun",
-          "text": "Veriler AB'de (Frankfurt) tutulur. Kart ve kimlik numaraları otomatik gizlenir. Onayı olmayan kişiye pazarlama mesajı gitmez."
+          "title": "Verin güvende",
+          "text": "Her işletmenin verisi veritabanı seviyesinde ayrılır. Müşteri telefonları şifreli saklanır, kart ve kimlik numaraları otomatik gizlenir. Toplu reklam mesajı göndermeyiz."
         },
         {
-          "title": "Çok şubeli işletmeler",
-          "text": "Her şubenin kendi numarası, saatleri ve raporu olur. Zincirin özeti tek cümlede: en iyi ve en çok müşteri kaçıran şube."
+          "title": "Çok şubeli işletmeler (yakında)",
+          "text": "Her şubenin kendi saatleri, numarası ve raporu. Zincirin özeti tek cümlede: en iyi ve en çok müşteri kaçıran şube."
         },
         {
           "title": "Türkçe ve İngilizce",
@@ -389,15 +389,15 @@
         },
         {
           "q": "Konuşmalara ben de müdahale edebilir miyim?",
-          "a": "Evet. Panelde tüm konuşmaları canlı görürsün ve istediğin an devralırsın; o sırada asistan susar. İlk hafta istersen her cevabı gönderilmeden önce tek tıkla onaylayabilirsin."
+          "a": "Evet. Panelde tüm konuşmaları canlı görürsün ve istediğin an devralırsın; o sırada asistan susar. \"Asistana geri ver\" dediğinde kaldığı yerden devam eder. Her cevabı gönderilmeden önce onaylama modu yakında."
         },
         {
           "q": "Müşteri verilerim güvende mi?",
-          "a": "Veriler AB'de, Frankfurt'ta tutulur ve her işletmenin verisi veritabanı seviyesinde ayrılır. Kart ve kimlik numaraları otomatik gizlenir, saklanmaz. Konuşmalar belirlediğin süre sonunda otomatik silinir."
+          "a": "Her işletmenin verisi veritabanı seviyesinde ayrılır; başka işletme göremez. Müşteri telefonları ve bağlantı anahtarları şifreli saklanır, kart ve kimlik numaraları otomatik gizlenir ve kaydedilmez. Konuşmaların belirlediğin süre sonunda otomatik silinmesi yakında."
         },
         {
           "q": "Deneme bitince ne olur?",
-          "a": "7. gün sonuç raporunu ve ödeme linkini alırsın. Devam etmezsen asistan durur, verilerini dışa aktarabilirsin. Ödeme yaparsan 30 gün içinde koşulsuz iade hakkın var."
+          "a": "7. gün sonuç raporunu alırsın: kaç müşteri yazdı, kaç randevu geldi, kaç TL. Devam etmek istersen rapordan tek tıkla bize yazarsın (online ödeme yakında). Devam etmezsen asistanı kapatırız; istersen verilerini sana teslim ederiz."
         },
         {
           "q": "Hangi sektörler için uygun?",
@@ -414,7 +414,7 @@
     },
     "footer": {
       "rights": "Tüm hakları saklıdır.",
-      "data": "Veriler AB'de (Frankfurt) tutulur."
+      "data": "Müşteri verileri şifreli saklanır."
     },
     "sales": {
       "eyebrow": "Cevap vermek yetmez",
@@ -885,7 +885,7 @@
         },
         "google_profile": {
           "q": "\"Google'da zaten her şeyim var.\"",
-          "a": "\"Google vitrininiz; adresinizi ve saatlerinizi gösteriyor ama gece 23:00'te 'yarın yer var mı?' diye yazana cevap vermiyor. Google'ın işletme sohbeti de 2024'te kapandı. Biz tezgâhtaki satış elemanıyız: WhatsApp'tan, Instagram'dan, sitenizden gelen soruyu 10 saniyede cevaplıyor, randevuyu alıyor ve size 'bu müşteriyi yakaladım' diyoruz.\""
+          "a": "\"Google vitrininiz; adresinizi ve saatlerinizi gösteriyor ama gece 23:00'te 'yarın yer var mı?' diye yazana cevap vermiyor. Google'ın işletme sohbeti de 2024'te kapandı. Biz tezgâhtaki satış elemanıyız: WhatsApp'tan ve sitenizden gelen soruyu 10 saniyede cevaplıyor (Instagram da yakında), randevu talebini alıyor ve size 'bu müşteriyi yakaladım' diyoruz.\""
         },
         "ai_mistakes": {
           "q": "\"Yapay zekâ yanlış bir şey söyler.\"",
@@ -897,7 +897,7 @@
         },
         "data_privacy": {
           "q": "\"Müşteri bilgilerim ne olacak?\"",
-          "a": "\"Veriler AB'de, Frankfurt'ta tutuluyor ve KVKK'ya uygun. Kart ve kimlik numaraları otomatik gizleniyor, saklanmıyor. Onayı olmayan kimseye pazarlama mesajı gitmiyor.\""
+          "a": "\"Her işletmenin verisi ayrı tutuluyor, müşteri telefonları şifreli saklanıyor. Kart ve kimlik numaraları otomatik gizleniyor, kaydedilmiyor. Kimseye toplu reklam mesajı göndermiyoruz.\""
         }
       },
       "closingTitle": "Kapanış",
