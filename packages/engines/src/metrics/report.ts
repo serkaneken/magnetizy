@@ -34,6 +34,26 @@ export const reportMetricsSchema = z.object({
   /** Chain summary line, only for businesses with two or more locations. */
   bestLocation: z.string().nullable(),
   mostMissedLocation: z.string().nullable(),
+  /** Added later: reports frozen before sales were measured read as zero, not as missing. */
+  sales: z
+    .object({
+      appointmentsRequested: count,
+      appointmentsRequestedAfterHours: count,
+      appointmentsConfirmed: count,
+      confirmedValueMinor: count,
+      addOnsAccepted: count,
+      followUpsSent: count,
+      followUpsBooked: count,
+    })
+    .default({
+      appointmentsRequested: 0,
+      appointmentsRequestedAfterHours: 0,
+      appointmentsConfirmed: 0,
+      confirmedValueMinor: 0,
+      addOnsAccepted: 0,
+      followUpsSent: 0,
+      followUpsBooked: 0,
+    }),
 });
 export type ReportMetrics = z.infer<typeof reportMetricsSchema> & Results;
 

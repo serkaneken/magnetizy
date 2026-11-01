@@ -31,6 +31,7 @@ function fakeModel(output: Partial<ReplyOutput> | Error): ReplyModel & ReplyProm
         needsHuman: false,
         handoffReason: null,
         sourceIds: [],
+        booking: null,
         ...output,
       } as ReplyOutput;
     }),
@@ -76,7 +77,7 @@ describe("reply pipeline", () => {
 
     // The model saw the catalog and the hours as data
     const system = model.prompts[0]!.system;
-    expect(system).toContain("- Saç kesimi: 350 TL");
+    expect(system).toMatch(/- \[service [0-9a-f-]{36}\] Saç kesimi: 350 TL/);
     expect(system).toContain("Monday: 09:00-19:00");
     expect(system).toContain("<business_data>");
   });

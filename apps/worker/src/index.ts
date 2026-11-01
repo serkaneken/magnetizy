@@ -6,7 +6,13 @@ import {
   KNOWLEDGE_QUEUE,
   redisConnection,
 } from "@ai-asistan/engines/knowledge";
-import { processWhatsAppWebhook, WHATSAPP_QUEUE } from "@ai-asistan/engines/messaging";
+import {
+  FOLLOW_UP_QUEUE,
+  processWhatsAppWebhook,
+  scheduleFollowUps,
+  sendDueFollowUps,
+  WHATSAPP_QUEUE,
+} from "@ai-asistan/engines/messaging";
 import { Worker } from "bullmq";
 
 const embedder = getEmbeddingProvider();
@@ -40,13 +46,34 @@ whatsappWorker.on("failed", (job, err) => {
   console.error(`[worker] whatsapp job ${job?.id} failed`, err);
 });
 
+// Same-day reminders to customers who asked a price and did not book
+const followUpQueue = await scheduleFollowUps();
+const followUpWorker = new Worker(
+  FOLLOW_UP_QUEUE,
+  async () => {
+    const sent = await sendDueFollowUps();
+    if (sent) console.info(`[worker] follow-ups sent: ${sent}`);
+    return sent;
+  },
+  { connection: redisConnection(), concurrency: 1 },
+);
+
+followUpWorker.on("failed", (job, err) => {
+  console.error(`[worker] follow-up job ${job?.id} failed`, err);
+});
+
 console.info(
-  `[worker] started (queues: ${KNOWLEDGE_QUEUE}, ${WHATSAPP_QUEUE}, embeddings: ${embedder.model})`,
+  `[worker] started (queues: ${KNOWLEDGE_QUEUE}, ${WHATSAPP_QUEUE}, ${FOLLOW_UP_QUEUE}, embeddings: ${embedder.model})`,
 );
 
 async function shutdown(signal: string): Promise<void> {
   console.info(`[worker] ${signal} received, finishing running jobs`);
-  await Promise.all([knowledgeWorker.close(), whatsappWorker.close()]);
+  await Promise.all([
+    knowledgeWorker.close(),
+    whatsappWorker.close(),
+    followUpWorker.close(),
+    followUpQueue.close(),
+  ]);
   process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown("SIGTERM"));

@@ -68,7 +68,11 @@
     "weekAnswered": "customers answered",
     "weekAfterHours": "after hours",
     "weekHandedOff": "handed to you",
-    "weekMore": "All results →"
+    "weekMore": "All results →",
+    "appointmentsTitle": "{count, plural, one {# appointment request} other {# appointment requests}} waiting for you",
+    "appointmentsDescription": "The assistant collected appointments in chat. Confirm with one click and the customer hears back right away.",
+    "appointmentsCta": "See requests",
+    "weekAppointments": "appointment requests"
   },
   "Wizard": {
     "progress": "Step {current} of {total}",
@@ -127,7 +131,12 @@
     },
     "goalSection": "Your goal",
     "goalLabel": "How many new customers do you want per month? (optional)",
-    "goalHint": "We'll show your progress toward it on the results screen."
+    "goalHint": "We'll show your progress toward it on the results screen.",
+    "upsellLabel": "Suggest together with:",
+    "upsellNone": "Don't suggest",
+    "salesSection": "Sales",
+    "followUpLabel": "Remind customers who asked a price and did not book",
+    "followUpHint": "Once, 2-20 hours after their last message, in daytime: \"I can set up a day and time for you. Which day works?\""
   },
   "Knowledge": {
     "title": "What should your assistant know?",
@@ -216,11 +225,13 @@
       "unavailable": "The AI service could not be reached (API credit may have run out)",
       "refused": "The AI declined to answer this message",
       "invalid_output": "The AI produced an invalid answer",
-      "unsupported_message": "A photo, voice note or other non-text message arrived"
+      "unsupported_message": "A photo, voice note or other non-text message arrived",
+      "booking_unclear": "The customer wants an appointment but the time, service or contact details are missing or not possible; please check"
     },
     "piiMasked": "Card/ID details in the message were masked and not stored.",
     "error": "The message could not be sent. Try again.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "booking": "Appointment request: {summary}, {when}"
   },
   "Landing": {
     "nav": {
@@ -230,12 +241,13 @@
       "faq": "FAQ",
       "contact": "Contact",
       "signIn": "Sign in",
-      "cta": "Try free"
+      "cta": "Try free",
+      "sales": "Sells for you"
     },
     "hero": {
-      "badge": "AI assistant for small businesses",
-      "title": "The assistant that answers your customers while you sleep.",
-      "subtitle": "Answers WhatsApp, Instagram and website messages 24/7 with your own information, and captures bookings and leads. It never makes things up; it asks you.",
+      "badge": "AI sales assistant for small businesses",
+      "title": "The assistant that turns messages into bookings, even while you sleep.",
+      "subtitle": "Answers WhatsApp, Instagram and website messages 24/7 from your own information. Offers an appointment to people who ask for prices, suggests add-ons and gently follows up with those who go quiet. You confirm with one click and see what you earned in money.",
       "cta": "Try free for 7 days",
       "secondary": "How it works",
       "note": "No card required. Set up in 30 minutes."
@@ -244,10 +256,10 @@
       "label": "Example conversation",
       "time": "11:40 pm",
       "customer1": "Hi, do you have a slot for a haircut tomorrow evening? How much is it?",
-      "assistant1": "Hi! A haircut is 350 TL. Tomorrow 6:00 pm and 6:30 pm look free; which one works for you?",
-      "customer2": "6:30 please 🙏",
-      "assistant2": "Noted. The salon will confirm in the morning and message you. Good night!",
-      "caught": "I caught this customer for you at 11:40 pm."
+      "assistant1": "Hi! A haircut is 350 TL. What time tomorrow suits you? We can add a blow-dry too, 100 TL.",
+      "customer2": "18:30 please, with the blow-dry 🙏 I'm Elif.",
+      "assistant2": "Got your request, Elif: tomorrow 18:30, haircut + blow-dry. The salon will confirm and message you. Good night!",
+      "caught": "Caught a 450 TL appointment request at 23:40. Confirming takes one click."
     },
     "problem": {
       "title": "Unanswered messages send customers to your competitors.",
@@ -257,8 +269,8 @@
           "text": "\"Price?\" and \"any slots?\" questions sent in the evening and at weekends wait until morning."
         },
         {
-          "title": "Same questions, every day",
-          "text": "Address, hours, prices, parking… Part of your team's day goes to typing the same answers."
+          "title": "People who ask a price and disappear",
+          "text": "Nobody writes back to the customer who said \"let me think\". Everyone who knows the price is one step away from booking."
         },
         {
           "title": "Losses nobody measures",
@@ -298,8 +310,8 @@
           "text": "Replies in seconds on WhatsApp, Instagram and your website chat box."
         },
         {
-          "title": "Bookings and leads",
-          "text": "Takes the day and time the customer wants, records the request and tells you right away."
+          "title": "Appointment capture",
+          "text": "Collects the service, day, time and the customer's name. You confirm with one click; the customer hears back on the channel they wrote from."
         },
         {
           "title": "No made-up answers",
@@ -310,8 +322,8 @@
           "text": "Unsure answers, complaints and \"I want to talk to someone\" go to you. Take over any conversation at any time."
         },
         {
-          "title": "Results in money",
-          "text": "At the end of the trial week we report how many customers were caught, how many came after hours, and what they're worth."
+          "title": "See what you earned",
+          "text": "We add up your listed prices for confirmed appointments: not an estimate, real earnings. Requests caught after hours are shown separately."
         },
         {
           "title": "Privacy first",
@@ -343,7 +355,7 @@
         },
         {
           "title": "Day 3 and day 7 reports",
-          "text": "A progress report on day 3 and a before/after report with money value on day 7."
+          "text": "A progress report on day 3, a before/after report on day 7: how many customers wrote, how many booked, how much money."
         },
         {
           "title": "30-day refund",
@@ -358,6 +370,14 @@
         {
           "q": "What if the assistant gets something wrong?",
           "a": "It only answers from what you entered and your knowledge base. Prices, hours and the address come straight from your list; a reply with a price that isn't on it is never sent. When unsure, it says it will check with the business and hands the conversation to you."
+        },
+        {
+          "q": "Does the assistant confirm appointments by itself?",
+          "a": "No. It collects the request and you confirm it with one click in your panel; the customer is told automatically on the channel they wrote from. Since it can't see your calendar, it never tells a customer \"confirmed\"."
+        },
+        {
+          "q": "Will my customers get annoying messages?",
+          "a": "No. A customer who asked a price and did not book gets at most one reminder, in daytime, within 24 hours of their last message. You can turn it off in settings. We don't send bulk ads."
         },
         {
           "q": "Can I use my own WhatsApp number?",
@@ -395,6 +415,34 @@
     "footer": {
       "rights": "All rights reserved.",
       "data": "Data stored in the EU (Frankfurt)."
+    },
+    "sales": {
+      "eyebrow": "Answering is not enough",
+      "title": "Three moves that turn messages into sales.",
+      "subtitle": "The assistant doesn't just answer questions; it turns the conversation into an appointment, and the appointment into a bigger basket. All from your own price list, nothing made up.",
+      "moves": [
+        {
+          "title": "Turns it into a booking",
+          "text": "Offers an appointment to customers who ask for prices; collects the service, day, time and name. You confirm with one click and the customer is told automatically.",
+          "example": "A haircut is 350 TL. What time tomorrow suits you?"
+        },
+        {
+          "title": "Grows the basket",
+          "text": "Suggests the add-on you picked once, with its price: a blow-dry with a haircut, a package after a trial class. No pushing if the customer says no.",
+          "example": "We can add a blow-dry too, 100 TL."
+        },
+        {
+          "title": "Brings back the quiet ones",
+          "text": "Reminds customers who asked a price but did not book, once, the same day, in daytime. Turn it off in settings if you prefer.",
+          "example": "I can set up a day and time for you. Which day works?"
+        }
+      ],
+      "result": {
+        "label": "Example week",
+        "line": "7 requests · 5 confirmed · 2,150 TL",
+        "note": "The amount on your results screen is the sum of your listed prices for confirmed appointments; not an estimate."
+      },
+      "cta": "Try free for 7 days"
     }
   },
   "PublicChat": {
@@ -556,6 +604,10 @@
       "return": {
         "title": "Bring back",
         "subtitle": "Past customers coming again"
+      },
+      "sell": {
+        "title": "Selling",
+        "subtitle": "Turning questions into appointments and money"
       }
     },
     "tiles": {
@@ -567,7 +619,14 @@
       "waiting": "Still waiting",
       "staffReply": "Your median reply time",
       "minutes": "{count} min",
-      "underMinute": "under 1 min"
+      "underMinute": "under 1 min",
+      "requested": "Appointment requests",
+      "requestedAfterHours": "Requests after hours",
+      "confirmed": "Confirmed appointments",
+      "confirmedValue": "Value of confirmed",
+      "addOns": "Took an add-on",
+      "followUps": "Reminders sent",
+      "followUpsBooked": "Booked after a reminder"
     },
     "foundSoon": "Coming soon: your Google rating, review count and a comparison with nearby competitors. We'll ask happy customers for reviews automatically.",
     "returnSoon": "Coming soon: reminders when a customer is due (\"5 weeks since your last cut\") and winning back customers who haven't come in a while.",
@@ -590,13 +649,16 @@
     "googleAverage": "Competitor average: {rating} ★ · {reviews} reviews",
     "googleYou": "You: {rating} ★ · {reviews} reviews",
     "googleStale": "Your Google data is older than 30 days; check again in Settings to refresh.",
-    "googleAllGood": "You're not behind your competitors on Google. Keep collecting reviews!"
+    "googleAllGood": "You're not behind your competitors on Google. Keep collecting reviews!",
+    "salesHeadline": "{count, plural, one {# appointment} other {# appointments}} confirmed: {value}. That's money from appointments the assistant brought in from chat.",
+    "salesNote": "Value is the sum of your listed prices for confirmed appointments; it is not an estimate."
   },
   "AppNav": {
     "dashboard": "Dashboard",
     "inbox": "Inbox",
     "results": "My results",
-    "settings": "Settings"
+    "settings": "Settings",
+    "appointments": "Appointments"
   },
   "Admin": {
     "title": "Command center",
@@ -906,5 +968,20 @@
       "objectionsTitle": "Objection answers for every visit",
       "difficulty": "Difficulty {value}/5"
     }
+  },
+  "Appointments": {
+    "title": "Appointments",
+    "subtitle": "Appointment requests the assistant collected in chat. When you confirm, the customer hears back on the channel they wrote from.",
+    "pendingTitle": "Waiting for you ({count})",
+    "nonePending": "No requests waiting. The assistant offers an appointment to customers who ask for prices; requests show up here.",
+    "upcomingTitle": "Coming up",
+    "confirm": "Confirm",
+    "decline": "That time is taken",
+    "openChat": "Open chat",
+    "afterHours": "Caught after hours",
+    "notified": "The customer has been told.",
+    "callCustomer": "We couldn't message the customer (24 hours may have passed on WhatsApp). Call them: {phone}",
+    "alreadyDecided": "This request was already answered. Refresh the page.",
+    "error": "Something went wrong. Refresh the page and try again."
   }
 }

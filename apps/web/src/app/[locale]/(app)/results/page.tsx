@@ -173,6 +173,14 @@ async function Results() {
             ? t("headlineEmpty")
             : t("headline", { answered: week.answered, afterHours: week.answeredAfterHours })}
         </p>
+        {week.sales.appointmentsConfirmed > 0 && (
+          <p className="text-lg font-medium" data-testid="results-sales">
+            {t("salesHeadline", {
+              count: week.sales.appointmentsConfirmed,
+              value: money(week.sales.confirmedValueMinor),
+            })}
+          </p>
+        )}
         {week.potentialValueMinor !== null && week.answeredAfterHours > 0 && average !== null && (
           <div className="grid gap-1">
             <p className="text-lg opacity-95">
@@ -256,6 +264,19 @@ async function Results() {
             {t("waitingCta")}
           </Link>
         )}
+      </Pillar>
+
+      <Pillar title={t("pillars.sell.title")} subtitle={t("pillars.sell.subtitle")}>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Tile label={t("tiles.requested")} value={week.sales.appointmentsRequested} tone="good" />
+          <Tile label={t("tiles.requestedAfterHours")} value={week.sales.appointmentsRequestedAfterHours} />
+          <Tile label={t("tiles.confirmed")} value={week.sales.appointmentsConfirmed} tone="good" />
+          <Tile label={t("tiles.confirmedValue")} value={money(week.sales.confirmedValueMinor)} tone="good" />
+          <Tile label={t("tiles.addOns")} value={week.sales.addOnsAccepted} />
+          <Tile label={t("tiles.followUps")} value={week.sales.followUpsSent} />
+          <Tile label={t("tiles.followUpsBooked")} value={week.sales.followUpsBooked} />
+        </div>
+        <p className="text-xs text-muted-foreground">{t("salesNote")}</p>
       </Pillar>
 
       <div className="grid gap-4 md:grid-cols-2">

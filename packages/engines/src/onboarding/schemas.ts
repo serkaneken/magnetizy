@@ -64,6 +64,8 @@ const serviceSchema = z
       .min(5)
       .max(24 * 60)
       .nullable(),
+    /** Name of another service the assistant suggests once with this one ("" = none) */
+    upsellWith: z.string().trim().max(120).optional(),
   })
   .transform((s, ctx) => {
     const priceMinor = s.price === "" ? null : parsePriceToMinor(s.price);
@@ -71,7 +73,12 @@ const serviceSchema = z
       ctx.addIssue({ code: "custom", path: ["price"], message: "invalid_price" });
       return z.NEVER;
     }
-    return { name: s.name, priceMinor, durationMinutes: s.durationMinutes };
+    return {
+      name: s.name,
+      priceMinor,
+      durationMinutes: s.durationMinutes,
+      upsellWith: s.upsellWith && s.upsellWith !== s.name ? s.upsellWith : null,
+    };
   });
 
 export const businessDetailsSchema = z.object({
@@ -86,6 +93,8 @@ export const businessDetailsSchema = z.object({
   services: z.array(serviceSchema).min(1).max(100),
   /** New customers per month the owner aims for; optional, shown as progress on the results screen. */
   monthlyGoal: z.number().int().min(1).max(100_000).nullable().optional(),
+  /** Same-day reminder to customers who asked a price and did not book; on unless turned off. */
+  followUpEnabled: z.boolean().optional(),
 });
 export type BusinessDetailsInput = z.input<typeof businessDetailsSchema>;
 export type BusinessDetails = z.output<typeof businessDetailsSchema>;

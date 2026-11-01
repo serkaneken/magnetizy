@@ -68,7 +68,11 @@
     "weekAnswered": "cevap alan müşteri",
     "weekAfterHours": "mesai dışında",
     "weekHandedOff": "sana aktarılan",
-    "weekMore": "Tüm sonuçlar →"
+    "weekMore": "Tüm sonuçlar →",
+    "appointmentsTitle": "{count, plural, one {# randevu talebi} other {# randevu talebi}} onayını bekliyor",
+    "appointmentsDescription": "Asistan sohbette randevu topladı. Tek tıkla onayla, müşteriye hemen haber gitsin.",
+    "appointmentsCta": "Talepleri gör",
+    "weekAppointments": "randevu talebi"
   },
   "Wizard": {
     "progress": "Adım {current}/{total}",
@@ -127,7 +131,12 @@
     },
     "goalSection": "Hedefin",
     "goalLabel": "Ayda kaç yeni müşteri istiyorsun? (isteğe bağlı)",
-    "goalHint": "Sonuçlarım ekranında hedefe ne kadar yaklaştığını göstereceğiz."
+    "goalHint": "Sonuçlarım ekranında hedefe ne kadar yaklaştığını göstereceğiz.",
+    "upsellLabel": "Bununla birlikte öner:",
+    "upsellNone": "Önerme",
+    "salesSection": "Satış",
+    "followUpLabel": "Fiyat sorup randevu almayan müşteriye hatırlatma gönder",
+    "followUpHint": "Müşterinin son mesajından 2-20 saat sonra, gündüz saatinde, bir kez: \"Size uygun bir gün ve saat ayarlayabilirim. Hangi gün size uyar?\""
   },
   "Knowledge": {
     "title": "Asistan neyi bilsin?",
@@ -216,11 +225,13 @@
       "unavailable": "AI servisine ulaşılamadı (API kredisi bitmiş olabilir)",
       "refused": "AI bu mesaja cevap vermeyi reddetti",
       "invalid_output": "AI geçersiz bir cevap üretti",
-      "unsupported_message": "Fotoğraf, ses kaydı gibi yazılı olmayan bir mesaj geldi"
+      "unsupported_message": "Fotoğraf, ses kaydı gibi yazılı olmayan bir mesaj geldi",
+      "booking_unclear": "Müşteri randevu istiyor ama saat, hizmet veya iletişim bilgisi eksik/uygun değil; senin bakman gerekiyor"
     },
     "piiMasked": "Mesajdaki kart/kimlik bilgisi gizlendi, kaydedilmedi.",
     "error": "Mesaj gönderilemedi. Tekrar dene.",
-    "continue": "Devam et"
+    "continue": "Devam et",
+    "booking": "Randevu talebi: {summary}, {when}"
   },
   "Landing": {
     "nav": {
@@ -230,12 +241,13 @@
       "faq": "SSS",
       "contact": "İletişim",
       "signIn": "Giriş yap",
-      "cta": "Ücretsiz dene"
+      "cta": "Ücretsiz dene",
+      "sales": "Satışa çevirir"
     },
     "hero": {
-      "badge": "KOBİ'ler için yapay zekâ asistanı",
-      "title": "Sen uyurken bile müşterine cevap veren asistan.",
-      "subtitle": "WhatsApp'tan, Instagram'dan ve web sitenden gelen mesajları 7/24 senin bilgilerinle cevaplar, randevu ve talepleri yakalar. Bilmediğini uydurmaz, sana sorar.",
+      "badge": "KOBİ'ler için yapay zekâ satış asistanı",
+      "title": "Sen uyurken bile müşterini randevuya çeviren asistan.",
+      "subtitle": "WhatsApp'tan, Instagram'dan ve web sitenden gelen mesajlara 7/24 senin bilgilerinle cevap verir. Fiyat sorana randevu teklif eder, ek hizmet önerir, sessiz kalanı nazikçe hatırlatır. Sen tek tıkla onaylarsın, kazancı TL olarak görürsün.",
       "cta": "7 gün ücretsiz dene",
       "secondary": "Nasıl çalışır?",
       "note": "Kart bilgisi istemiyoruz. Kurulum 30 dakika."
@@ -244,10 +256,10 @@
       "label": "Örnek konuşma",
       "time": "23:40",
       "customer1": "Merhaba, yarın akşam saç kesimi için yer var mı? Fiyatı ne kadar?",
-      "assistant1": "Merhaba! Saç kesimi 350 TL. Yarın 18:00 ve 18:30 uygun görünüyor; hangisini tercih edersin?",
-      "customer2": "18:30 olsun 🙏",
-      "assistant2": "Not aldım, salon sabah açılınca onaylayıp sana yazacak. İyi geceler!",
-      "caught": "Bu müşteriyi 23:40'ta senin için yakaladım."
+      "assistant1": "Merhaba! Saç kesimi 350 TL. Yarın kaçta gelmek istersin? İstersen yanında fön de yapalım, 100 TL.",
+      "customer2": "18:30 olsun, fön de olsun 🙏 Adım Elif.",
+      "assistant2": "Talebini aldım Elif: yarın 18:30, saç kesimi + fön. Salon onaylayınca sana yazacak. İyi geceler!",
+      "caught": "23:40'ta 450 TL'lik randevu talebi yakaladım. Onaylamak tek tık."
     },
     "problem": {
       "title": "Mesajlar cevapsız kalınca müşteri rakibe gidiyor.",
@@ -257,8 +269,8 @@
           "text": "Akşam ve hafta sonu gelen \"fiyat?\" ve \"yer var mı?\" soruları sabaha kadar bekliyor."
         },
         {
-          "title": "Aynı sorular, her gün",
-          "text": "Adres, saat, fiyat, otopark… Ekibin gününün bir kısmı aynı cevapları yazmakla geçiyor."
+          "title": "Fiyatı sorup kaybolanlar",
+          "text": "\"Bir düşüneyim\" diyen müşteriye kimse dönüp yazmıyor. Fiyatı öğrenen her müşteri, randevuya bir adım uzakta kalıyor."
         },
         {
           "title": "Ölçülemeyen kayıp",
@@ -298,8 +310,8 @@
           "text": "WhatsApp, Instagram ve web sitesindeki sohbet kutusundan gelen mesajlara saniyeler içinde cevap."
         },
         {
-          "title": "Randevu ve talep yakalama",
-          "text": "Müşterinin istediği gün ve saati alır, talebi kaydeder ve sana anında haber verir."
+          "title": "Randevu yakalama",
+          "text": "Hizmeti, gün-saati ve müşterinin adını toplar. Talep panelinde tek tıkla onaylarsın; müşteriye yazdığı kanaldan haber gider."
         },
         {
           "title": "Uydurmaz",
@@ -310,8 +322,8 @@
           "text": "Emin olmadığı, şikayet ya da \"yetkiliyle görüşmek istiyorum\" mesajlarını sana aktarır. İstediğin an konuşmayı devralırsın."
         },
         {
-          "title": "Sonucu TL olarak görürsün",
-          "text": "Deneme haftasının sonunda kaç müşteri yakaladığını, ne kadarının mesai dışında geldiğini ve TL karşılığını raporlarız."
+          "title": "Kazancı TL olarak görürsün",
+          "text": "Onaylanan randevuların fiyat listendeki tutarını toplarız: tahmin değil, gerçek kazanç. Mesai dışında yakalananlar ayrıca gösterilir."
         },
         {
           "title": "KVKK'ya uygun",
@@ -343,7 +355,7 @@
         },
         {
           "title": "3. ve 7. gün raporu",
-          "text": "3. gün ara rapor, 7. gün \"önce / sonra\" raporu ve TL karşılığı."
+          "text": "3. gün ara rapor, 7. gün \"önce / sonra\" raporu: kaç müşteri yazdı, kaç randevu geldi, kaç TL."
         },
         {
           "title": "30 gün koşulsuz iade",
@@ -358,6 +370,14 @@
         {
           "q": "Asistan yanlış bilgi verirse ne olur?",
           "a": "Asistan yalnızca senin girdiğin bilgilerden ve bilgi bankandan cevap verir. Fiyat, saat ve adres gibi kritik bilgiler doğrudan senin listenden gelir; cevapta listende olmayan bir fiyat varsa cevap hiç gönderilmez. Emin olmadığında \"Bunu işletmeye soruyorum\" der ve konuşmayı sana aktarır."
+        },
+        {
+          "q": "Asistan randevuyu kendisi mi onaylıyor?",
+          "a": "Hayır. Asistan talebi toplar, sen panelden tek tıkla onaylarsın; müşteriye yazdığı kanaldan otomatik haber gider. Takviminin dolu mu boş mu olduğunu bilmediği için müşteriye asla \"onaylandı\" demez."
+        },
+        {
+          "q": "Müşterilerime rahatsız edici mesaj gider mi?",
+          "a": "Hayır. Fiyat sorup randevu almayan müşteriye en fazla bir kez, gündüz saatinde ve son mesajından sonraki 24 saat içinde hatırlatma gider. İstersen ayarlardan kapatırsın. Toplu reklam mesajı göndermiyoruz."
         },
         {
           "q": "Kendi WhatsApp numaramı kullanabilir miyim?",
@@ -395,6 +415,34 @@
     "footer": {
       "rights": "Tüm hakları saklıdır.",
       "data": "Veriler AB'de (Frankfurt) tutulur."
+    },
+    "sales": {
+      "eyebrow": "Cevap vermek yetmez",
+      "title": "Mesajı satışa çeviren üç hamle.",
+      "subtitle": "Asistan sadece soruları cevaplamaz; konuşmayı randevuya, randevuyu daha büyük bir sepete çevirir. Hepsi senin fiyat listenle, uydurmadan.",
+      "moves": [
+        {
+          "title": "Randevuya çevirir",
+          "text": "Fiyat soran müşteriye randevu teklif eder; hizmeti, gün-saati ve adını toplar. Talep panelinde tek tıkla onaylarsın, müşteriye otomatik haber gider.",
+          "example": "Saç kesimi 350 TL. Yarın kaçta gelmek istersin?"
+        },
+        {
+          "title": "Sepeti büyütür",
+          "text": "Seçtiğin hizmetin yanına uygun ek hizmeti bir kez, fiyatıyla önerir. Kesime fön, deneme dersine paket. Müşteri istemezse ısrar etmez.",
+          "example": "İstersen yanında fön de yapalım, 100 TL."
+        },
+        {
+          "title": "Kaybolanı geri çağırır",
+          "text": "Fiyatı sorup randevu almayan müşteriye aynı gün, gündüz saatinde bir kez nazikçe hatırlatır. İstemezsen ayarlardan kapatırsın.",
+          "example": "Size uygun bir gün ve saat ayarlayabilirim. Hangi gün uyar?"
+        }
+      ],
+      "result": {
+        "label": "Örnek hafta",
+        "line": "7 randevu talebi · 5 onay · 2.150 TL",
+        "note": "Sonuçlarım ekranındaki tutar, onaylanan randevuların senin fiyat listendeki toplamıdır; tahmin değil."
+      },
+      "cta": "7 gün ücretsiz dene"
     }
   },
   "PublicChat": {
@@ -556,6 +604,10 @@
       "return": {
         "title": "Geri getirme",
         "subtitle": "Eski müşterinin tekrar gelmesi"
+      },
+      "sell": {
+        "title": "Satış",
+        "subtitle": "Soruyu randevuya ve paraya çevirmek"
       }
     },
     "tiles": {
@@ -567,7 +619,14 @@
       "waiting": "Hâlâ cevap bekleyen",
       "staffReply": "Senin ortalama dönüş süren",
       "minutes": "{count} dk",
-      "underMinute": "1 dk'dan az"
+      "underMinute": "1 dk'dan az",
+      "requested": "Randevu talebi",
+      "requestedAfterHours": "Mesai dışında gelen talep",
+      "confirmed": "Onaylanan randevu",
+      "confirmedValue": "Onaylananların değeri",
+      "addOns": "Ek hizmet alan",
+      "followUps": "Hatırlatma gönderilen",
+      "followUpsBooked": "Hatırlatmadan sonra randevu"
     },
     "foundSoon": "Yakında: Google puanın, yorum sayın ve çevrendeki rakiplerle karşılaştırma. Memnun müşterilerinden otomatik yorum isteyeceğiz.",
     "returnSoon": "Yakında: Sırası gelen müşterine hatırlatma (\"son kesiminizin üzerinden 5 hafta geçti\") ve uzun süredir gelmeyenleri geri kazanma.",
@@ -590,13 +649,16 @@
     "googleAverage": "Rakiplerin ortalaması: {rating} ★ · {reviews} yorum",
     "googleYou": "Sen: {rating} ★ · {reviews} yorum",
     "googleStale": "Google bilgilerin 30 günden eski; yenilemek için Ayarlar'dan tekrar kontrol et.",
-    "googleAllGood": "Google'da rakiplerinden geride değilsin. Yorum toplamaya devam!"
+    "googleAllGood": "Google'da rakiplerinden geride değilsin. Yorum toplamaya devam!",
+    "salesHeadline": "Onaylanan {count, plural, one {# randevu} other {# randevu}}: {value}. Bu para asistanın sohbetten getirdiği randevulardan.",
+    "salesNote": "Değer, onaylanan randevuların fiyat listendeki tutarlarının toplamıdır; tahmin değildir."
   },
   "AppNav": {
     "dashboard": "Panel",
     "inbox": "Gelen kutusu",
     "results": "Sonuçlarım",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "appointments": "Randevular"
   },
   "Admin": {
     "title": "Komuta merkezi",
@@ -906,5 +968,20 @@
       "objectionsTitle": "Her ziyarette işine yarayacak itiraz cevapları",
       "difficulty": "Zorluk {value}/5"
     }
+  },
+  "Appointments": {
+    "title": "Randevular",
+    "subtitle": "Asistanın sohbetten topladığı randevu talepleri. Onayladığında müşteriye yazdığı kanaldan haber verilir.",
+    "pendingTitle": "Onayını bekleyenler ({count})",
+    "nonePending": "Bekleyen talep yok. Asistan fiyat soran müşterilere randevu teklif ediyor; talepler burada görünecek.",
+    "upcomingTitle": "Yaklaşan randevular",
+    "confirm": "Onayla",
+    "decline": "O saat dolu",
+    "openChat": "Sohbeti aç",
+    "afterHours": "Mesai dışında yakalandı",
+    "notified": "Müşteriye haber verildi.",
+    "callCustomer": "Müşteriye mesaj gönderilemedi (WhatsApp'ta 24 saat geçmiş olabilir). Telefonla haber ver: {phone}",
+    "alreadyDecided": "Bu talep zaten cevaplanmış. Sayfayı yenile.",
+    "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene."
   }
 }

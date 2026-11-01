@@ -21,6 +21,8 @@ export interface StoredDecision {
   reason: ReplyDecision["reason"];
   detail: string | null;
   sources: ReplyDecision["sources"];
+  /** What the business would see as a request; no phone number, this is shown in chats */
+  booking?: { summary: string; startsAt: string; valueMinor: number | null } | null;
 }
 
 export interface TestChatMessage {
@@ -76,6 +78,11 @@ export async function recordExchange(
     reason: decision.reason,
     detail: decision.detail,
     sources: decision.sources,
+    booking: decision.booking && {
+      summary: decision.booking.summary,
+      startsAt: decision.booking.startsAt.toISOString(),
+      valueMinor: decision.booking.valueMinor,
+    },
   };
   const inserted = await db.insert(messages, [
     {

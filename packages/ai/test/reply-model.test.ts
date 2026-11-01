@@ -9,6 +9,7 @@ const valid = {
   needsHuman: false,
   handoffReason: null,
   sourceIds: [],
+  booking: null,
 };
 
 /** An Anthropic client whose HTTP layer returns a canned response, so no request leaves the machine. */

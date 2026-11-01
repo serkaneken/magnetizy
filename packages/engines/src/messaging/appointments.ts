@@ -1,0 +1,221 @@
+import { sendWhatsAppText } from "@ai-asistan/channels";
+import { getDb, withTenant, type Database, type ScopedDb, type TenantContext } from "@ai-asistan/db";
+import { appointments, contacts, conversations, locations, messages } from "@ai-asistan/db/schema";
+import { decrypt } from "@ai-asistan/shared/crypto";
+import { and, eq, gte, inArray } from "drizzle-orm";
+import { recordEvent } from "../metrics/events";
+import {
+  assertWindowOpen,
+  DeliveryError,
+  markFailed,
+  markSent,
+  whatsappTarget,
+  type WhatsAppTarget,
+} from "./delivery";
+
+/**
+ * Appointment requests the assistant collected, as the business works them: one click to
+ * confirm or decline, and the customer hears back on the channel they wrote from.
+ */
+
+export interface AppointmentItem {
+  id: string;
+  status: "pending" | "confirmed";
+  customerName: string;
+  /** Digits, so the owner can call; from the request (web chat) or the WhatsApp contact. */
+  phone: string | null;
+  serviceSummary: string;
+  startsAt: Date;
+  timezone: string;
+  locationName: string;
+  valueMinor: number | null;
+  channel: string | null;
+  conversationId: string | null;
+  isAfterHours: boolean;
+}
+
+export class AppointmentError extends Error {
+  constructor(readonly code: "not_found" | "already_decided") {
+    super(code);
+  }
+}
+
+const UPCOMING_DAYS = 14;
+
+/** Requests waiting for the business first (soonest first), then confirmed appointments coming up. */
+export async function listAppointments(db: ScopedDb, now: Date = new Date()): Promise<AppointmentItem[]> {
+  const rows = await db.select(
+    appointments,
+    and(inArray(appointments.status, ["pending", "confirmed"]), gte(appointments.startsAt, now)),
+  );
+  const horizon = now.getTime() + UPCOMING_DAYS * 86_400_000;
+  const visible = rows.filter((a) => a.status === "pending" || a.startsAt.getTime() <= horizon);
+  if (!visible.length) return [];
+
+  const people = await db.select(
+    contacts,
+    inArray(contacts.id, [...new Set(visible.map((a) => a.contactId))]),
+  );
+  const places = await db.select(
+    locations,
+    inArray(locations.id, [...new Set(visible.map((a) => a.locationId))]),
+  );
+  const contactById = new Map(people.map((c) => [c.id, c]));
+  const locationById = new Map(places.map((l) => [l.id, l]));
+
+  return visible
+    .map((a) => {
+      const contact = contactById.get(a.contactId);
+      const location = locationById.get(a.locationId);
+      const phoneToken = a.phoneEncrypted ?? contact?.phoneEncrypted ?? null;
+      return {
+        id: a.id,
+        status: a.status as "pending" | "confirmed",
+        customerName: a.customerName ?? contact?.displayName ?? "",
+        phone: phoneToken ? decrypt(phoneToken) : null,
+        serviceSummary: a.serviceSummary ?? "",
+        startsAt: a.startsAt,
+        timezone: location?.timezone ?? "Europe/Istanbul",
+        locationName: location?.name ?? "",
+        valueMinor: a.estimatedValueMinor,
+        channel: a.sourceChannel,
+        conversationId: a.conversationId,
+        isAfterHours: a.isAfterHours,
+      };
+    })
+    .sort((a, b) =>
+      a.status === b.status ? a.startsAt.getTime() - b.startsAt.getTime() : a.status === "pending" ? -1 : 1,
+    );
+}
+
+export async function countPendingAppointments(db: ScopedDb): Promise<number> {
+  return (await db.select(appointments, eq(appointments.status, "pending"))).length;
+}
+
+/** "3 Kasım Salı 15:00" in the location's own timezone. */
+export function formatAppointmentTime(at: Date, timezone: string, locale: "tr" | "en"): string {
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+    timeZone: timezone,
+    day: "numeric",
+    month: "long",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(at);
+}
+
+const CUSTOMER_TEXT = {
+  confirm: {
+    tr: (summary: string, when: string) => `Randevunuz onaylandı: ${summary}, ${when}. Görüşmek üzere!`,
+    en: (summary: string, when: string) =>
+      `Your appointment is confirmed: ${summary}, ${when}. See you then!`,
+  },
+  decline: {
+    tr: (_summary: string, when: string) =>
+      `Maalesef ${when} için yerimiz dolu. Size uygun başka bir gün ve saat yazarsanız hemen bakalım.`,
+    en: (_summary: string, when: string) =>
+      `Sorry, ${when} is already taken. Send us another day and time that suits you and we'll check right away.`,
+  },
+} as const;
+
+export interface DecisionResult {
+  /** False when the customer could not be told (WhatsApp's 24 hours passed, or sending failed): call them. */
+  notified: boolean;
+  phone: string | null;
+}
+
+/**
+ * Confirms or declines a request and tells the customer. After a decline the assistant keeps
+ * answering, so the customer's next suggestion becomes a new request.
+ */
+export async function decideAppointment(
+  ctx: TenantContext,
+  input: { appointmentId: string; decision: "confirm" | "decline"; locale?: "tr" | "en" },
+  deps: { db?: Database; send?: typeof sendWhatsAppText; now?: Date } = {},
+): Promise<DecisionResult> {
+  const database = deps.db ?? getDb();
+  const now = deps.now ?? new Date();
+  const locale = input.locale ?? "tr";
+
+  // 1. Decide and store the customer's message; WhatsApp delivery happens after the commit
+  const prepared = await withTenant(
+    ctx,
+    async (db) => {
+      const [appointment] = await db.select(appointments, eq(appointments.id, input.appointmentId));
+      if (!appointment) throw new AppointmentError("not_found");
+      if (appointment.status !== "pending") throw new AppointmentError("already_decided");
+      const [location] = await db.select(locations, eq(locations.id, appointment.locationId));
+      const confirmed = input.decision === "confirm";
+      await db.update(
+        appointments,
+        { status: confirmed ? "confirmed" : "cancelled" },
+        eq(appointments.id, appointment.id),
+      );
+      await recordEvent(
+        db,
+        {
+          type: confirmed ? "appointment_confirmed" : "appointment_declined",
+          locationId: appointment.locationId,
+          conversationId: appointment.conversationId ?? undefined,
+          contactId: appointment.contactId,
+          valueMinor: confirmed ? appointment.estimatedValueMinor : null,
+        },
+        now,
+      );
+
+      const [contact] = await db.select(contacts, eq(contacts.id, appointment.contactId));
+      const phoneToken = appointment.phoneEncrypted ?? contact?.phoneEncrypted ?? null;
+      const phone = phoneToken ? decrypt(phoneToken) : null;
+      if (!appointment.conversationId) return { phone, message: null, target: null };
+
+      let target: WhatsAppTarget | null;
+      try {
+        target = await whatsappTarget(db, appointment.conversationId);
+        if (target) assertWindowOpen(target, now);
+      } catch (e) {
+        // Out of the 24-hour window or disconnected: the decision stands, the owner calls instead
+        if (e instanceof DeliveryError) return { phone, message: null, target: null };
+        throw e;
+      }
+      const text = CUSTOMER_TEXT[input.decision][locale](
+        appointment.serviceSummary ?? "",
+        formatAppointmentTime(appointment.startsAt, location?.timezone ?? "Europe/Istanbul", locale),
+      );
+      const [conversation] = await db.select(conversations, eq(conversations.id, appointment.conversationId));
+      const [message] = await db.insert(messages, {
+        conversationId: appointment.conversationId,
+        role: "assistant",
+        content: text,
+        channel: conversation?.channel ?? "webchat",
+        status: target ? "queued" : "sent",
+        handledBy: "human",
+        createdAt: now,
+      });
+      await db.update(
+        conversations,
+        { lastMessageAt: now },
+        eq(conversations.id, appointment.conversationId),
+      );
+      return { phone, message: message ? { id: message.id, text } : null, target };
+    },
+    database,
+  );
+
+  if (!prepared.message) return { notified: false, phone: prepared.phone };
+  if (!prepared.target) return { notified: true, phone: prepared.phone };
+
+  // 2. Deliver on WhatsApp outside the transaction
+  const message = prepared.message;
+  try {
+    const sent = await (deps.send ?? sendWhatsAppText)(prepared.target.credentials, {
+      to: prepared.target.to,
+      text: message.text,
+    });
+    await withTenant(ctx, (db) => markSent(db, message.id, sent.messageId), database);
+    return { notified: true, phone: prepared.phone };
+  } catch {
+    await withTenant(ctx, (db) => markFailed(db, message.id), database);
+    return { notified: false, phone: prepared.phone };
+  }
+}

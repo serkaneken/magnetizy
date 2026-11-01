@@ -100,8 +100,8 @@ describe("businessDetailsSchema", () => {
   it("converts prices to minor units and keeps unpriced services", () => {
     const parsed = businessDetailsSchema.parse(valid);
     expect(parsed.services).toEqual([
-      { name: "Saç kesimi", priceMinor: 35000, durationMinutes: 30 },
-      { name: "Boya", priceMinor: null, durationMinutes: null },
+      { name: "Saç kesimi", priceMinor: 35000, durationMinutes: 30, upsellWith: null },
+      { name: "Boya", priceMinor: null, durationMinutes: null, upsellWith: null },
     ]);
   });
 

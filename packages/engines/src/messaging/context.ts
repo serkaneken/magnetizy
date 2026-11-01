@@ -12,6 +12,8 @@ export interface CatalogEntry {
   priceMaxMinor: number | null;
   currency: string;
   durationMinutes: number | null;
+  /** The add-on the assistant suggests once with this service */
+  upsellItemId: string | null;
 }
 
 /** Everything the assistant may say about the business, read from structured data only. */
@@ -91,6 +93,7 @@ export async function loadReplyContext(
         priceMaxMinor: i.priceMaxMinor,
         currency: i.currency,
         durationMinutes: i.durationMinutes,
+        upsellItemId: i.upsellItemId,
       })),
   };
 }

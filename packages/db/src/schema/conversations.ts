@@ -32,6 +32,8 @@ export const conversations = pgTable(
     lastInboundAt: timestamptz("last_inbound_at"),
     lastMessageAt: timestamptz("last_message_at"),
     closedAt: timestamptz("closed_at"),
+    // At most one follow-up per conversation
+    followUpSentAt: timestamptz("follow_up_sent_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

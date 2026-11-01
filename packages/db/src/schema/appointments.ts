@@ -25,6 +25,11 @@ export const appointments = pgTable(
     // Captured outside business hours ("I caught this for you at 23:40")
     isAfterHours: boolean("is_after_hours").default(false).notNull(),
     estimatedValueMinor: integer("estimated_value_minor"),
+    // As the customer gave it; the phone only where the channel has none (web chat), encrypted
+    customerName: text("customer_name"),
+    phoneEncrypted: text("phone_encrypted"),
+    // "Saç kesimi + Fön": everything booked, including an accepted add-on
+    serviceSummary: text("service_summary"),
     notes: text("notes"),
     externalCalendarEventId: text("external_calendar_event_id"),
     reminderSentAt: timestamptz("reminder_sent_at"),

@@ -10,6 +10,7 @@ import {
 import { getDb, withTenant, type Database, type TenantContext } from "@ai-asistan/db";
 import { businessProfiles } from "@ai-asistan/db/schema";
 import { searchKnowledge, type KnowledgeMatch } from "../knowledge/service";
+import { validateBooking, type BookingChannel, type ValidBooking } from "./booking";
 import { allowedPrices, loadReplyContext } from "./context";
 import { buildSystemPrompt } from "./prompt";
 
@@ -20,6 +21,8 @@ export type HandoffReason =
   | "no_business_data"
   /** A photo, voice note or other non-text message: a person must look at it */
   | "unsupported_message"
+  /** The customer wants an appointment but the request did not pass our checks: a person follows up */
+  | "booking_unclear"
   | ReplyModelErrorCode;
 
 export interface ReplyDecision {
@@ -35,6 +38,8 @@ export interface ReplyDecision {
   /** The customer's message with card numbers, national ids and IBANs masked: store this one. */
   customerMessage: string;
   pii: PiiKind[];
+  /** A validated appointment request to store as pending; the business confirms it. */
+  booking: ValidBooking | null;
 }
 
 export interface ChatTurn {
@@ -64,12 +69,27 @@ const HISTORY_TURNS = 10;
  */
 export async function replyToCustomer(
   ctx: TenantContext,
-  input: { locationId: string; message: string; history: ChatTurn[]; locale?: "tr" | "en" },
+  input: {
+    locationId: string;
+    message: string;
+    history: ChatTurn[];
+    locale?: "tr" | "en";
+    channel?: BookingChannel;
+  },
   { model, embedder, db: database = getDb(), now = new Date() }: ReplyDeps,
 ): Promise<ReplyDecision> {
   const { text: customerMessage, found: pii } = maskPii(input.message);
   const handoffText = HANDOFF_TEXT[input.locale ?? "tr"];
-  const base = { customerMessage, pii, intent: null, confidence: null, detail: null, sources: [] };
+  const channel = input.channel ?? "webchat";
+  const base = {
+    customerMessage,
+    pii,
+    intent: null,
+    confidence: null,
+    detail: null,
+    sources: [],
+    booking: null,
+  };
   const handoff = (reason: HandoffReason, extra: Partial<ReplyDecision> = {}): ReplyDecision => ({
     ...base,
     action: "handoff",
@@ -104,7 +124,7 @@ export async function replyToCustomer(
   let output;
   try {
     output = await model.generate({
-      system: buildSystemPrompt(context, knowledge, now),
+      system: buildSystemPrompt(context, knowledge, now, channel),
       messages: [
         ...input.history.slice(-HISTORY_TURNS).map((t) => ({
           role: t.role === "customer" ? ("user" as const) : ("assistant" as const),
@@ -138,5 +158,18 @@ export async function replyToCustomer(
   }
   if (output.confidence < threshold) return handoff("low_confidence", decided);
 
+  if (output.booking) {
+    const checked = validateBooking(output.booking, context, { channel, now });
+    // The customer was about to hear "request received": never say that about a request we cannot store
+    if ("problem" in checked) return handoff("booking_unclear", { ...decided, detail: checked.problem });
+    return {
+      ...base,
+      ...decided,
+      action: "reply",
+      text: output.reply,
+      reason: null,
+      booking: checked.booking,
+    };
+  }
   return { ...base, ...decided, action: "reply", text: output.reply, reason: null };
 }

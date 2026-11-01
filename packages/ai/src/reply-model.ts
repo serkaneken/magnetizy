@@ -30,6 +30,21 @@ export const replyOutputSchema = z.object({
   handoffReason: z.string().nullable(),
   /** Ids of the knowledge chunks the reply relies on. */
   sourceIds: z.array(z.string()),
+  /**
+   * Filled only once the customer has given everything an appointment request needs;
+   * the business confirms it. Our code validates every field again before storing it.
+   */
+  booking: z
+    .object({
+      /** [service ...] ids from the business data, add-ons included. */
+      serviceIds: z.array(z.string()),
+      /** Local time at the location, "YYYY-MM-DD HH:mm". */
+      startsAt: z.string(),
+      customerName: z.string(),
+      /** Only asked on channels without a phone number (web chat). */
+      phone: z.string().nullable(),
+    })
+    .nullable(),
 });
 export type ReplyOutput = z.infer<typeof replyOutputSchema>;
 

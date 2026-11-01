@@ -12,6 +12,24 @@ export interface EventRow {
   conversationId: string | null;
   locationId: string | null;
   isAfterHours: boolean | null;
+  valueMinor?: number | null;
+  properties?: Record<string, unknown>;
+}
+
+/** What the assistant brought in, by when it happened in the period. */
+export interface SalesResults {
+  /** Appointment requests the assistant collected. */
+  appointmentsRequested: number;
+  /** Of those, collected while the business was closed. */
+  appointmentsRequestedAfterHours: number;
+  appointmentsConfirmed: number;
+  /** Sum of listed prices of confirmed appointments: real, not a guess. */
+  confirmedValueMinor: number;
+  /** Requests where the customer also took the suggested add-on. */
+  addOnsAccepted: number;
+  followUpsSent: number;
+  /** Follow-ups that the customer answered with an appointment request. */
+  followUpsBooked: number;
 }
 
 export interface Results {
@@ -27,6 +45,7 @@ export interface Results {
   waitingForBusiness: number;
   /** Median minutes from handover to the first reply by a person; null without data. */
   medianStaffReplyMinutes: number | null;
+  sales: SalesResults;
 }
 
 interface ConversationFacts {
@@ -75,6 +94,27 @@ function byConversation(events: EventRow[]): Map<string, ConversationFacts> {
   return facts;
 }
 
+export function computeSales(events: EventRow[], from: Date, to: Date): SalesResults {
+  const inPeriod = events.filter((e) => e.occurredAt >= from && e.occurredAt < to);
+  const of = (type: MetricEvent) => inPeriod.filter((e) => e.type === type);
+  const requested = of("appointment_requested");
+  const confirmed = of("appointment_confirmed");
+  const followUps = of("follow_up_sent");
+  const followUpAt = new Map(followUps.map((e) => [e.conversationId, e.occurredAt]));
+  return {
+    appointmentsRequested: requested.length,
+    appointmentsRequestedAfterHours: requested.filter((e) => e.isAfterHours === true).length,
+    appointmentsConfirmed: confirmed.length,
+    confirmedValueMinor: confirmed.reduce((sum, e) => sum + (e.valueMinor ?? 0), 0),
+    addOnsAccepted: requested.filter((e) => e.properties?.withAddOn === true).length,
+    followUpsSent: followUps.length,
+    followUpsBooked: requested.filter((e) => {
+      const at = followUpAt.get(e.conversationId);
+      return at !== undefined && e.occurredAt > at;
+    }).length,
+  };
+}
+
 /** Results for conversations whose first customer message falls in [from, to). */
 export function computeResults(events: EventRow[], from: Date, to: Date): Results {
   const conversations = [...byConversation(events).values()].filter(
@@ -96,6 +136,7 @@ export function computeResults(events: EventRow[], from: Date, to: Date): Result
           : [],
       ),
     ),
+    sales: computeSales(events, from, to),
   };
 }
 

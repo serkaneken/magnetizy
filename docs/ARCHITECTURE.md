@@ -237,6 +237,27 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
   dilimi ve çalışma saatlerine göre `is_after_hours` taşır. Test sohbetleri olay üretmez. Deneme raporları ve "Sonuçlarım"
   ekranı yalnızca bu olaylardan hesaplanacaktır.
 
+## Satış: randevu, ek hizmet, takip
+
+- **Randevu talebi** (`packages/engines/src/messaging/booking.ts`): Model, müşteri hizmeti, gün-saati ve adını
+  (web sohbetinde telefonunu da) verdiğinde `booking` alanını doldurur. Model önerir, kod karar verir: hizmetler
+  katalogda olmalı, saat gelecekte, en fazla 90 gün sonra ve şubenin açık olduğu bir saatte olmalı. Saat şubenin saat
+  diliminde okunur. Geçmeyen talep `booking_unclear` nedeniyle insana aktarılır; müşteriye kaydedilmeyen bir talep için
+  "aldım" denmez. Geçen talep `appointments` tablosuna `pending` olarak yazılır; aynı konuşmadaki yeni saat açık talebi
+  günceller. Asistan takvimi görmediği için hiçbir zaman "onaylandı" demez.
+- **Onay** (`appointments.ts`): İşletme Randevular ekranında tek tıkla onaylar veya "o saat dolu" der; müşteriye yazdığı
+  kanaldan mesaj gider. WhatsApp'ta 24 saat geçtiyse karar yine kaydedilir ve ekran "telefonla haber ver" der. Panelin
+  tek aksiyonu sırası: onay bekleyen randevu, sonra cevap bekleyen müşteri, sonra kurulum adımı.
+- **Ek hizmet:** Katalogdaki her hizmete bir "birlikte öner" hizmeti bağlanabilir (`catalog_items.upsell_item_id`).
+  Asistan bunu bir kez, liste fiyatıyla önerir; müşteri kabul ederse randevuya eklenir.
+- **Takip mesajı** (`follow-ups.ts`): Son asistan cevabının amacı fiyat veya randevu olan, randevu talebi olmayan ve
+  asistanın yürüttüğü konuşmalara, müşterinin son mesajından 2-20 saat sonra, şubenin saatiyle 09:00-21:00 arasında bir
+  kez sabit bir hatırlatma gider. 24 saat içinde kaldığı için WhatsApp şablonu gerekmez. Worker 15 dakikada bir
+  `withSystemAccess` ile adayları bulur, her birini kendi kiracı bağlamında tekrar kontrol edip yazar. İşletme
+  ayarlardan kapatabilir (`business_profiles.follow_up_enabled`).
+- **Ölçüm:** `appointment_requested` (değer: liste fiyatları toplamı), `appointment_confirmed`, `appointment_declined`,
+  `follow_up_sent`. Sonuçlarım'daki "onaylananların değeri" gerçek liste fiyatlarının toplamıdır, tahmin değildir.
+
 ## Sonuçlarım ve deneme raporları
 
 - `packages/engines/src/metrics/results.ts` sonuçları **yalnızca** `metric_events` olaylarından hesaplar: yazan müşteri,

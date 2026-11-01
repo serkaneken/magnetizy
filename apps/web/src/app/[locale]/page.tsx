@@ -17,6 +17,7 @@ export default function LandingPage() {
       <main className="flex-1">
         <Hero />
         <Problem />
+        <Sales />
         <Suspense fallback={<div className="h-24" />}>
           <Stats />
         </Suspense>
@@ -49,6 +50,9 @@ async function Header() {
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/#how" className="hover:text-foreground">
             {t("how")}
+          </Link>
+          <Link href="/#sales" className="hover:text-foreground">
+            {t("sales")}
           </Link>
           <Link href="/#features" className="hover:text-foreground">
             {t("features")}
@@ -126,7 +130,7 @@ async function ChatDemo() {
   const bubble = "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm";
   return (
     <figure className="relative mx-auto w-full max-w-md">
-      <div className="rounded-3xl bg-card p-4 shadow-xl ring-1 ring-foreground/10">
+      <div className="rounded-3xl bg-card p-4 pb-14 shadow-xl ring-1 ring-foreground/10">
         <figcaption className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
           <span>{t("label")}</span>
           <span>🌙 {t("time")}</span>
@@ -164,6 +168,55 @@ async function Problem() {
               <p className="text-sm text-muted-foreground">{item.text}</p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const SALES_ICONS = ["📅", "➕", "🔁"];
+
+/** The three moves that turn a chat into money; examples are labelled as examples. */
+async function Sales() {
+  const t = await getTranslations("Landing.sales");
+  const moves = t.raw("moves") as (Item & { example: string })[];
+  return (
+    <section id="sales" className="scroll-mt-16">
+      <div className={`${container} grid gap-10 py-16`}>
+        <div className="grid max-w-2xl gap-2">
+          <p className="text-sm font-medium tracking-wide text-brand uppercase">{t("eyebrow")}</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-balance">{t("title")}</h2>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {moves.map((move, i) => (
+            <li
+              key={move.title}
+              className="grid content-start gap-3 rounded-2xl p-6 ring-1 ring-foreground/10"
+            >
+              <span className="flex items-center gap-3">
+                <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-brand/10 text-xl">
+                  {SALES_ICONS[i]}
+                </span>
+                <span className="text-sm font-medium text-muted-foreground">{i + 1}</span>
+              </span>
+              <h3 className="text-lg font-medium">{move.title}</h3>
+              <p className="text-sm text-muted-foreground">{move.text}</p>
+              <p className="w-fit max-w-full rounded-2xl rounded-tl-sm bg-brand px-3.5 py-2 text-sm text-brand-foreground">
+                {move.example}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <div className="grid gap-4 rounded-3xl bg-foreground p-6 text-background sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
+          <div className="grid gap-1">
+            <p className="text-xs tracking-wide uppercase opacity-70">{t("result.label")}</p>
+            <p className="text-2xl font-semibold text-balance sm:text-3xl">{t("result.line")}</p>
+            <p className="text-sm opacity-70">{t("result.note")}</p>
+          </div>
+          <Link href="/sign-up" className={buttonVariants({ size: "lg", variant: "secondary" })}>
+            {t("cta")}
+          </Link>
         </div>
       </div>
     </section>

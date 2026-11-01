@@ -1,6 +1,6 @@
 "use client";
 
-import type { TestChatMessage } from "@ai-asistan/engines/messaging";
+import type { StoredDecision, TestChatMessage } from "@ai-asistan/engines/messaging";
 import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
@@ -19,7 +19,25 @@ const REASONS = new Set([
   "refused",
   "invalid_output",
   "unsupported_message",
+  "booking_unclear",
 ]);
+
+/** The request the business would see on its appointments screen (test chats store nothing). */
+export function BookingNote({ booking }: { booking: NonNullable<StoredDecision["booking"]> }) {
+  const t = useTranslations("TestChat");
+  const when = new Intl.DateTimeFormat(useLocale(), {
+    day: "numeric",
+    month: "long",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(booking.startsAt));
+  return (
+    <p className="w-fit rounded-lg bg-brand/10 px-2 py-1 text-xs text-brand" data-testid="booking-note">
+      📅 {t("booking", { summary: booking.summary, when })}
+    </p>
+  );
+}
 
 function DecisionNote({ message }: { message: TestChatMessage }) {
   const t = useTranslations("TestChat");
@@ -28,10 +46,13 @@ function DecisionNote({ message }: { message: TestChatMessage }) {
   if (d.action === "reply") {
     const titles = [...new Set(d.sources.map((s) => s.sourceTitle))].join(", ");
     return (
-      <p className="text-xs text-emerald-700 dark:text-emerald-400">
-        ✓ {t("replied")}
-        {titles && <> · {t("sources", { titles })}</>}
-      </p>
+      <>
+        <p className="text-xs text-emerald-700 dark:text-emerald-400">
+          ✓ {t("replied")}
+          {titles && <> · {t("sources", { titles })}</>}
+        </p>
+        {d.booking && <BookingNote booking={d.booking} />}
+      </>
     );
   }
   return (

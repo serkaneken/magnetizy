@@ -46,12 +46,14 @@ export async function loadBusinessDetails(tenant: TenantContext): Promise<Busine
     phone: location?.phone ?? profile?.phone ?? "",
     tone: TONES.includes(profile?.tone as Tone) ? (profile?.tone as Tone) : "friendly",
     monthlyGoal: profile?.monthlyGoal ?? null,
+    followUpEnabled: profile?.followUpEnabled ?? true,
     workingHours: location?.workingHours ? fromWeeklyHours(location.workingHours) : DEFAULT_WORKING_HOURS,
     services: catalog.length
       ? catalog.map((c) => ({
           name: c.name,
           price: formatMinor(c.priceMinor),
           durationMinutes: c.durationMinutes,
+          upsellWith: catalog.find((other) => other.id === c.upsellItemId)?.name ?? "",
         }))
       : [{ name: "", price: "", durationMinutes: null }],
   };

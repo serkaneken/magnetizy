@@ -8,3 +8,6 @@ export * from "./reply";
 export * from "./test-chat";
 export * from "./webchat";
 export * from "./whatsapp-queue";
+export * from "./booking";
+export * from "./appointments";
+export * from "./follow-ups";

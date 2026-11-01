@@ -88,3 +88,56 @@ export async function cleanupTestData(): Promise<void> {
     await client.end();
   }
 }
+
+/**
+ * Test-only: an appointment request as the assistant would have collected it in web chat,
+ * for the business the user belongs to. Runs as the local superuser, which RLS does not apply to.
+ */
+export async function seedAppointmentRequest(email: string, service: { name: string; priceMinor: number }) {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    await client.query("begin");
+    const { rows } = await client.query<{ organization_id: string; location_id: string }>(
+      `select m.organization_id, l.id as location_id from memberships m
+         join users u on u.id = m.user_id
+         join locations l on l.organization_id = m.organization_id
+       where u.email = $1 order by l.created_at limit 1`,
+      [email],
+    );
+    const target = rows[0];
+    if (!target) throw new Error(`no business for ${email}`);
+    const org = target.organization_id;
+    const { rows: contact } = await client.query<{ id: string }>(
+      "insert into contacts (organization_id, display_name, webchat_visitor_id) values ($1, 'Can', $2) returning id",
+      [org, `e2e-visitor-${Date.now()}`],
+    );
+    const { rows: conversation } = await client.query<{ id: string }>(
+      `insert into conversations (organization_id, location_id, contact_id, channel, last_inbound_at, last_message_at)
+       values ($1, $2, $3, 'webchat', now(), now()) returning id`,
+      [org, target.location_id, contact[0]!.id],
+    );
+    const startsAt = new Date(Date.now() + 2 * 86_400_000);
+    await client.query(
+      `insert into appointments (organization_id, location_id, contact_id, conversation_id, source_channel,
+         starts_at, ends_at, status, is_after_hours, estimated_value_minor, customer_name, service_summary)
+       values ($1, $2, $3, $4, 'webchat', $5, $6, 'pending', true, $7, 'Can', $8)`,
+      [
+        org,
+        target.location_id,
+        contact[0]!.id,
+        conversation[0]!.id,
+        startsAt,
+        new Date(startsAt.getTime() + 3_600_000),
+        service.priceMinor,
+        service.name,
+      ],
+    );
+    await client.query("commit");
+  } catch (e) {
+    await client.query("rollback");
+    throw e;
+  } finally {
+    await client.end();
+  }
+}

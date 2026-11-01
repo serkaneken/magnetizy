@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { BookingNote } from "../../onboarding/test/test-chat";
 import { closeAction, handBackAction, replyAction, takeOverAction, type InboxActionResult } from "../actions";
 
 const BUBBLE: Record<TestChatMessage["role"], string> = {
@@ -107,6 +108,7 @@ export function ConversationView({
               >
                 {m.content}
               </p>
+              {m.decision?.booking && <BookingNote booking={m.decision.booking} />}
               {m.decision?.action === "handoff" && (
                 <span className="text-xs text-amber-700 dark:text-amber-400">↪ {t("handedOff")}</span>
               )}

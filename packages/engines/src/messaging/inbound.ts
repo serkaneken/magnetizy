@@ -4,6 +4,7 @@ import { contacts, conversations, messages } from "@ai-asistan/db/schema";
 import { encrypt, lookupHash } from "@ai-asistan/shared/crypto";
 import { and, eq } from "drizzle-orm";
 import { recordEvent } from "../metrics/events";
+import { saveBookingRequest } from "./booking";
 import { replyToCustomer, type ReplyDecision, type ReplyDeps } from "./reply";
 import { listChatMessages, recordExchange, toHistory, type TestChatMessage } from "./test-chat";
 
@@ -113,6 +114,7 @@ function unsupportedDecision(locale: "tr" | "en"): ReplyDecision {
     sources: [],
     customerMessage: UNSUPPORTED_PLACEHOLDER,
     pii: [],
+    booking: null,
   };
 }
 
@@ -199,7 +201,13 @@ export async function handleInbound(
       ? unsupportedDecision(locale)
       : await replyToCustomer(
           ctx,
-          { locationId: route.locationId, message: input.message, history: toHistory(prepared.chat), locale },
+          {
+            locationId: route.locationId,
+            message: input.message,
+            history: toHistory(prepared.chat),
+            locale,
+            channel: input.channel,
+          },
           deps,
         );
 
@@ -219,6 +227,19 @@ export async function handleInbound(
         type: decision.action === "reply" ? "ai_replied" : "handed_off",
         properties: { intent: decision.intent, reason: decision.reason, channel: input.channel },
       });
+      if (decision.booking) {
+        await saveBookingRequest(
+          db,
+          {
+            conversationId: conversation.id,
+            contactId: conversation.contactId,
+            locationId: route.locationId,
+            channel: input.channel,
+          },
+          decision.booking,
+          deps.now,
+        );
+      }
       if (decision.action === "handoff") {
         // The business answers from here on; the assistant stays quiet in this conversation
         await db.update(

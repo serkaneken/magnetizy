@@ -46,13 +46,21 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
   }
 
   function addService() {
-    setValues((v) => ({ ...v, services: [...v.services, { name: "", price: "", durationMinutes: null }] }));
+    setValues((v) => ({
+      ...v,
+      services: [...v.services, { name: "", price: "", durationMinutes: null, upsellWith: "" }],
+    }));
     setKeys((k) => [...k, nextKey.current++]);
   }
 
   function removeService(index: number) {
     setValues((v) => ({ ...v, services: v.services.filter((_, i) => i !== index) }));
     setKeys((k) => k.filter((_, i) => i !== index));
+  }
+
+  // Any other named service can be suggested as an add-on
+  function addOnChoices(name: string): string[] {
+    return [...new Set(values.services.map((s) => s.name.trim()))].filter((n) => n && n !== name.trim());
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -222,6 +230,24 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
               >
                 {t("removeService")}
               </Button>
+              {addOnChoices(s.name).length > 0 && (
+                <label className="col-span-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:col-span-4">
+                  {t("upsellLabel")}
+                  <select
+                    value={s.upsellWith ?? ""}
+                    onChange={(e) => setService(i, { upsellWith: e.target.value })}
+                    className="h-8 rounded-lg border border-input bg-background px-2 text-foreground"
+                    data-testid="service-upsell"
+                  >
+                    <option value="">{t("upsellNone")}</option>
+                    {addOnChoices(s.name).map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
           ))}
         </div>
@@ -272,6 +298,23 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
           onChange={(e) => set("monthlyGoal", e.target.value === "" ? null : Number(e.target.value))}
           className="w-32"
         />
+      </section>
+
+      <section className="grid gap-2">
+        <h2 className="font-medium">{t("salesSection")}</h2>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={values.followUpEnabled ?? true}
+            onChange={(e) => set("followUpEnabled", e.target.checked)}
+            className="mt-0.5 size-4 accent-primary"
+            data-testid="follow-up-enabled"
+          />
+          <span className="grid gap-0.5">
+            <span>{t("followUpLabel")}</span>
+            <span className="text-muted-foreground">{t("followUpHint")}</span>
+          </span>
+        </label>
       </section>
 
       {errors.length > 0 && (

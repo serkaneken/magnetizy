@@ -14,6 +14,12 @@ export const METRIC_EVENTS = [
   "staff_replied",
   "conversation_taken_over",
   "conversation_returned_to_ai",
+  /** The assistant collected an appointment request (valueMinor: listed price) */
+  "appointment_requested",
+  "appointment_confirmed",
+  "appointment_declined",
+  /** Same-day reminder to a customer who asked a price and did not book */
+  "follow_up_sent",
 ] as const;
 export type MetricEvent = (typeof METRIC_EVENTS)[number];
 
@@ -22,6 +28,7 @@ export interface EventInput {
   locationId: string;
   conversationId?: string;
   contactId?: string;
+  valueMinor?: number | null;
   properties?: Record<string, unknown>;
 }
 
@@ -40,6 +47,7 @@ export async function recordEvent(db: ScopedDb, event: EventInput, at: Date = ne
     locationId: event.locationId,
     conversationId: event.conversationId ?? null,
     contactId: event.contactId ?? null,
+    valueMinor: event.valueMinor ?? null,
     occurredAt: at,
     isAfterHours: await isAfterHoursAt(db, event.locationId, at),
     properties: event.properties ?? {},

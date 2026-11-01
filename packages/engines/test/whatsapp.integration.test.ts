@@ -30,6 +30,7 @@ function model(output: Partial<ReplyOutput>): ReplyModel {
       needsHuman: false,
       handoffReason: null,
       sourceIds: [],
+      booking: null,
       ...output,
     })),
   };

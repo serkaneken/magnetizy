@@ -1,4 +1,15 @@
-import { boolean, char, index, integer, jsonb, pgTable, real, text, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  char,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  real,
+  text,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_columns";
 import { organizationId } from "./_tenant";
 import { optionalLocationId } from "./locations";
@@ -15,6 +26,8 @@ export const businessProfiles = pgTable("business_profiles", {
   tone: text("tone"),
   // New customers per month the owner wants; drives the progress bar on the results screen
   monthlyGoal: integer("monthly_goal"),
+  // Gentle same-day reminder to customers who asked a price and did not book (inside WhatsApp's 24h window)
+  followUpEnabled: boolean("follow_up_enabled").default(true).notNull(),
   // The business's own Google listing (place id may be stored indefinitely per Google's terms)
   googlePlaceId: text("google_place_id"),
   // Latest Google profile snapshot; Google allows caching place details for at most 30 days
@@ -48,6 +61,10 @@ export const catalogItems = pgTable(
     priceMaxMinor: integer("price_max_minor"),
     currency: char("currency", { length: 3 }).default("TRY").notNull(),
     durationMinutes: integer("duration_minutes"),
+    // An add-on the assistant suggests once with this service ("fön with a haircut")
+    upsellItemId: uuid("upsell_item_id").references((): AnyPgColumn => catalogItems.id, {
+      onDelete: "set null",
+    }),
     isActive: boolean("is_active").default(true).notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

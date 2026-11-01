@@ -1,5 +1,5 @@
 import { withTenant } from "@ai-asistan/db";
-import { countWaiting } from "@ai-asistan/engines/messaging";
+import { countPendingAppointments, countWaiting } from "@ai-asistan/engines/messaging";
 import { loadBusinessResults } from "@ai-asistan/engines/metrics";
 import { getOnboardingProgress, nextOnboardingStep } from "@ai-asistan/engines/onboarding";
 import { getTranslations } from "next-intl/server";
@@ -29,8 +29,10 @@ async function Dashboard() {
     ? nextOnboardingStep(await withTenant(tenant, (db) => getOnboardingProgress(db)))
     : null;
   const href = step ? STEP_PATHS[step] : undefined;
-  // A customer waiting for an answer is money on the table: it outranks every setup step
-  const { waiting, week } = await withTenant(tenant, async (db) => ({
+  // A customer waiting for an answer is money on the table: it outranks every setup step.
+  // An appointment waiting for one click comes first: it is the sale itself.
+  const { appointments, waiting, week } = await withTenant(tenant, async (db) => ({
+    appointments: await countPendingAppointments(db),
     waiting: await countWaiting(db),
     week: (
       await loadBusinessResults(db, {
@@ -52,7 +54,20 @@ async function Dashboard() {
       </div>
 
       {/* "I'm feeling lucky": exactly one next action */}
-      {waiting > 0 ? (
+      {appointments > 0 ? (
+        <Card className="ring-brand/40" data-testid="next-appointments">
+          <CardHeader>
+            <p className="text-xs font-medium tracking-wide text-brand uppercase">{t("nextStepLabel")}</p>
+            <CardTitle className="text-lg">{t("appointmentsTitle", { count: appointments })}</CardTitle>
+            <CardDescription>{t("appointmentsDescription")}</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Link href="/appointments" className={buttonVariants()}>
+              {t("appointmentsCta")}
+            </Link>
+          </CardFooter>
+        </Card>
+      ) : waiting > 0 ? (
         <Card className="ring-amber-500/40">
           <CardHeader>
             <p className="text-xs font-medium tracking-wide text-amber-700 uppercase dark:text-amber-400">
@@ -115,7 +130,7 @@ async function Dashboard() {
             {[
               { value: week.answered, label: t("weekAnswered") },
               { value: week.answeredAfterHours, label: t("weekAfterHours") },
-              { value: week.handedOff, label: t("weekHandedOff") },
+              { value: week.sales.appointmentsRequested, label: t("weekAppointments") },
             ].map((item) => (
               <div key={item.label} className="grid gap-0.5">
                 <dd className="text-3xl font-semibold tracking-tight text-brand tabular-nums">

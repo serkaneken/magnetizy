@@ -3,6 +3,7 @@ import {
   chainSummary,
   computeByLocation,
   computeResults,
+  computeSales,
   potentialValueMinor,
   type EventRow,
 } from "../src/metrics";
@@ -47,6 +48,7 @@ describe("computeResults", () => {
       handedOff: 2,
       waitingForBusiness: 1,
       medianStaffReplyMinutes: 30,
+      sales: expect.objectContaining({ appointmentsRequested: 0 }),
     });
   });
 
@@ -88,5 +90,36 @@ describe("potentialValueMinor", () => {
   it("multiplies after-hours customers by the average listed price", () => {
     expect(potentialValueMinor(9, [35000, 20000, 50000])).toBe(9 * 35000);
     expect(potentialValueMinor(3, [])).toBeNull();
+  });
+});
+
+describe("computeSales", () => {
+  it("counts only what happened in the period, with real values", () => {
+    const events: EventRow[] = [
+      // c1: night request with an add-on, confirmed
+      e("appointment_requested", "c1", "2026-10-21T21:40:00Z", {
+        isAfterHours: true,
+        valueMinor: 45000,
+        properties: { withAddOn: true },
+      }),
+      e("appointment_confirmed", "c1", "2026-10-22T09:00:00Z", { valueMinor: 45000 }),
+      // c2: asked a price, got a reminder, then booked
+      e("follow_up_sent", "c2", "2026-10-22T12:00:00Z"),
+      e("appointment_requested", "c2", "2026-10-22T12:30:00Z", { valueMinor: 35000 }),
+      // c3: reminded, no booking; c4: declined
+      e("follow_up_sent", "c3", "2026-10-23T12:00:00Z"),
+      e("appointment_declined", "c4", "2026-10-23T13:00:00Z"),
+      // Outside the period
+      e("appointment_confirmed", "c5", "2026-10-28T09:00:00Z", { valueMinor: 99900 }),
+    ];
+    expect(computeSales(events, week.from, week.to)).toEqual({
+      appointmentsRequested: 2,
+      appointmentsRequestedAfterHours: 1,
+      appointmentsConfirmed: 1,
+      confirmedValueMinor: 45000,
+      addOnsAccepted: 1,
+      followUpsSent: 2,
+      followUpsBooked: 1,
+    });
   });
 });

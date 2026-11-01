@@ -143,11 +143,12 @@ export async function saveBusinessDetails(db: ScopedDb, details: BusinessDetails
     tone: details.tone,
     phone: details.phone,
     monthlyGoal: details.monthlyGoal ?? null,
+    ...(details.followUpEnabled === undefined ? {} : { followUpEnabled: details.followUpEnabled }),
   });
   await db.delete(catalogItems, isNull(catalogItems.locationId));
   // now() is fixed for the whole transaction; offset createdAt so items keep the order they were typed in
   const base = Date.now();
-  await db.insert(
+  const inserted = await db.insert(
     catalogItems,
     details.services.map((s, i) => ({
       name: s.name,
@@ -156,6 +157,15 @@ export async function saveBusinessDetails(db: ScopedDb, details: BusinessDetails
       createdAt: new Date(base + i),
     })),
   );
+  // Add-ons are picked by name in the form; link them now that every item has an id
+  const idByName = new Map(inserted.map((row) => [row.name, row.id]));
+  for (const [i, service] of details.services.entries()) {
+    const row = inserted[i];
+    const upsellId = service.upsellWith ? idByName.get(service.upsellWith) : undefined;
+    if (row && upsellId && upsellId !== row.id) {
+      await db.update(catalogItems, { upsellItemId: upsellId }, eq(catalogItems.id, row.id));
+    }
+  }
 }
 
 /** Organization-wide catalog items, in the order they were entered. */
