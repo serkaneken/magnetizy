@@ -103,8 +103,41 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await page.setViewportSize({ width: 1280, height: 720 });
 
   // Demos are not customers: they stay out of the command center
+  const cardUrl = page.url();
   await page.goto("/tr/admin");
   await expect(page.getByText("FitPower Kocamustafapaşa")).toHaveCount(0);
+
+  // "Let's start": the owner takes the demo over with a one-time link, nothing typed twice
+  await page.goto(cardUrl);
+  await page.getByRole("button", { name: "Devir linki oluştur" }).click();
+  const handover = page.getByTestId("handover-ready");
+  await expect(handover.locator("svg")).toBeVisible();
+  const claimUrl = new URL((await page.getByTestId("handover-url").textContent())!).pathname;
+
+  const ownerContext = await page.context().browser()!.newContext();
+  const owner = await ownerContext.newPage();
+  await owner.goto(claimUrl);
+  await expect(owner.getByText("FitPower Kocamustafapaşa için asistanın hazır")).toBeVisible();
+  await owner.getByRole("link", { name: "Hesabımı oluştur ve devral" }).click();
+  await owner.getByLabel("Adın").fill("Emre Test");
+  await owner.getByLabel("E-posta").fill(`e2e+owner-${Date.now()}@example.com`);
+  await owner.getByLabel("Şifre").fill("supersecret123");
+  await owner.getByRole("button", { name: "Hesabı oluştur" }).click();
+  // Back on the claim page, signed in: one click and the business is theirs
+  await expect(owner).toHaveURL(new RegExp(`${claimUrl}$`));
+  await owner.getByRole("button", { name: "Asistanımı hesabıma al" }).click();
+  await expect(owner).toHaveURL(/\/tr\/dashboard$/);
+  await expect(owner.getByText("FitPower Kocamustafapaşa").first()).toBeVisible();
+  await expect(owner.getByText("Denemede 7 gün kaldı")).toBeVisible();
+
+  // The link works once
+  await owner.goto(claimUrl);
+  await expect(owner.getByTestId("claim-invalid")).toBeVisible();
+  await ownerContext.close();
+
+  // Now a real customer: it shows up in the command center
+  await page.goto("/tr/admin");
+  await expect(page.getByText("FitPower Kocamustafapaşa").first()).toBeVisible();
 });
 
 test("the hunting list gives every sector a ready talk track", async ({ page }) => {

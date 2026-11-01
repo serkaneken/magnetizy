@@ -4,6 +4,8 @@ import { withSystemAccess } from "@ai-asistan/db";
 import { sectorTemplates } from "@ai-asistan/db/schema";
 import {
   createDemo,
+  createHandover,
+  HandoverError,
   demoInputSchema,
   getProspect,
   PlacesError,
@@ -19,6 +21,7 @@ import { eq } from "drizzle-orm";
 import { LOCALES } from "@ai-asistan/shared";
 import { refresh } from "next/cache";
 import { z } from "zod";
+import { qrSvg } from "@/lib/qr";
 import { requireFounder } from "@/lib/session";
 
 const localeSchema = z.enum(LOCALES);
@@ -140,4 +143,32 @@ export async function checkProspectGoogleAction(
   );
   refresh();
   return { ok: true };
+}
+
+export type HandoverActionResult = { url: string; qr: string } | { error: "no_demo" };
+
+/** A one-time link (and QR) that turns the prospect's demo into their own account. */
+export async function createHandoverAction(
+  rawLocale: string,
+  prospectId: string,
+): Promise<HandoverActionResult> {
+  const locale = localeSchema.parse(rawLocale);
+  const session = await requireFounder(locale);
+  const id = idSchema.parse(prospectId);
+  let token: string;
+  try {
+    token = await withSystemAccess(
+      "founder visit: hand the demo over to the owner",
+      (tx) => createHandover(tx, id),
+      {
+        actorUserId: session.user.id,
+        metadata: { prospectId: id },
+      },
+    );
+  } catch (e) {
+    if (e instanceof HandoverError) return { error: "no_demo" };
+    throw e;
+  }
+  const url = `${(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}/${locale}/claim/${token}`;
+  return { url, qr: await qrSvg(url) };
 }

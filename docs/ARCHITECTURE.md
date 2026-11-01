@@ -258,6 +258,19 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - **Ölçüm:** `appointment_requested` (değer: liste fiyatları toplamı), `appointment_confirmed`, `appointment_declined`,
   `follow_up_sent`. Sonuçlarım'daki "onaylananların değeri" gerçek liste fiyatlarının toplamıdır, tahmin değildir.
 
+## Demoyu müşteriye devretme
+
+- Kurucu ziyaret kartında demo hazırsa "Devir linki oluştur" der (`packages/engines/src/founder/handover.ts`). Link
+  `/claim/<anahtar>` şeklindedir; 7 gün geçerli ve tek kullanımlıktır. Veritabanında anahtarın kendisi değil, anahtarlı
+  hash'i (`prospects.handover_token_hash`) tutulur. Yeni link eskisini geçersiz kılar. Link QR kod olarak da gösterilir:
+  sahip kendi telefonuyla okutur ya da link WhatsApp'tan gönderilir.
+- Sahip linki açar, kayıt olur (kayıt ve giriş formları `?next=` ile yalnızca claim linklerine geri döner) ve
+  "Asistanımı hesabıma al" der. Anahtar tek bir UPDATE ile harcanır; aynı anda iki kişi aynı linki kullanamaz.
+- Devralınca: sahip `owner` olur, organizasyon artık demo değildir, deneme ve 3./7. gün raporları o andan başlar
+  (`created_at`, `trial_ends_at`), ziyaretteki deneme sohbetleri test sohbeti olarak işaretlenir ve ölçüm olayları
+  silinir; gelen kutusu ve Sonuçlarım sıfırdan başlar. Hedef "denemede" durumuna geçer ve müşterinin hesabına bağlanır.
+- Kurucu ve sahip tarafındaki işlemler `withSystemAccess` ile ve gerekçesiyle denetim kaydına yazılır.
+
 ## İşletmeye anlık bildirim (web push)
 
 - Yeni randevu talebi, insana aktarılan müşteri ve devralınmış sohbete gelen müşteri mesajı, işletmenin cihazlarına

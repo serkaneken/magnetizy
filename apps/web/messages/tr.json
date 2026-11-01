@@ -398,7 +398,7 @@
         },
         {
           "q": "Kurulum için teknik bilgi gerekiyor mu?",
-          "a": "Hayır. Sektörünü seçer, birkaç soruyu cevaplarsın. Web sitene sohbet kutusunu eklemek için tek satır kodu kopyalaman yeterli; sitende yoksa sana özel bir sohbet linki veririz."
+          "a": "Hayır. İstersen kurulumu biz yaparız: ziyarette işletmenin bilgilerini, fiyatlarını ve sayfasını hazırlarız; tek bir linkle kayıt olduğun an hepsi senin hesabın olur. Kendin kurmak istersen sektörünü seçer, birkaç soruyu cevaplarsın. Web sitene sohbet kutusunu eklemek için tek satır kodu kopyalaman yeterli; siten yoksa sana özel bir sayfa veririz."
         },
         {
           "q": "Konuşmalara ben de müdahale edebilir miyim?",
@@ -989,6 +989,18 @@
       "engine": "Motor {engine}",
       "objectionsTitle": "Her ziyarette işine yarayacak itiraz cevapları",
       "difficulty": "Zorluk {value}/5"
+    },
+    "handover": {
+      "title": "Müşteriye devret",
+      "hint": "\"Başlayalım\" dediğinde: telefonundan kodu okutsun ya da linki WhatsApp'tan gönder. Kayıt olur olmaz bu demo, girdiğin her şeyle birlikte onun hesabı olur; 7 günlük deneme o an başlar.",
+      "create": "Devir linki oluştur",
+      "ready": "Müşteri bu kodu kendi telefonuyla okutsun:",
+      "sendWhatsapp": "WhatsApp'tan gönder",
+      "copy": "Linki kopyala",
+      "copied": "Kopyalandı",
+      "note": "Link 7 gün geçerli ve tek kullanımlık. Yeni link oluşturursan eskisi çalışmaz.",
+      "noDemo": "Önce demoyu oluştur.",
+      "whatsappText": "Merhaba! {business} için hazırladığım asistan hazır. Bu linkten kayıt olun, her şey hesabınıza geçsin: {url}"
     }
   },
   "Appointments": {
@@ -1032,5 +1044,20 @@
     "denied": "Bildirimler tarayıcıda engellenmiş. Tarayıcı ayarlarından bu siteye izin verip sayfayı yenile.",
     "iosInstall": "iPhone'da: Safari'de Paylaş > Ana Ekrana Ekle'ye dokun, paneli ana ekrandan aç ve buradan bildirimleri aç.",
     "failed": "Bildirim açılamadı. Tekrar dene; olmazsa başka bir tarayıcıda dene."
+  },
+  "Claim": {
+    "title": "{business} için asistanın hazır",
+    "subtitle": "Ziyaretimizde senin için hazırladığımız her şey bir tıkla senin hesabın olur. Hiçbir şeyi yeniden yazmana gerek yok.",
+    "includes": {
+      "prices": "Hizmetlerin ve fiyatların",
+      "page": "İşletmene özel sayfa ve sohbet kutusu",
+      "assistant": "Müşterilerine 7/24 cevap veren asistan",
+      "trial": "7 gün ücretsiz deneme, kart bilgisi yok"
+    },
+    "signUp": "Hesabımı oluştur ve devral",
+    "signIn": "Hesabım var, giriş yap",
+    "claim": "Asistanımı hesabıma al",
+    "invalidTitle": "Bu link artık geçerli değil",
+    "invalid": "Link kullanılmış ya da süresi dolmuş olabilir. Seni ziyaret eden kişiden yeni bir link iste."
   }
 }

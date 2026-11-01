@@ -398,7 +398,7 @@
         },
         {
           "q": "Do I need technical skills?",
-          "a": "No. Pick your sector and answer a few questions. Adding the chat box to your website is one line of code; without a website you get your own chat link."
+          "a": "No. We can set it up for you: during our visit we prepare your details, prices and page, and with one link they become your account the moment you sign up. To do it yourself, choose your sector and answer a few questions. Adding the chat to your website is one line to copy; no website? We give you a page of your own."
         },
         {
           "q": "Can I step into conversations?",
@@ -989,6 +989,18 @@
       "engine": "Engine {engine}",
       "objectionsTitle": "Objection answers for every visit",
       "difficulty": "Difficulty {value}/5"
+    },
+    "handover": {
+      "title": "Hand over to the owner",
+      "hint": "When they say yes: they scan the code with their phone, or you send the link on WhatsApp. As soon as they sign up, this demo with everything you entered becomes their account and the 7-day trial starts.",
+      "create": "Create handover link",
+      "ready": "Ask the owner to scan this code with their own phone:",
+      "sendWhatsapp": "Send on WhatsApp",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "note": "The link works once, for 7 days. Creating a new link disables the old one.",
+      "noDemo": "Build the demo first.",
+      "whatsappText": "Hi! The assistant I prepared for {business} is ready. Sign up with this link and everything moves to your account: {url}"
     }
   },
   "Appointments": {
@@ -1032,5 +1044,20 @@
     "denied": "Notifications are blocked in the browser. Allow them for this site in the browser settings, then reload.",
     "iosInstall": "On iPhone: in Safari tap Share > Add to Home Screen, open the panel from the home screen and turn notifications on here.",
     "failed": "Couldn't turn on notifications. Try again, or try another browser."
+  },
+  "Claim": {
+    "title": "Your assistant for {business} is ready",
+    "subtitle": "Everything we prepared during our visit becomes your account with one click. Nothing to type again.",
+    "includes": {
+      "prices": "Your services and prices",
+      "page": "Your own business page and chat",
+      "assistant": "An assistant that answers your customers 24/7",
+      "trial": "7-day free trial, no card"
+    },
+    "signUp": "Create my account and take it over",
+    "signIn": "I have an account, sign in",
+    "claim": "Add the assistant to my account",
+    "invalidTitle": "This link is no longer valid",
+    "invalid": "It may have been used already or expired. Ask the person who visited you for a new link."
   }
 }

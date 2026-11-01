@@ -12,6 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { MysteryTestForm, WebsiteScanForm } from "./assessment-forms";
 import { DemoBuilder } from "./demo-builder";
+import { HandoverButton } from "./handover-button";
 import { GoogleCheck } from "./google-check";
 
 interface ProspectRow {
@@ -162,6 +163,7 @@ export async function ProspectDemo({
 }) {
   const tp = await getTranslations("Poster");
   const ta = await getTranslations("Admin.assessment");
+  const th = await getTranslations("Admin.handover");
   return (
     <section className="grid gap-5 rounded-xl p-4 ring-1 ring-foreground/10">
       <DemoBuilder
@@ -176,6 +178,13 @@ export async function ProspectDemo({
           services: sampleServices(card.offer.sector),
         }}
       />
+      {demoKey && (
+        <div className="grid gap-2 border-t pt-4">
+          <h3 className="font-medium">🤝 {th("title")}</h3>
+          <p className="text-sm text-muted-foreground">{th("hint")}</p>
+          <HandoverButton prospectId={prospect.id} businessName={prospect.businessName} />
+        </div>
+      )}
       <div className="grid gap-2 border-t pt-4">
         <h3 className="font-medium">{tp("gift")}</h3>
         {prospect.googlePlaceId ? (

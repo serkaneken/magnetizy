@@ -6,3 +6,4 @@ export * from "./places";
 export * from "./playbook";
 export * from "./prospects";
 export * from "./visit-card";
+export * from "./handover";

@@ -1,16 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { safeNext } from "@/lib/next-path";
 
 export function SignInForm() {
   const t = useTranslations("Auth");
   const tc = useTranslations("Common");
   const router = useRouter();
+  // A demo handover link brings the owner here and back once they have an account
+  const next = safeNext(useSearchParams().get("next"));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -28,7 +32,7 @@ export function SignInForm() {
       setError(error.status === 401 ? t("invalidCredentials") : tc("genericError"));
       return;
     }
-    router.push("/dashboard");
+    router.push(next ?? "/dashboard");
   }
 
   return (
@@ -51,7 +55,7 @@ export function SignInForm() {
         {t("signInCta")}
       </Button>
       <Link
-        href="/sign-up"
+        href={next ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up"}
         className="text-center text-sm text-muted-foreground underline underline-offset-4"
       >
         {t("toSignUp")}

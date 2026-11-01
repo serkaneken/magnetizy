@@ -1,14 +1,29 @@
 import { withSystemAccess, withTenant } from "@ai-asistan/db";
-import { businessProfiles, sectorGroups, sectorTemplates } from "@ai-asistan/db/schema";
+import {
+  businessProfiles,
+  conversations,
+  memberships,
+  metricEvents,
+  organizations,
+  prospects,
+  sectorGroups,
+  sectorTemplates,
+  users,
+} from "@ai-asistan/db/schema";
 import { appDb, closeAll, createOrg, ownerDb, resetTenants, systemDb } from "@ai-asistan/db/testing";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { resolveChannelRoute } from "@ai-asistan/db";
-import { loadPublicPage } from "../src/messaging";
+import { handleWebchatMessage, loadPublicPage } from "../src/messaging";
+import { HashingEmbeddingProvider } from "@ai-asistan/ai";
 import {
   brandForeground,
   buildVisitCard,
+  claimHandover,
   createDemo,
+  createHandover,
+  findHandover,
+  HandoverError,
   getDemoKey,
   loadPlaybook,
   sampleServices,
@@ -261,6 +276,104 @@ describe("sales demo", () => {
     expect(brandForeground("#ffd400")).toBe("#111111");
     expect(brandForeground("#1e3a8a")).toBe("#ffffff");
     expect(sampleServices("Spor salonu")).toContain("Aylık üyelik");
+  });
+});
+
+describe("demo handover", () => {
+  it("turns the demo into the owner's business with one link", async () => {
+    const prospect = await system((tx) =>
+      createProspect(tx, prospectInputSchema.parse({ businessName: "FitPower", sectorTemplateId: kuafor })),
+    );
+    await expect(system((tx) => createHandover(tx, prospect!.id))).rejects.toThrow(HandoverError);
+    const demo = await system((tx) =>
+      createDemo(tx, {
+        prospectId: prospect!.id,
+        businessName: "FitPower Kocamustafapaşa",
+        sectorTemplateId: kuafor,
+        brandColor: "#E11D48",
+        services: [{ name: "Aylık üyelik", price: "1.500" }],
+      }),
+    );
+    // The founder tried the demo in front of the owner: that chat must not count as a customer
+    const route = await resolveChannelRoute("webchat", demo.webchatKey, appDb);
+    await handleWebchatMessage(
+      route!,
+      { visitorId: "visitor-founder-visit-01", message: "Merhaba" },
+      {
+        model: {
+          model: "fake",
+          generate: async () => ({
+            reply: "Merhaba!",
+            intent: "small_talk" as const,
+            confidence: 1,
+            needsHuman: false,
+            handoffReason: null,
+            sourceIds: [],
+            missingInfo: null,
+            booking: null,
+          }),
+        },
+        embedder: new HashingEmbeddingProvider(),
+        db: appDb,
+      },
+    );
+
+    const now = new Date("2026-11-02T10:00:00Z");
+    const token = await system((tx) => createHandover(tx, prospect!.id, now));
+    // Only a keyed hash is stored
+    const [stored] = await system((tx) => tx.select().from(prospects).where(eq(prospects.id, prospect!.id)));
+    expect(stored?.handoverTokenHash).not.toBe(token);
+    expect(await system((tx) => findHandover(tx, token, now))).toMatchObject({
+      businessName: "FitPower Kocamustafapaşa",
+    });
+    // Expired after 7 days; nonsense tokens find nothing
+    expect(await system((tx) => findHandover(tx, token, new Date("2026-11-10T10:00:00Z")))).toBeNull();
+    expect(await system((tx) => findHandover(tx, "x".repeat(32), now))).toBeNull();
+
+    const [user] = await ownerDb
+      .insert(users)
+      .values({ name: "Emre", email: `handover-${Date.now()}@example.com`, emailVerified: true })
+      .returning();
+    try {
+      const orgId = await system((tx) => claimHandover(tx, { token, userId: user!.id }, now));
+      expect(orgId).toBe(demo.organizationId);
+
+      const [org] = await system((tx) => tx.select().from(organizations).where(eq(organizations.id, orgId)));
+      expect(org).toMatchObject({
+        isDemo: false,
+        createdAt: now,
+        trialEndsAt: new Date("2026-11-09T10:00:00Z"),
+      });
+      const [member] = await system((tx) =>
+        tx.select().from(memberships).where(eq(memberships.organizationId, orgId)),
+      );
+      expect(member).toMatchObject({ userId: user!.id, role: "owner" });
+      const [after] = await system((tx) => tx.select().from(prospects).where(eq(prospects.id, prospect!.id)));
+      expect(after).toMatchObject({
+        status: "trial",
+        organizationId: orgId,
+        demoOrganizationId: null,
+        handoverTokenHash: null,
+      });
+
+      // The visit's chat is kept but out of the inbox and the results
+      const owner = { organizationId: orgId, locationScope: "all" as const };
+      const chats = await withTenant(owner, (db) => db.select(conversations), appDb);
+      expect(chats.every((c) => c.isTest)).toBe(true);
+      expect(await withTenant(owner, (db) => db.select(metricEvents), appDb)).toHaveLength(0);
+      // Everything the founder prepared is now the owner's, unchanged
+      expect(await loadPublicPage(route!, appDb)).toMatchObject({
+        businessName: "FitPower Kocamustafapaşa",
+        catalog: [{ name: "Aylık üyelik", priceMinor: 150000 }],
+      });
+
+      // The link works once
+      await expect(system((tx) => claimHandover(tx, { token, userId: user!.id }, now))).rejects.toThrow(
+        HandoverError,
+      );
+    } finally {
+      await ownerDb.delete(users).where(eq(users.id, user!.id));
+    }
   });
 });
 

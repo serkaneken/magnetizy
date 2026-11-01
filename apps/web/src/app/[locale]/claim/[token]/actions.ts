@@ -1,0 +1,31 @@
+"use server";
+
+import { withSystemAccess } from "@ai-asistan/db";
+import { claimHandover, HandoverError, handoverTokenSchema } from "@ai-asistan/engines/founder";
+import { LOCALES } from "@ai-asistan/shared";
+import { headers } from "next/headers";
+import { z } from "zod";
+import { redirect } from "@/i18n/navigation";
+import { auth } from "@/lib/auth";
+import { requireUser } from "@/lib/session";
+
+/** The owner takes over the demo prepared for them; it becomes their active business. */
+export async function claimAction(rawLocale: string, rawToken: string): Promise<{ error: "invalid" }> {
+  const locale = z.enum(LOCALES).parse(rawLocale);
+  const session = await requireUser(locale);
+  const token = handoverTokenSchema.safeParse(rawToken);
+  if (!token.success) return { error: "invalid" };
+  let organizationId: string;
+  try {
+    organizationId = await withSystemAccess(
+      "demo handover: the owner claims the demo prepared for them",
+      (tx) => claimHandover(tx, { token: token.data, userId: session.user.id }),
+      { actorUserId: session.user.id },
+    );
+  } catch (e) {
+    if (e instanceof HandoverError) return { error: "invalid" };
+    throw e;
+  }
+  await auth.api.setActiveOrganization({ headers: await headers(), body: { organizationId } });
+  return redirect({ href: "/dashboard", locale });
+}
