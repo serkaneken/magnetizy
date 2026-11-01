@@ -109,161 +109,344 @@ export function DemoBuilder({
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="grid gap-3">
-        <div className="grid gap-1.5">
-          <Label htmlFor="demo-name">{t("businessName")}</Label>
-          <Input
-            id="demo-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={120}
-            required
-          />
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor="demo-color">{t("color")}</Label>
-          <div className="flex items-center gap-2">
-            <input
-              id="demo-color"
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className="h-9 w-12 cursor-pointer rounded border border-input bg-transparent"
-              aria-label={t("pickColor")}
-            />
-            <Input
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              pattern="#[0-9a-fA-F]{6}"
-              className="w-28 font-mono"
-              aria-label={t("color")}
-            />
-            <span className="h-9 flex-1 rounded-lg" style={{ background: color }} />
-          </div>
-          <Label htmlFor="demo-image" className="text-xs font-normal text-muted-foreground">
-            {t("fromImage")}
-          </Label>
-          <Input
-            id="demo-image"
-            type="file"
-            accept="image/*"
-            onChange={(e) => onImage(e.target.files?.[0])}
-          />
-          {palette.length > 0 && (
-            <div className="flex gap-2" data-testid="palette">
-              {palette.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColor(c)}
-                  aria-label={c}
-                  className={`size-8 rounded-full ring-offset-2 ${c === color ? "ring-2 ring-foreground" : "ring-1 ring-foreground/20"}`}
-                  style={{ background: c }}
+      {/* Once the demo exists the form is only needed to change it */}
+      {key ? (
+        <details className="rounded-lg p-3 ring-1 ring-foreground/10">
+          <summary className="cursor-pointer text-sm font-medium">{t("edit")}</summary>
+          <div className="mt-3">
+            <form onSubmit={onSubmit} className="grid gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="demo-name">{t("businessName")}</Label>
+                <Input
+                  id="demo-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={120}
+                  required
                 />
-              ))}
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="demo-color">{t("color")}</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="demo-color"
+                    type="color"
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    className="h-9 w-12 cursor-pointer rounded border border-input bg-transparent"
+                    aria-label={t("pickColor")}
+                  />
+                  <Input
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    pattern="#[0-9a-fA-F]{6}"
+                    className="w-28 font-mono"
+                    aria-label={t("color")}
+                  />
+                  <span className="h-9 flex-1 rounded-lg" style={{ background: color }} />
+                </div>
+                <Label htmlFor="demo-image" className="text-xs font-normal text-muted-foreground">
+                  {t("fromImage")}
+                </Label>
+                <Input
+                  id="demo-image"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => onImage(e.target.files?.[0])}
+                />
+                {palette.length > 0 && (
+                  <div className="flex gap-2" data-testid="palette">
+                    {palette.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setColor(c)}
+                        aria-label={c}
+                        className={`size-8 rounded-full ring-offset-2 ${c === color ? "ring-2 ring-foreground" : "ring-1 ring-foreground/20"}`}
+                        style={{ background: c }}
+                      />
+                    ))}
+                  </div>
+                )}
+                <p className="text-xs text-muted-foreground">{t("fromImageHint")}</p>
+              </div>
+
+              <div className="grid gap-1.5">
+                <Label htmlFor="demo-about">{t("about")}</Label>
+                <Input
+                  id="demo-about"
+                  value={about}
+                  onChange={(e) => setAbout(e.target.value)}
+                  placeholder={t("aboutPlaceholder")}
+                  maxLength={400}
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="demo-city">{t("city")}</Label>
+                  <Input
+                    id="demo-city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    maxLength={80}
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="demo-phone">{t("phone")}</Label>
+                  <Input
+                    id="demo-phone"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    maxLength={40}
+                  />
+                </div>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="demo-address">{t("address")}</Label>
+                <Input
+                  id="demo-address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  maxLength={300}
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <p className="text-sm font-medium">{t("services")}</p>
+                <p className="text-xs text-muted-foreground">{t("servicesHint")}</p>
+                {services.map((s, i) => (
+                  <div key={keys[i]} className="grid grid-cols-[1fr_6rem_auto] items-center gap-2">
+                    <Input
+                      aria-label={`${t("serviceName")} ${i + 1}`}
+                      value={s.name}
+                      onChange={(e) =>
+                        setServices((all) =>
+                          all.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)),
+                        )
+                      }
+                      maxLength={120}
+                    />
+                    <Input
+                      aria-label={`${t("servicePrice")} ${i + 1}`}
+                      placeholder={t("servicePrice")}
+                      inputMode="decimal"
+                      value={s.price}
+                      onChange={(e) =>
+                        setServices((all) =>
+                          all.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)),
+                        )
+                      }
+                      maxLength={20}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={services.length === 1}
+                      onClick={() => {
+                        setServices((all) => all.filter((_, j) => j !== i));
+                        setKeys((all) => all.filter((_, j) => j !== i));
+                      }}
+                    >
+                      {t("remove")}
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="justify-self-start"
+                  onClick={() => {
+                    setServices((all) => [...all, { name: "", price: "" }]);
+                    setKeys((all) => [...all, nextKey.current++]);
+                  }}
+                >
+                  + {t("addService")}
+                </Button>
+              </div>
+
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {t("invalid")}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="submit"
+                  disabled={pending}
+                  className="bg-brand text-brand-foreground hover:bg-brand/90"
+                >
+                  {key ? t("update") : t("create")}
+                </Button>
+                {key && <span className="text-xs text-muted-foreground">{t("updateNote")}</span>}
+              </div>
+            </form>
+          </div>
+        </details>
+      ) : (
+        <form onSubmit={onSubmit} className="grid gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="demo-name">{t("businessName")}</Label>
+            <Input
+              id="demo-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+              required
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="demo-color">{t("color")}</Label>
+            <div className="flex items-center gap-2">
+              <input
+                id="demo-color"
+                type="color"
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded border border-input bg-transparent"
+                aria-label={t("pickColor")}
+              />
+              <Input
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+                pattern="#[0-9a-fA-F]{6}"
+                className="w-28 font-mono"
+                aria-label={t("color")}
+              />
+              <span className="h-9 flex-1 rounded-lg" style={{ background: color }} />
             </div>
+            <Label htmlFor="demo-image" className="text-xs font-normal text-muted-foreground">
+              {t("fromImage")}
+            </Label>
+            <Input
+              id="demo-image"
+              type="file"
+              accept="image/*"
+              onChange={(e) => onImage(e.target.files?.[0])}
+            />
+            {palette.length > 0 && (
+              <div className="flex gap-2" data-testid="palette">
+                {palette.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setColor(c)}
+                    aria-label={c}
+                    className={`size-8 rounded-full ring-offset-2 ${c === color ? "ring-2 ring-foreground" : "ring-1 ring-foreground/20"}`}
+                    style={{ background: c }}
+                  />
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">{t("fromImageHint")}</p>
+          </div>
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="demo-about">{t("about")}</Label>
+            <Input
+              id="demo-about"
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              placeholder={t("aboutPlaceholder")}
+              maxLength={400}
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="demo-city">{t("city")}</Label>
+              <Input id="demo-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="demo-phone">{t("phone")}</Label>
+              <Input
+                id="demo-phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                maxLength={40}
+              />
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="demo-address">{t("address")}</Label>
+            <Input
+              id="demo-address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              maxLength={300}
+            />
+          </div>
+
+          <div className="grid gap-2">
+            <p className="text-sm font-medium">{t("services")}</p>
+            <p className="text-xs text-muted-foreground">{t("servicesHint")}</p>
+            {services.map((s, i) => (
+              <div key={keys[i]} className="grid grid-cols-[1fr_6rem_auto] items-center gap-2">
+                <Input
+                  aria-label={`${t("serviceName")} ${i + 1}`}
+                  value={s.name}
+                  onChange={(e) =>
+                    setServices((all) => all.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
+                  }
+                  maxLength={120}
+                />
+                <Input
+                  aria-label={`${t("servicePrice")} ${i + 1}`}
+                  placeholder={t("servicePrice")}
+                  inputMode="decimal"
+                  value={s.price}
+                  onChange={(e) =>
+                    setServices((all) => all.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))
+                  }
+                  maxLength={20}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={services.length === 1}
+                  onClick={() => {
+                    setServices((all) => all.filter((_, j) => j !== i));
+                    setKeys((all) => all.filter((_, j) => j !== i));
+                  }}
+                >
+                  {t("remove")}
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="justify-self-start"
+              onClick={() => {
+                setServices((all) => [...all, { name: "", price: "" }]);
+                setKeys((all) => [...all, nextKey.current++]);
+              }}
+            >
+              + {t("addService")}
+            </Button>
+          </div>
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {t("invalid")}
+            </p>
           )}
-          <p className="text-xs text-muted-foreground">{t("fromImageHint")}</p>
-        </div>
-
-        <div className="grid gap-1.5">
-          <Label htmlFor="demo-about">{t("about")}</Label>
-          <Input
-            id="demo-about"
-            value={about}
-            onChange={(e) => setAbout(e.target.value)}
-            placeholder={t("aboutPlaceholder")}
-            maxLength={400}
-          />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid gap-1.5">
-            <Label htmlFor="demo-city">{t("city")}</Label>
-            <Input id="demo-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="submit"
+              disabled={pending}
+              className="bg-brand text-brand-foreground hover:bg-brand/90"
+            >
+              {key ? t("update") : t("create")}
+            </Button>
+            {key && <span className="text-xs text-muted-foreground">{t("updateNote")}</span>}
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="demo-phone">{t("phone")}</Label>
-            <Input id="demo-phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} />
-          </div>
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="demo-address">{t("address")}</Label>
-          <Input
-            id="demo-address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            maxLength={300}
-          />
-        </div>
-
-        <div className="grid gap-2">
-          <p className="text-sm font-medium">{t("services")}</p>
-          <p className="text-xs text-muted-foreground">{t("servicesHint")}</p>
-          {services.map((s, i) => (
-            <div key={keys[i]} className="grid grid-cols-[1fr_6rem_auto] items-center gap-2">
-              <Input
-                aria-label={`${t("serviceName")} ${i + 1}`}
-                value={s.name}
-                onChange={(e) =>
-                  setServices((all) => all.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
-                }
-                maxLength={120}
-              />
-              <Input
-                aria-label={`${t("servicePrice")} ${i + 1}`}
-                placeholder={t("servicePrice")}
-                inputMode="decimal"
-                value={s.price}
-                onChange={(e) =>
-                  setServices((all) => all.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))
-                }
-                maxLength={20}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={services.length === 1}
-                onClick={() => {
-                  setServices((all) => all.filter((_, j) => j !== i));
-                  setKeys((all) => all.filter((_, j) => j !== i));
-                }}
-              >
-                {t("remove")}
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="justify-self-start"
-            onClick={() => {
-              setServices((all) => [...all, { name: "", price: "" }]);
-              setKeys((all) => [...all, nextKey.current++]);
-            }}
-          >
-            + {t("addService")}
-          </Button>
-        </div>
-
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {t("invalid")}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="submit"
-            disabled={pending}
-            className="bg-brand text-brand-foreground hover:bg-brand/90"
-          >
-            {key ? t("update") : t("create")}
-          </Button>
-          {key && <span className="text-xs text-muted-foreground">{t("updateNote")}</span>}
-        </div>
-      </form>
+        </form>
+      )}
     </section>
   );
 }

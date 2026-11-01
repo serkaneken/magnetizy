@@ -85,7 +85,16 @@ function nowLocal(): string {
   return d.toISOString().slice(0, 16);
 }
 
-export function MysteryTestForm({ prospectId, test }: { prospectId: string; test: MysteryTest | null }) {
+export function MysteryTestForm({
+  prospectId,
+  test,
+  instructions,
+}: {
+  prospectId: string;
+  test: MysteryTest | null;
+  /** The sector's ready-made question and how to use the result; replaces the generic hint. */
+  instructions?: string;
+}) {
   const t = useTranslations("Admin.assessment");
   const locale = useLocale();
   const [channel, setChannel] = useState<(typeof CHANNELS)[number]>(test?.channel ?? "whatsapp");
@@ -113,7 +122,11 @@ export function MysteryTestForm({ prospectId, test }: { prospectId: string; test
   return (
     <section className="grid gap-3">
       <h3 className="font-medium">{t("mysteryTitle")}</h3>
-      <p className="text-sm text-muted-foreground">{t("mysteryHint")}</p>
+      {instructions ? (
+        <p className="rounded-lg bg-muted/60 p-3 text-sm">{instructions}</p>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("mysteryHint")}</p>
+      )}
       <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="mystery-channel">{t("channel")}</Label>

@@ -786,7 +786,13 @@
         "etkinlik-eglence": "Merhaba, haziranda bir cumartesi için müsait tarihiniz var mı?",
         "uretim-lojistik-b2b": "Merhaba, 500 adetlik sipariş için fiyat ve teslim süresi alabilir miyim?",
         "diger": "Merhaba, bilgi alabilir miyim?"
-      }
+      },
+      "tabs": {
+        "talk": "Talk",
+        "prepare": "Prepare",
+        "demo": "Demo"
+      },
+      "summaryLabel": "Offer summary"
     },
     "assessment": {
       "title": "Pre-visit assessment",
@@ -917,7 +923,7 @@
       "closing": "\"Let's set it up together in 30 minutes so the assistant answers tonight's messages. We'll look at the results together in 7 days.\"",
       "principles": "Method: their own evidence first (the unanswered message), then the loss (customers who left), then a small, risk-free step (7 days free).",
       "invalidUrl": "Enter a valid public website address.",
-      "googleTitle": "4. Google profile check",
+      "googleTitle": "3. Google profile check",
       "googleHint": "Compares the business's Google Maps rating and review count with nearby competitors.",
       "googleCheck": "Check on Google",
       "googleRefresh": "Check again",
@@ -928,10 +934,12 @@
       "googleNoRating": "No Google rating yet",
       "googleCompetitors": "Nearby competitors",
       "googleFetched": "From Google: {date}",
-      "googleNoArea": "Add this business's district or city first; competitors are only compared within the same area."
+      "googleNoArea": "Add this business's district or city first; competitors are only compared within the same area.",
+      "giftHint": "Print the business's own Google review poster and leave it as a gift. It opens doors.",
+      "giftNeedsGoogle": "The poster needs the business's Google listing; this prospect wasn't added from a Google search."
     },
     "demo": {
-      "title": "3. Demo page",
+      "title": "Demo page",
       "hint": "Go to the meeting with a page in the business's own name and colors. Hand over your phone and say \"I made this for you, write like a customer.\"",
       "businessName": "Business name",
       "color": "Brand color",
@@ -957,7 +965,8 @@
       "copy": "Copy link",
       "copied": "Copied",
       "invalid": "Check the business name, the color and at least one service.",
-      "aiNote": "For the demo assistant to really answer, the Anthropic account needs credit."
+      "aiNote": "For the demo assistant to really answer, the Anthropic account needs credit.",
+      "edit": "Edit the demo"
     },
     "playbook": {
       "nav": "Hunting list",

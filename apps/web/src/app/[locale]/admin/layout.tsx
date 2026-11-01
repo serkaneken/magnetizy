@@ -9,12 +9,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const t = useTranslations("Admin");
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
-        {/* Scrolls sideways on phones instead of wrapping */}
-        <nav className="flex min-w-0 items-center gap-4 overflow-x-auto text-sm whitespace-nowrap">
-          <Link href="/admin" className="font-semibold">
-            {t("title")}
-          </Link>
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-3">
+        <Link href="/admin" className="shrink-0 font-semibold">
+          {t("title")}
+        </Link>
+        {/* Phones: the links get their own full-width row under the title and account buttons */}
+        <nav className="order-last flex w-full min-w-0 items-center gap-4 overflow-x-auto text-sm whitespace-nowrap sm:order-none sm:mr-auto sm:w-auto">
           <Link href="/admin/playbook" className="text-muted-foreground hover:text-foreground">
             {t("playbook.nav")}
           </Link>

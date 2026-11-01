@@ -6,7 +6,8 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { Link } from "@/i18n/navigation";
 import { requireFounder } from "@/lib/session";
-import { ProspectPitch } from "../prospect-pitch";
+import { CardLayout } from "../card-layout";
+import { ProspectDemo, ProspectPrepare, ProspectTalk } from "../prospect-pitch";
 
 type Params = Promise<{ templateId: string }>;
 type SearchParams = Promise<{ prospect?: string }>;
@@ -73,32 +74,11 @@ async function VisitCard({ params, searchParams }: { params: Params; searchParam
   const slug = isQuestionGroup(card.groupSlug) ? card.groupSlug : "diger";
   const question = t(`questions.${slug}`);
 
-  return (
-    // Made for a phone in the field: one column, big offer, details folded away
-    <article className="mx-auto grid max-w-md gap-5">
-      <Link
-        href="/admin/prospects"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        ← {t("back")}
-      </Link>
-
-      <header className="grid gap-1">
-        <p className="text-sm text-muted-foreground">
-          {prospect ? t("for", { business: prospect.businessName }) : card.offer.sector}
-          {" · "}
-          {locale === "en" ? card.groupNameEn : card.groupNameTr}
-        </p>
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("offerLabel")}</p>
-        <h1 className="text-3xl leading-tight font-semibold">{card.offer.name}</h1>
-        <p className="text-lg">{card.offer.trialWin}</p>
-      </header>
-
-      {prospect && (
-        <ProspectPitch prospect={prospect} card={card} demoKey={demoKey} templateId={templateId} />
-      )}
-
-      <dl className="grid gap-3 rounded-xl p-4 ring-1 ring-foreground/10">
+  const summary = (
+    // Folded next to a prospect's talk track; it is the whole card without one
+    <details open={!prospect} className="rounded-xl p-4 ring-1 ring-foreground/10">
+      <summary className="cursor-pointer font-medium">{t("summaryLabel")}</summary>
+      <dl className="mt-3 grid gap-3">
         <div>
           <dt className="text-xs text-muted-foreground">{t("pain")}</dt>
           <dd>{card.offer.painPoint}</dd>
@@ -112,34 +92,79 @@ async function VisitCard({ params, searchParams }: { params: Params; searchParam
           <dd>{card.offer.kpi}</dd>
         </div>
       </dl>
+    </details>
+  );
+  const extras = card.extras.length > 0 && (
+    <details className="rounded-xl p-4 ring-1 ring-foreground/10">
+      <summary className="cursor-pointer font-medium">
+        {t("extrasLabel", { count: card.extras.length })}
+      </summary>
+      <ul className="mt-3 grid gap-3">
+        {card.extras.map((e) => (
+          <li key={e.name}>
+            <p className="font-medium">{e.name}</p>
+            <p className="text-sm text-muted-foreground">{e.trialWin}</p>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+  const compliance = (
+    <p className="text-xs text-muted-foreground">
+      <span className="font-medium">{t("compliance")}: </span>
+      {card.complianceNotes}
+    </p>
+  );
 
-      <section className="grid gap-1 rounded-xl bg-muted/60 p-4">
-        <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {t("testLabel")}
-        </h2>
-        <p>{t("test", { question })}</p>
-      </section>
+  return (
+    // Made for a phone in the field: one job per tab; wide screens get two columns
+    <article className={`mx-auto grid w-full gap-5 ${prospect ? "max-w-6xl" : "max-w-2xl"}`}>
+      <Link
+        href="/admin/prospects"
+        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+      >
+        ← {t("back")}
+      </Link>
 
-      {card.extras.length > 0 && (
-        <details className="rounded-xl p-4 ring-1 ring-foreground/10">
-          <summary className="cursor-pointer font-medium">
-            {t("extrasLabel", { count: card.extras.length })}
-          </summary>
-          <ul className="mt-3 grid gap-3">
-            {card.extras.map((e) => (
-              <li key={e.name}>
-                <p className="font-medium">{e.name}</p>
-                <p className="text-sm text-muted-foreground">{e.trialWin}</p>
-              </li>
-            ))}
-          </ul>
-        </details>
+      <header className="grid gap-1">
+        <p className="text-sm text-muted-foreground">
+          {locale === "en" ? card.groupNameEn : card.groupNameTr}
+          {" · "}
+          {t("offerLabel")}: {card.offer.name}
+        </p>
+        <h1 className="text-2xl leading-tight font-semibold sm:text-3xl">
+          {prospect ? prospect.businessName : card.offer.sector}
+        </h1>
+        <p className="text-muted-foreground">🥕 {card.offer.trialWin}</p>
+      </header>
+
+      {prospect ? (
+        <CardLayout
+          labels={{ talk: t("tabs.talk"), prepare: t("tabs.prepare"), demo: t("tabs.demo") }}
+          talk={
+            <>
+              <ProspectTalk prospect={prospect} card={card} />
+              {summary}
+              {extras}
+              {compliance}
+            </>
+          }
+          prepare={<ProspectPrepare prospect={prospect} mysteryHint={t("test", { question })} />}
+          demo={<ProspectDemo prospect={prospect} card={card} demoKey={demoKey} templateId={templateId} />}
+        />
+      ) : (
+        <>
+          {summary}
+          <section className="grid gap-1 rounded-xl bg-muted/60 p-4">
+            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              {t("testLabel")}
+            </h2>
+            <p>{t("test", { question })}</p>
+          </section>
+          {extras}
+          {compliance}
+        </>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        <span className="font-medium">{t("compliance")}: </span>
-        {card.complianceNotes}
-      </p>
     </article>
   );
 }

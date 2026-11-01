@@ -786,7 +786,13 @@
         "etkinlik-eglence": "Merhaba, haziranda bir cumartesi için müsait tarihiniz var mı?",
         "uretim-lojistik-b2b": "Merhaba, 500 adetlik sipariş için fiyat ve teslim süresi alabilir miyim?",
         "diger": "Merhaba, bilgi alabilir miyim?"
-      }
+      },
+      "tabs": {
+        "talk": "Konuşma",
+        "prepare": "Hazırlık",
+        "demo": "Demo"
+      },
+      "summaryLabel": "Teklifin özeti"
     },
     "assessment": {
       "title": "Ziyaret öncesi analiz",
@@ -917,7 +923,7 @@
       "closing": "\"Şimdi 30 dakikada birlikte kuralım; bu akşam gelen mesajları asistan karşılasın. 7 gün sonra sonuca birlikte bakarız.\"",
       "principles": "Yöntem: önce kendi kanıtı (cevapsız mesajı), sonra kayıp (kaçan müşteri), sonra küçük ve risksiz adım (7 gün ücretsiz).",
       "invalidUrl": "Geçerli, herkese açık bir web sitesi adresi gir.",
-      "googleTitle": "4. Google profil kontrolü",
+      "googleTitle": "3. Google profil kontrolü",
       "googleHint": "İşletmenin Google Haritalar'daki puanını ve yorum sayısını çevresindeki rakiplerle karşılaştırır.",
       "googleCheck": "Google'da kontrol et",
       "googleRefresh": "Yeniden kontrol et",
@@ -928,10 +934,12 @@
       "googleNoRating": "Google'da henüz puanı yok",
       "googleCompetitors": "Çevredeki rakipler",
       "googleFetched": "Google'dan alındı: {date}",
-      "googleNoArea": "Önce bu işletmenin ilçesini ya da şehrini gir; rakipler yalnızca aynı bölgede karşılaştırılır."
+      "googleNoArea": "Önce bu işletmenin ilçesini ya da şehrini gir; rakipler yalnızca aynı bölgede karşılaştırılır.",
+      "giftHint": "İşletmenin kendi Google yorum posterini yazdır, ziyarette hediye bırak. Kapıyı açar.",
+      "giftNeedsGoogle": "Poster için işletmenin Google kaydı gerekiyor; bu hedef Google aramasıyla eklenmemiş."
     },
     "demo": {
-      "title": "3. Demo sayfası",
+      "title": "Demo sayfası",
       "hint": "Görüşmeye işletmenin kendi adı ve renkleriyle hazırlanmış bir sayfayla git. Telefonu uzatıp \"Sizin için hazırladım, bir müşteri gibi yazın\" de.",
       "businessName": "İşletme adı",
       "color": "Marka rengi",
@@ -957,7 +965,8 @@
       "copy": "Linki kopyala",
       "copied": "Kopyalandı",
       "invalid": "İşletme adını, rengi ve en az bir hizmeti kontrol et.",
-      "aiNote": "Demodaki asistanın gerçekten cevap vermesi için Anthropic hesabında kredi olmalı."
+      "aiNote": "Demodaki asistanın gerçekten cevap vermesi için Anthropic hesabında kredi olmalı.",
+      "edit": "Demoyu düzenle"
     },
     "playbook": {
       "nav": "Av listem",

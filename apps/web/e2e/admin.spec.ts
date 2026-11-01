@@ -47,13 +47,13 @@ test("the founder finds a target customer and opens a visit card", async ({ page
 
   await row.getByRole("link", { name: "Kartı aç" }).click();
   await expect(page).toHaveURL(/\/tr\/admin\/visit-card\//);
-  await expect(page.getByText(`${name} için`)).toBeVisible();
-  await expect(page.getByText("Ana teklif", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByText(/Ana teklif:/)).toBeVisible();
   await expect(page.getByText("Gizli müşteri testi").first()).toBeVisible();
 
   // Pre-visit assessment: no website yet, so the talk opens with the hosted page offer
   await expect(page.getByTestId("opening")).toContainText("Google'da aradım");
-  await expect(page.getByText("🥕")).toBeVisible();
+  await expect(page.getByText("🥕").first()).toBeVisible();
 
   // The founder's own evidence takes over the opening line
   await page.getByLabel("Mesajı attığın zaman").fill("2026-10-27T22:40");
@@ -90,6 +90,17 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   // The hero is painted in the prospect's brand color
   await expect(visitor.locator("section").first()).toHaveCSS("background-color", "rgb(225, 29, 72)");
   await visitor.close();
+
+  // On a phone the card is three tabs: one job at a time
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId("opening")).toBeVisible();
+  await expect(page.getByTestId("demo-ready")).toBeHidden();
+  await page.getByRole("tab", { name: "Demo" }).click();
+  await expect(page.getByTestId("demo-ready")).toBeVisible();
+  await expect(page.getByTestId("opening")).toBeHidden();
+  await page.getByRole("tab", { name: "Hazırlık" }).click();
+  await expect(page.getByTestId("google-check")).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   // Demos are not customers: they stay out of the command center
   await page.goto("/tr/admin");

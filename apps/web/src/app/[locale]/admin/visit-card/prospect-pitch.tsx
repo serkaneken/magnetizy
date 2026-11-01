@@ -34,19 +34,8 @@ const SEVERITY_STYLE: Record<Gap["severity"], string> = {
 };
 
 /** Talk track for one prospect, built from the catalog and the evidence gathered before the visit. */
-export async function ProspectPitch({
-  prospect,
-  card,
-  demoKey,
-  templateId,
-}: {
-  prospect: ProspectRow;
-  card: VisitCard;
-  demoKey: string | null;
-  templateId: string;
-}) {
+export async function ProspectTalk({ prospect, card }: { prospect: ProspectRow; card: VisitCard }) {
   const t = await getTranslations("Admin.assessment");
-  const tp = await getTranslations("Poster");
   const { scan, mystery, google } = readAssessment(prospect);
   const pitch = buildPitch({ template: card.offer, website: prospect.website, scan, mystery, google });
 
@@ -57,113 +46,152 @@ export async function ProspectPitch({
   });
 
   return (
-    <>
-      <section className="grid gap-4 rounded-xl bg-brand/5 p-4 ring-1 ring-brand/30">
-        <h2 className="text-xs font-medium tracking-wide text-brand uppercase">{t("pitchTitle")}</h2>
+    <section className="grid gap-4 rounded-xl bg-brand/5 p-4 ring-1 ring-brand/30">
+      <h2 className="text-xs font-medium tracking-wide text-brand uppercase">{t("pitchTitle")}</h2>
 
-        <div className="grid gap-1">
-          <h3 className="text-xs text-muted-foreground">{t("openingTitle")}</h3>
-          <blockquote className="text-lg leading-snug" data-testid="opening">
-            {pitch.opening.code === "pain"
-              ? t("openings.pain", { sector: card.offer.sector, pain: pitch.painPoint })
-              : t(`openings.${pitch.opening.code}`, params(pitch.opening.params))}
-          </blockquote>
-        </div>
+      <div className="grid gap-1">
+        <h3 className="text-xs text-muted-foreground">{t("openingTitle")}</h3>
+        <blockquote className="text-lg leading-snug" data-testid="opening">
+          {pitch.opening.code === "pain"
+            ? t("openings.pain", { sector: card.offer.sector, pain: pitch.painPoint })
+            : t(`openings.${pitch.opening.code}`, params(pitch.opening.params))}
+        </blockquote>
+      </div>
 
-        <div className="grid gap-1">
-          <h3 className="text-xs text-muted-foreground">{t("carrotTitle")}</h3>
-          <p className="font-medium">🥕 {pitch.carrot.trialWin}</p>
-          <p className="text-xs text-muted-foreground">{t("measure", { kpi: pitch.carrot.kpi })}</p>
-        </div>
+      <div className="grid gap-1">
+        <h3 className="text-xs text-muted-foreground">{t("carrotTitle")}</h3>
+        <p className="font-medium">🥕 {pitch.carrot.trialWin}</p>
+        <p className="text-xs text-muted-foreground">{t("measure", { kpi: pitch.carrot.kpi })}</p>
+      </div>
 
-        {pitch.offerHostedPage && <p className="rounded-lg bg-background p-3 text-sm">{t("hostedOffer")}</p>}
+      {pitch.offerHostedPage && <p className="rounded-lg bg-background p-3 text-sm">{t("hostedOffer")}</p>}
 
-        <div className="grid gap-2">
-          <h3 className="text-xs text-muted-foreground">{t("gapsTitle")}</h3>
-          {pitch.gaps.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("noGaps")}</p>
-          ) : (
-            <ul className="grid gap-2" data-testid="gaps">
-              {pitch.gaps.map((g) => (
-                <li key={g.code} className="grid gap-1 text-sm">
-                  <span
-                    className={cn(
-                      "w-fit rounded px-1.5 py-0.5 text-[10px] font-medium",
-                      SEVERITY_STYLE[g.severity],
-                    )}
-                  >
-                    {t(`severity.${g.severity}`)}
-                  </span>
-                  {t(`gaps.${g.code}`, params(g.params))}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {pitch.questions.length > 0 && (
-          <div className="grid gap-1">
-            <h3 className="text-xs text-muted-foreground">{t("questionsTitle")}</h3>
-            <ul className="grid list-disc gap-1 pl-5 text-sm">
-              {pitch.questions.map((q) => (
-                <li key={q}>{t(`questions.${q}`)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <details className="rounded-lg bg-background p-3">
-          <summary className="cursor-pointer text-sm font-medium">{t("objectionsTitle")}</summary>
-          <dl className="mt-3 grid gap-3 text-sm">
-            {pitch.objections.map((o) => (
-              <div key={o}>
-                <dt className="font-medium">{t(`objections.${o}.q`)}</dt>
-                <dd className="text-muted-foreground">{t(`objections.${o}.a`)}</dd>
-              </div>
+      <div className="grid gap-2">
+        <h3 className="text-xs text-muted-foreground">{t("gapsTitle")}</h3>
+        {pitch.gaps.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("noGaps")}</p>
+        ) : (
+          <ul className="grid gap-2" data-testid="gaps">
+            {pitch.gaps.map((g) => (
+              <li key={g.code} className="grid gap-1 text-sm">
+                <span
+                  className={cn(
+                    "w-fit rounded px-1.5 py-0.5 text-[10px] font-medium",
+                    SEVERITY_STYLE[g.severity],
+                  )}
+                >
+                  {t(`severity.${g.severity}`)}
+                </span>
+                {t(`gaps.${g.code}`, params(g.params))}
+              </li>
             ))}
-          </dl>
-        </details>
-
-        <div className="grid gap-1">
-          <h3 className="text-xs text-muted-foreground">{t("closingTitle")}</h3>
-          <p>{t("closing")}</p>
-        </div>
-        <p className="text-xs text-muted-foreground">{t("principles")}</p>
-      </section>
-
-      <section className="grid gap-5 rounded-xl p-4 ring-1 ring-foreground/10">
-        <div>
-          <h2 className="font-medium">{t("title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <WebsiteScanForm prospectId={prospect.id} website={prospect.website} scan={scan} />
-        <MysteryTestForm prospectId={prospect.id} test={mystery} />
-        {prospect.googlePlaceId && (
-          <Link
-            href={`/poster/prospect/${prospect.id}`}
-            className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
-          >
-            {tp("gift")}
-          </Link>
+          </ul>
         )}
-        <GoogleCheck
-          prospectId={prospect.id}
-          profile={google}
-          audit={google ? auditGoogleProfile(google) : null}
-        />
-        <DemoBuilder
-          appUrl={(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}
-          demoKey={demoKey}
-          defaults={{
-            prospectId: prospect.id,
-            sectorTemplateId: templateId,
-            businessName: prospect.businessName,
-            city: [prospect.district, prospect.city].filter(Boolean).join(", "),
-            phone: prospect.publicPhone ?? "",
-            services: sampleServices(card.offer.sector),
-          }}
-        />
-      </section>
-    </>
+      </div>
+
+      {pitch.questions.length > 0 && (
+        <div className="grid gap-1">
+          <h3 className="text-xs text-muted-foreground">{t("questionsTitle")}</h3>
+          <ul className="grid list-disc gap-1 pl-5 text-sm">
+            {pitch.questions.map((q) => (
+              <li key={q}>{t(`questions.${q}`)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <details className="rounded-lg bg-background p-3">
+        <summary className="cursor-pointer text-sm font-medium">{t("objectionsTitle")}</summary>
+        <dl className="mt-3 grid gap-3 text-sm">
+          {pitch.objections.map((o) => (
+            <div key={o}>
+              <dt className="font-medium">{t(`objections.${o}.q`)}</dt>
+              <dd className="text-muted-foreground">{t(`objections.${o}.a`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+
+      <div className="grid gap-1">
+        <h3 className="text-xs text-muted-foreground">{t("closingTitle")}</h3>
+        <p>{t("closing")}</p>
+      </div>
+      <p className="text-xs text-muted-foreground">{t("principles")}</p>
+    </section>
+  );
+}
+
+/** Evidence to gather before the visit; each finding sharpens the talk track. */
+export async function ProspectPrepare({
+  prospect,
+  mysteryHint,
+}: {
+  prospect: ProspectRow;
+  mysteryHint: string;
+}) {
+  const t = await getTranslations("Admin.assessment");
+  const { scan, mystery, google } = readAssessment(prospect);
+  return (
+    <section className="grid gap-5 rounded-xl p-4 ring-1 ring-foreground/10">
+      <div>
+        <h2 className="font-medium">{t("title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+      </div>
+      <WebsiteScanForm prospectId={prospect.id} website={prospect.website} scan={scan} />
+      <MysteryTestForm prospectId={prospect.id} test={mystery} instructions={mysteryHint} />
+      <GoogleCheck
+        prospectId={prospect.id}
+        profile={google}
+        audit={google ? auditGoogleProfile(google) : null}
+      />
+    </section>
+  );
+}
+
+/** What to show and leave behind: the prospect's own demo and a review poster as a gift. */
+export async function ProspectDemo({
+  prospect,
+  card,
+  demoKey,
+  templateId,
+}: {
+  prospect: ProspectRow;
+  card: VisitCard;
+  demoKey: string | null;
+  templateId: string;
+}) {
+  const tp = await getTranslations("Poster");
+  const ta = await getTranslations("Admin.assessment");
+  return (
+    <section className="grid gap-5 rounded-xl p-4 ring-1 ring-foreground/10">
+      <DemoBuilder
+        appUrl={(process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "")}
+        demoKey={demoKey}
+        defaults={{
+          prospectId: prospect.id,
+          sectorTemplateId: templateId,
+          businessName: prospect.businessName,
+          city: [prospect.district, prospect.city].filter(Boolean).join(", "),
+          phone: prospect.publicPhone ?? "",
+          services: sampleServices(card.offer.sector),
+        }}
+      />
+      <div className="grid gap-2 border-t pt-4">
+        <h3 className="font-medium">{tp("gift")}</h3>
+        {prospect.googlePlaceId ? (
+          <>
+            <p className="text-sm text-muted-foreground">{ta("giftHint")}</p>
+            <Link
+              href={`/poster/prospect/${prospect.id}`}
+              className={buttonVariants({ className: "justify-self-start" })}
+            >
+              {tp("open")}
+            </Link>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">{ta("giftNeedsGoogle")}</p>
+        )}
+      </div>
+    </section>
   );
 }
