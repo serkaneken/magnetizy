@@ -130,10 +130,24 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await expect(owner.getByText("FitPower Kocamustafapaşa").first()).toBeVisible();
   await expect(owner.getByText("Denemede 7 gün kaldı")).toBeVisible();
 
-  // The link works once
+  // The link hands over once; afterwards it is the owner's way back to their business
   await owner.goto(claimUrl);
-  await expect(owner.getByTestId("claim-invalid")).toBeVisible();
+  await expect(owner.getByTestId("claim-claimed")).toContainText("zaten hesabına aldın");
+  await owner.goto(claimUrl);
+  await owner.getByRole("button", { name: "Panele git" }).click();
+  await expect(owner).toHaveURL(/\/tr\/dashboard$/);
+  await expect(owner.getByText("FitPower Kocamustafapaşa").first()).toBeVisible();
   await ownerContext.close();
+
+  // Someone else opening the used link only sees where to sign in, nothing is handed over again
+  const strangerContext = await page.context().browser()!.newContext();
+  const stranger = await strangerContext.newPage();
+  await stranger.goto(claimUrl);
+  await expect(stranger.getByTestId("claim-claimed")).toContainText(
+    "Devralırken kullandığın e-postayla giriş yap",
+  );
+  await expect(stranger.getByRole("button", { name: "Asistanımı hesabıma al" })).toHaveCount(0);
+  await strangerContext.close();
 
   // Now a real customer: it shows up in the command center
   await page.goto("/tr/admin");

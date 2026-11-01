@@ -44,6 +44,10 @@ export async function latestOrganizationId(userId: string): Promise<string | nul
   return row?.organizationId ?? null;
 }
 
+export async function isMember(organizationId: string, userId: string): Promise<boolean> {
+  return (await membershipIn(organizationId, userId)) !== null;
+}
+
 async function membershipIn(organizationId: string, userId: string) {
   // organizations and memberships are outside RLS (Better Auth reads them without a tenant)
   const [row] = await getDb()

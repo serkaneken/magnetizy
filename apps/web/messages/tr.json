@@ -932,7 +932,7 @@
         }
       },
       "closingTitle": "Kapanış",
-      "closing": "\"Şimdi 30 dakikada birlikte kuralım; bu akşam gelen mesajları asistan karşılasın. 7 gün sonra sonuca birlikte bakarız.\"",
+      "closing": "\"Sizin için hazırladım bile. Şu kodu telefonunuzla okutun, hesabınıza geçsin; bu akşam gelen mesajları asistan karşılasın. 7 gün sonra sonuca birlikte bakarız.\"",
       "principles": "Yöntem: önce kendi kanıtı (cevapsız mesajı), sonra kayıp (kaçan müşteri), sonra küçük ve risksiz adım (7 gün ücretsiz).",
       "invalidUrl": "Geçerli, herkese açık bir web sitesi adresi gir.",
       "googleTitle": "3. Google profil kontrolü",
@@ -1072,6 +1072,14 @@
     "signIn": "Hesabım var, giriş yap",
     "claim": "Asistanımı hesabıma al",
     "invalidTitle": "Bu link artık geçerli değil",
-    "invalid": "Link kullanılmış ya da süresi dolmuş olabilir. Seni ziyaret eden kişiden yeni bir link iste."
+    "invalid": "Bu link tanınmıyor. Linki eksiksiz kopyaladığından emin ol ya da seni ziyaret eden kişiden yeni bir link iste.",
+    "expiredTitle": "Bu linkin süresi dolmuş",
+    "expired": "Devir linkleri 7 gün geçerli. Seni ziyaret eden kişiden yeni bir link iste.",
+    "claimedTitle": "{business} hesabın hazır",
+    "claimedOwner": "Bu asistanı zaten hesabına aldın. Paneline buradan geçebilirsin.",
+    "openPanel": "Panele git",
+    "claimedSignIn": "Bu asistan hesabına devredildi. Devralırken kullandığın e-postayla giriş yap.",
+    "signInCta": "Giriş yap",
+    "claimedOther": "Bu asistan başka bir hesaba devredildi. Senin işletmense, devralırken kullandığın e-postayla giriş yap."
   }
 }

@@ -324,10 +324,13 @@ describe("demo handover", () => {
     const [stored] = await system((tx) => tx.select().from(prospects).where(eq(prospects.id, prospect!.id)));
     expect(stored?.handoverTokenHash).not.toBe(token);
     expect(await system((tx) => findHandover(tx, token, now))).toMatchObject({
+      status: "open",
       businessName: "FitPower Kocamustafapaşa",
     });
     // Expired after 7 days; nonsense tokens find nothing
-    expect(await system((tx) => findHandover(tx, token, new Date("2026-11-10T10:00:00Z")))).toBeNull();
+    expect(await system((tx) => findHandover(tx, token, new Date("2026-11-10T10:00:00Z")))).toEqual({
+      status: "expired",
+    });
     expect(await system((tx) => findHandover(tx, "x".repeat(32), now))).toBeNull();
 
     const [user] = await ownerDb
@@ -349,12 +352,8 @@ describe("demo handover", () => {
       );
       expect(member).toMatchObject({ userId: user!.id, role: "owner" });
       const [after] = await system((tx) => tx.select().from(prospects).where(eq(prospects.id, prospect!.id)));
-      expect(after).toMatchObject({
-        status: "trial",
-        organizationId: orgId,
-        demoOrganizationId: null,
-        handoverTokenHash: null,
-      });
+      expect(after).toMatchObject({ status: "trial", organizationId: orgId, demoOrganizationId: null });
+      expect(after?.handoverClaimedAt).toEqual(now);
 
       // The visit's chat is kept but out of the inbox and the results
       const owner = { organizationId: orgId, locationScope: "all" as const };
@@ -367,7 +366,12 @@ describe("demo handover", () => {
         catalog: [{ name: "Aylık üyelik", priceMinor: 150000 }],
       });
 
-      // The link works once
+      // The link hands over once; afterwards it only leads the owner back to their business
+      expect(await system((tx) => findHandover(tx, token, new Date("2026-12-20T10:00:00Z")))).toEqual({
+        status: "claimed",
+        organizationId: orgId,
+        businessName: "FitPower Kocamustafapaşa",
+      });
       await expect(system((tx) => claimHandover(tx, { token, userId: user!.id }, now))).rejects.toThrow(
         HandoverError,
       );

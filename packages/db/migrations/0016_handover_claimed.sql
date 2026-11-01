@@ -1,0 +1,1 @@
+ALTER TABLE "prospects" ADD COLUMN "handover_claimed_at" timestamp with time zone;

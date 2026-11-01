@@ -932,7 +932,7 @@
         }
       },
       "closingTitle": "Closing",
-      "closing": "\"Let's set it up together in 30 minutes so the assistant answers tonight's messages. We'll look at the results together in 7 days.\"",
+      "closing": "\"I've already prepared it for you. Scan this code with your phone and it moves to your account; tonight's messages get answered by the assistant. We'll look at the results together in 7 days.\"",
       "principles": "Method: their own evidence first (the unanswered message), then the loss (customers who left), then a small, risk-free step (7 days free).",
       "invalidUrl": "Enter a valid public website address.",
       "googleTitle": "3. Google profile check",
@@ -1072,6 +1072,14 @@
     "signIn": "I have an account, sign in",
     "claim": "Add the assistant to my account",
     "invalidTitle": "This link is no longer valid",
-    "invalid": "It may have been used already or expired. Ask the person who visited you for a new link."
+    "invalid": "This link isn't recognised. Make sure you copied all of it, or ask the person who visited you for a new one.",
+    "expiredTitle": "This link has expired",
+    "expired": "Handover links are valid for 7 days. Ask the person who visited you for a new one.",
+    "claimedTitle": "Your {business} account is ready",
+    "claimedOwner": "You've already added this assistant to your account. Go to your panel from here.",
+    "openPanel": "Go to my panel",
+    "claimedSignIn": "This assistant was handed over to your account. Sign in with the email you used when you took it over.",
+    "signInCta": "Sign in",
+    "claimedOther": "This assistant was handed over to another account. If it's your business, sign in with the email you used when you took it over."
   }
 }

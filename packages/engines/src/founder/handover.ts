@@ -1,7 +1,7 @@
 import type { Queryable } from "@ai-asistan/db";
 import { conversations, memberships, metricEvents, organizations, prospects } from "@ai-asistan/db/schema";
 import { lookupHash } from "@ai-asistan/shared/crypto";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
@@ -36,35 +36,45 @@ export async function createHandover(
     .set({
       handoverTokenHash: lookupHash(token),
       handoverExpiresAt: new Date(now.getTime() + HANDOVER_DAYS * 86_400_000),
+      handoverClaimedAt: null,
     })
     .where(eq(prospects.id, prospectId));
   return token;
 }
 
-export interface Handover {
-  prospectId: string;
-  organizationId: string;
-  businessName: string;
-}
+/**
+ * What a handover link leads to. A claimed link keeps working as the owner's way back in
+ * (sign in, open the panel); it never hands the business over a second time.
+ */
+export type HandoverLink =
+  | { status: "open"; prospectId: string; organizationId: string; businessName: string }
+  | { status: "claimed"; organizationId: string; businessName: string }
+  | { status: "expired" };
 
-/** The demo a link points to, while the link is unused, unexpired and the demo still unclaimed. */
 export async function findHandover(
   tx: Queryable,
   token: string,
   now: Date = new Date(),
-): Promise<Handover | null> {
+): Promise<HandoverLink | null> {
   if (!handoverTokenSchema.safeParse(token).success) return null;
-  const [row] = await tx
-    .select({ prospect: prospects, organization: organizations })
+  const [prospect] = await tx
+    .select()
     .from(prospects)
-    .innerJoin(organizations, eq(organizations.id, prospects.demoOrganizationId))
-    .where(and(eq(prospects.handoverTokenHash, lookupHash(token)), gt(prospects.handoverExpiresAt, now)));
-  if (!row?.organization.isDemo) return null;
-  return {
-    prospectId: row.prospect.id,
-    organizationId: row.organization.id,
-    businessName: row.organization.name,
-  };
+    .where(eq(prospects.handoverTokenHash, lookupHash(token)));
+  if (!prospect) return null;
+  if (prospect.handoverClaimedAt) {
+    if (!prospect.organizationId) return null;
+    const [org] = await tx.select().from(organizations).where(eq(organizations.id, prospect.organizationId));
+    return org ? { status: "claimed", organizationId: org.id, businessName: org.name } : null;
+  }
+  if (!prospect.handoverExpiresAt || prospect.handoverExpiresAt <= now) return { status: "expired" };
+  if (!prospect.demoOrganizationId) return null;
+  const [demo] = await tx
+    .select()
+    .from(organizations)
+    .where(eq(organizations.id, prospect.demoOrganizationId));
+  if (!demo?.isDemo) return null;
+  return { status: "open", prospectId: prospect.id, organizationId: demo.id, businessName: demo.name };
 }
 
 /**
@@ -80,9 +90,13 @@ export async function claimHandover(
   // Spend the link in one statement, so two people opening it at once cannot both claim it
   const [spent] = await tx
     .update(prospects)
-    .set({ handoverTokenHash: null, handoverExpiresAt: null })
+    .set({ handoverClaimedAt: now })
     .where(
-      and(eq(prospects.handoverTokenHash, lookupHash(input.token)), gt(prospects.handoverExpiresAt, now)),
+      and(
+        eq(prospects.handoverTokenHash, lookupHash(input.token)),
+        gt(prospects.handoverExpiresAt, now),
+        isNull(prospects.handoverClaimedAt),
+      ),
     )
     .returning({ prospectId: prospects.id, organizationId: prospects.demoOrganizationId });
   const organizationId = spent?.organizationId;

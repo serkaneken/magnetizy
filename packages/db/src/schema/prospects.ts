@@ -39,6 +39,8 @@ export const prospects = pgTable(
     // One-time link that hands the demo over to the owner; only its keyed hash is stored
     handoverTokenHash: text("handover_token_hash").unique(),
     handoverExpiresAt: timestamptz("handover_expires_at"),
+    // Set when the owner took the demo over; the same link then leads them back to sign in
+    handoverClaimedAt: timestamptz("handover_claimed_at"),
     // Set once the prospect signs up
     organizationId: uuid("organization_id").references(() => organizations.id, { onDelete: "set null" }),
     createdAt: createdAt(),

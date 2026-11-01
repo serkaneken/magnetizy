@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { CenteredCard } from "@/components/centered-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getSession } from "@/lib/session";
+import { getSession, isMember } from "@/lib/session";
 import { ClaimButton } from "./claim-button";
 
 type Params = Promise<{ token: string }>;
@@ -22,22 +22,47 @@ export default function ClaimPage({ params }: { params: Params }) {
 async function Claim({ params }: { params: Params }) {
   const t = await getTranslations("Claim");
   const { token } = await params;
-  const handover = await withSystemAccess("demo handover: show the claim page", (tx) =>
-    findHandover(tx, token),
-  );
-  if (!handover) {
+  const link = await withSystemAccess("demo handover: show the claim page", (tx) => findHandover(tx, token));
+  if (!link || link.status === "expired") {
     return (
-      <CenteredCard title={t("invalidTitle")}>
+      <CenteredCard title={t(link ? "expiredTitle" : "invalidTitle")}>
         <p className="text-sm text-muted-foreground" data-testid="claim-invalid">
-          {t("invalid")}
+          {t(link ? "expired" : "invalid")}
         </p>
       </CenteredCard>
     );
   }
   const session = await getSession();
   const next = encodeURIComponent(`/claim/${token}`);
+
+  // Already taken over: the link is the owner's way back, never a second handover
+  if (link.status === "claimed") {
+    const owner = session ? await isMember(link.organizationId, session.user.id) : false;
+    return (
+      <CenteredCard title={t("claimedTitle", { business: link.businessName })}>
+        <div className="grid gap-4" data-testid="claim-claimed">
+          {owner ? (
+            <>
+              <p className="text-muted-foreground">{t("claimedOwner")}</p>
+              <ClaimButton token={token} mode="open" />
+            </>
+          ) : session ? (
+            <p className="text-sm text-muted-foreground">{t("claimedOther")}</p>
+          ) : (
+            <>
+              <p className="text-muted-foreground">{t("claimedSignIn")}</p>
+              <Link href={`/sign-in?next=${next}`} className={buttonVariants({ size: "lg" })}>
+                {t("signInCta")}
+              </Link>
+            </>
+          )}
+        </div>
+      </CenteredCard>
+    );
+  }
+
   return (
-    <CenteredCard title={t("title", { business: handover.businessName })}>
+    <CenteredCard title={t("title", { business: link.businessName })}>
       <div className="grid gap-4" data-testid="claim">
         <p className="text-muted-foreground">{t("subtitle")}</p>
         <ul className="grid gap-1.5 text-sm">
