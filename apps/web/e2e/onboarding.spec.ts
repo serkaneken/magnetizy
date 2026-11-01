@@ -102,3 +102,14 @@ test("the back button returns to the landing page section", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Sık sorulan sorular" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hesap oluştur" })).toHaveCount(0);
 });
+
+test("the language menu switches the language and back, staying on the same page", async ({ page }) => {
+  await page.goto("/tr");
+  await page.getByRole("button", { name: "Dil / Language" }).first().click();
+  await page.getByRole("menuitem", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("turns messages into bookings");
+  await page.getByRole("button", { name: "Dil / Language" }).first().click();
+  await page.getByRole("menuitem", { name: "Türkçe" }).click();
+  await expect(page).toHaveURL(/\/tr$/);
+});
