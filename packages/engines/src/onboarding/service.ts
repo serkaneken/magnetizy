@@ -144,6 +144,7 @@ export async function saveBusinessDetails(db: ScopedDb, details: BusinessDetails
     phone: details.phone,
     monthlyGoal: details.monthlyGoal ?? null,
     ...(details.followUpEnabled === undefined ? {} : { followUpEnabled: details.followUpEnabled }),
+    ...(details.bookingUrl === undefined ? {} : { bookingUrl: details.bookingUrl }),
   });
   await db.delete(catalogItems, isNull(catalogItems.locationId));
   // now() is fixed for the whole transaction; offset createdAt so items keep the order they were typed in

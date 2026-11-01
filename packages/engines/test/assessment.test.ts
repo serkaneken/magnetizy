@@ -141,6 +141,17 @@ describe("findGaps and buildPitch", () => {
     expect(pitch.opening.code).toBe("pain");
     expect(pitch.questions).toEqual([]);
   });
+
+  it('answers "we already have a booking system" first when their site has one', () => {
+    const withBooking = analyzeWebsite(page(`<a href="https://booksy.com/tr-tr/123">Online randevu</a>`));
+    expect(
+      buildPitch({ template, website: "salon.example", scan: withBooking, mystery: null }).objections[0],
+    ).toBe("we_have_booking");
+    const without = analyzeWebsite(page(`<p>Hoş geldiniz</p>`));
+    expect(
+      buildPitch({ template, website: "salon.example", scan: without, mystery: null }).objections,
+    ).not.toContain("we_have_booking");
+  });
 });
 
 describe("Google in the talk track", () => {

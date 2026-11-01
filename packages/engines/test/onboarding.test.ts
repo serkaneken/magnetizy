@@ -119,6 +119,24 @@ describe("businessDetailsSchema", () => {
     ).toBe(false);
   });
 
+  it("accepts a public booking page and refuses anything else", () => {
+    const withLink = (bookingUrl: string) => businessDetailsSchema.safeParse({ ...valid, bookingUrl });
+    expect(withLink("salonum.com/randevu").data?.bookingUrl).toBe("https://salonum.com/randevu");
+    expect(withLink("https://booksy.com/tr-tr/12345").data?.bookingUrl).toBe(
+      "https://booksy.com/tr-tr/12345",
+    );
+    expect(withLink("").data?.bookingUrl).toBeNull();
+    for (const bad of [
+      "http://salonum.com",
+      "https://localhost/x",
+      "https://10.0.0.1/x",
+      "https://user@salon.com",
+      "randevu",
+    ]) {
+      expect(withLink(bad).success, bad).toBe(false);
+    }
+  });
+
   it("points at the sections that need fixing", () => {
     const result = businessDetailsSchema.safeParse({
       ...valid,

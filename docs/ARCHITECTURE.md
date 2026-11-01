@@ -258,6 +258,18 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - **Ölçüm:** `appointment_requested` (değer: liste fiyatları toplamı), `appointment_confirmed`, `appointment_declined`,
   `follow_up_sent`. Sonuçlarım'daki "onaylananların değeri" gerçek liste fiyatlarının toplamıdır, tahmin değildir.
 
+## Kendi randevu programı olan işletmeler
+
+- İşletme ayarlarda "Online randevu linki" girerse (`business_profiles.booking_url`), asistan randevu isteyen ya da fiyat
+  soran müşteriye talep toplamak yerine bu linki aynen gönderir. Model yine de randevu bilgisi döndürse kod bunu yok
+  sayar; bu işletmelerde `appointments` talebi oluşmaz.
+- Link yalnızca paylaşılır, sunucu tarafından hiç çekilmez. Bu yüzden doğrulama tarayıcıda da çalışan hafif bir
+  kontroldür: https, gerçek bir alan adı; IP, localhost ve kullanıcı adı içeren adresler reddedilir. "salonum.com/x"
+  yazılırsa https eklenir.
+- Ölçüm: cevap linki içeriyorsa `booking_link_sent` olayı yazılır; Sonuçlarım'da konuşma başına bir kez sayılır.
+- Saha: web sitesi taramasında online randevu sinyali varsa ziyaret kartının itiraz listesi "Bizim zaten randevu
+  programımız var" cevabıyla başlar. Demo oluşturucuda da isteğe bağlı randevu linki vardır.
+
 ## Demoyu müşteriye devretme
 
 - Kurucu ziyaret kartında demo hazırsa "Devir linki oluştur" der (`packages/engines/src/founder/handover.ts`). Link

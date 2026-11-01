@@ -30,6 +30,8 @@ export interface SalesResults {
   followUpsSent: number;
   /** Follow-ups that the customer answered with an appointment request. */
   followUpsBooked: number;
+  /** Customers sent to the business's own booking page, counted once per conversation. */
+  bookingLinksSent: number;
 }
 
 export interface Results {
@@ -112,6 +114,7 @@ export function computeSales(events: EventRow[], from: Date, to: Date): SalesRes
       const at = followUpAt.get(e.conversationId);
       return at !== undefined && e.occurredAt > at;
     }).length,
+    bookingLinksSent: new Set(of("booking_link_sent").map((e) => e.conversationId)).size,
   };
 }
 

@@ -312,4 +312,34 @@ describe("selling: bookings, add-ons and follow-ups", () => {
     expect(fon?.upsellItemId).toBeNull(); // never itself
     expect(profile?.followUpEnabled).toBe(false);
   });
+
+  it("sends customers to the business's own booking page instead of collecting requests", async () => {
+    await withTenant(
+      owner,
+      (db) => db.update(businessProfiles, { bookingUrl: "https://booksy.com/tr-tr/12345" }),
+      appDb,
+    );
+    const m = model({
+      reply: "Buradan size uygun saati seçebilirsiniz: https://booksy.com/tr-tr/12345",
+      intent: "booking",
+      // Even if the model tries, nothing is collected here
+      booking: {
+        serviceIds: [haircut],
+        startsAt: "2026-11-04 15:00",
+        customerName: "Ayşe",
+        phone: "05321112233",
+      },
+    });
+    await ask(m, "Yarın için randevu alabilir miyim?");
+    await ask(m, "Bir de cumartesi?");
+
+    expect(m.prompts[0]!.system).toContain(
+      "takes bookings on its own booking page: https://booksy.com/tr-tr/12345",
+    );
+    expect(await withTenant(owner, (db) => db.select(appointments), appDb)).toHaveLength(0);
+    const events = await withTenant(owner, (db) => db.select(metricEvents), appDb);
+    const sales = computeSales(events, new Date(0), new Date(Date.now() + 60_000));
+    // Counted once per customer, however many times the link was sent
+    expect(sales).toMatchObject({ bookingLinksSent: 1, appointmentsRequested: 0 });
+  });
 });

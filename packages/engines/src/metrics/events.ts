@@ -20,6 +20,8 @@ export const METRIC_EVENTS = [
   "appointment_declined",
   /** Same-day reminder to a customer who asked a price and did not book */
   "follow_up_sent",
+  /** Sent to the business's own booking page (businesses with a booking system) */
+  "booking_link_sent",
 ] as const;
 export type MetricEvent = (typeof METRIC_EVENTS)[number];
 

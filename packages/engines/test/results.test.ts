@@ -120,6 +120,7 @@ describe("computeSales", () => {
       addOnsAccepted: 1,
       followUpsSent: 2,
       followUpsBooked: 1,
+      bookingLinksSent: 0,
     });
   });
 });

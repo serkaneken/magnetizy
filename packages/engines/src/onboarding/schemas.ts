@@ -83,6 +83,34 @@ const serviceSchema = z
     };
   });
 
+/**
+ * A booking page the assistant sends customers to. We never fetch it, only share it, so the
+ * check is about being a real public https address: no IPs, no localhost. People type
+ * "salonum.com/randevu"; https is assumed. Empty means none.
+ */
+export const bookingUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((raw, ctx) => {
+    if (raw === "") return null;
+    const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    let url: URL;
+    try {
+      url = new URL(withScheme);
+    } catch {
+      ctx.addIssue({ code: "custom", message: "invalid_url" });
+      return z.NEVER;
+    }
+    const host = url.hostname;
+    const isIp = /^[\d.]+$/.test(host) || host.includes(":");
+    if (url.protocol !== "https:" || !host.includes(".") || isIp || host.endsWith(".local") || url.username) {
+      ctx.addIssue({ code: "custom", message: "invalid_url" });
+      return z.NEVER;
+    }
+    return url.toString();
+  });
+
 export const businessDetailsSchema = z.object({
   address: z.string().trim().min(5).max(300),
   city: z.string().trim().min(2).max(80),
@@ -97,6 +125,8 @@ export const businessDetailsSchema = z.object({
   monthlyGoal: z.number().int().min(1).max(100_000).nullable().optional(),
   /** Same-day reminder to customers who asked a price and did not book; on unless turned off. */
   followUpEnabled: z.boolean().optional(),
+  /** The business's own booking page; empty when it has none. */
+  bookingUrl: bookingUrlSchema.optional(),
 });
 export type BusinessDetailsInput = z.input<typeof businessDetailsSchema>;
 export type BusinessDetails = z.output<typeof businessDetailsSchema>;

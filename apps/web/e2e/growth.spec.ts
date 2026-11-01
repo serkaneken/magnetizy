@@ -70,3 +70,39 @@ test("the owner teaches the assistant a question it could not answer", async ({ 
     .click();
   await expect(page.getByTestId("knowledge-gap")).toHaveCount(0);
 });
+
+test("a business with a booking system gives the assistant its link", async ({ page }) => {
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.goto("/tr/sign-up");
+  await page.getByLabel("Adın").fill("Ayşe Test");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre").fill("supersecret123");
+  await page.getByRole("button", { name: "Hesabı oluştur" }).click();
+  await page.getByLabel("İşletme adı").fill("Yıldız Kuaför");
+  await page.getByRole("button", { name: "Devam" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+  await page.goto("/tr/onboarding/sector");
+  await page.getByRole("button", { name: /Kuaför \/ berber/ }).click();
+  await expect(page).toHaveURL(/\/tr\/onboarding\/details$/);
+  await page.getByLabel("Açık adres").fill("Bağdat Cad. No: 10, Kadıköy");
+  await page.getByLabel("Şehir").fill("İstanbul");
+  await page.getByLabel("Telefon").fill("+90 532 000 00 00");
+  await page.getByLabel("Hizmet", { exact: true }).fill("Saç kesimi");
+  await page.getByLabel("Fiyat (TL)").first().fill("350-600");
+
+  // Not a real public address: explained, nothing saved
+  await page.getByLabel("Online randevu linkin (varsa)").fill("http://localhost/randevu");
+  await page.getByRole("button", { name: "Kaydet ve devam et" }).click();
+  await expect(page.getByText("Randevu linki https ile başlayan geçerli bir adres olmalı.")).toBeVisible();
+
+  await page.getByLabel("Online randevu linkin (varsa)").fill("booksy.com/tr-tr/12345");
+  await page.getByRole("button", { name: "Kaydet ve devam et" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+
+  await page.goto("/tr/settings/business");
+  await expect(page.getByLabel("Online randevu linkin (varsa)")).toHaveValue(
+    "https://booksy.com/tr-tr/12345",
+  );
+  // The price range comes back as typed
+  await expect(page.getByLabel("Fiyat (TL)").first()).toHaveValue("350-600");
+});

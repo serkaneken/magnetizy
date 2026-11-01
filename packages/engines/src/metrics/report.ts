@@ -44,6 +44,7 @@ export const reportMetricsSchema = z.object({
       addOnsAccepted: count,
       followUpsSent: count,
       followUpsBooked: count,
+      bookingLinksSent: count.default(0),
     })
     .default({
       appointmentsRequested: 0,
@@ -53,6 +54,7 @@ export const reportMetricsSchema = z.object({
       addOnsAccepted: 0,
       followUpsSent: 0,
       followUpsBooked: 0,
+      bookingLinksSent: 0,
     }),
 });
 export type ReportMetrics = z.infer<typeof reportMetricsSchema> & Results;

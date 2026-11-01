@@ -178,7 +178,13 @@ export type OpeningCode =
   "mystery_no_reply" | "mystery_slow_reply" | "google_behind" | "no_website" | "no_instant_channel" | "pain";
 
 export type ObjectionCode =
-  "too_expensive" | "we_already_reply" | "google_profile" | "ai_mistakes" | "no_time" | "data_privacy";
+  | "we_have_booking"
+  | "too_expensive"
+  | "we_already_reply"
+  | "google_profile"
+  | "ai_mistakes"
+  | "no_time"
+  | "data_privacy";
 
 export interface Pitch {
   gaps: Gap[];
@@ -312,6 +318,8 @@ export function buildPitch(input: {
       .slice(0, 3)
       .map((g) => g.code),
     objections: [
+      // A business with its own booking system hears this first: we are its front door, not a rival
+      ...(input.scan?.signals.onlineBooking ? (["we_have_booking"] as const) : []),
       "too_expensive",
       "we_already_reply",
       "google_profile",

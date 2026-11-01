@@ -118,6 +118,7 @@ function unsupportedDecision(locale: "tr" | "en"): ReplyDecision {
     pii: [],
     booking: null,
     missingInfo: null,
+    sentBookingLink: false,
   };
 }
 
@@ -250,6 +251,13 @@ export async function handleInbound(
         type: decision.action === "reply" ? "ai_replied" : "handed_off",
         properties: { intent: decision.intent, reason: decision.reason, channel: input.channel },
       });
+      if (decision.sentBookingLink) {
+        await recordEvent(db, {
+          ...event,
+          type: "booking_link_sent",
+          properties: { channel: input.channel },
+        });
+      }
       if (decision.booking) {
         await saveBookingRequest(
           db,

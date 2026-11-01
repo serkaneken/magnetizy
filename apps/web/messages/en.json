@@ -130,7 +130,8 @@
       "hours": "On {day}, closing time must be after opening time.",
       "services": "Add at least one service.",
       "service": "Check row {row}: the service needs a name and the price must be a number (e.g. 350 or 1,250.50).",
-      "templateNotSelectable": "This sector can't be chosen right now. Pick another one."
+      "templateNotSelectable": "This sector can't be chosen right now. Pick another one.",
+      "bookingUrl": "The booking link must be a valid address starting with https."
     },
     "goalSection": "Your goal",
     "goalLabel": "How many new customers do you want per month? (optional)",
@@ -139,7 +140,9 @@
     "upsellNone": "Don't suggest",
     "salesSection": "Sales",
     "followUpLabel": "Remind customers who asked a price and did not book",
-    "followUpHint": "Once, 2-20 hours after their last message, in daytime: \"I can set up a day and time for you. Which day works?\""
+    "followUpHint": "Once, 2-20 hours after their last message, in daytime: \"I can set up a day and time for you. Which day works?\"",
+    "bookingUrlLabel": "Your online booking link (if any)",
+    "bookingUrlHint": "If you use a booking system (Booksy, Fresha, etc.), add its link: the assistant sends customers who want an appointment straight there. Leave it empty and the assistant collects requests for you to confirm."
   },
   "Knowledge": {
     "title": "What should your assistant know?",
@@ -387,6 +390,10 @@
         {
           "q": "Does the assistant confirm appointments by itself?",
           "a": "No. It collects the request and you confirm it with one click in your panel; the customer is told automatically on the channel they wrote from. Since it can't see your calendar, it never tells a customer \"confirmed\"."
+        },
+        {
+          "q": "I already use a booking system. What happens to it?",
+          "a": "We don't replace it; we become its front door. Add your booking link in settings and the assistant answers the \"any slots tomorrow?\" message on WhatsApp or your site in 10 seconds and sends the customer straight to your booking page. Your results show how many it sent."
         },
         {
           "q": "Will my customers get annoying messages?",
@@ -639,7 +646,8 @@
       "confirmedValue": "Value of confirmed",
       "addOns": "Took an add-on",
       "followUps": "Reminders sent",
-      "followUpsBooked": "Booked after a reminder"
+      "followUpsBooked": "Booked after a reminder",
+      "bookingLinks": "Sent to your booking link"
     },
     "foundSoon": "Coming soon: your Google rating, review count and a comparison with nearby competitors. We'll ask happy customers for reviews automatically.",
     "returnSoon": "Coming soon: reminders when a customer is due (\"5 weeks since your last cut\") and winning back customers who haven't come in a while.",
@@ -894,6 +902,10 @@
       },
       "objectionsTitle": "Answers to objections",
       "objections": {
+        "we_have_booking": {
+          "q": "\"We already have a booking system.\"",
+          "a": "\"Great, we don't replace it; we become its front door. The customer who writes 'any slots tomorrow?' on WhatsApp at 11 pm doesn't open your booking app, they wait for an answer. The assistant replies in 10 seconds and sends them to your booking link, and tells you how many it sent.\""
+        },
         "too_expensive": {
           "q": "\"It's expensive / no budget.\"",
           "a": "\"The first 7 days are completely free, no card needed. On day 7 we show you how many customers we caught, in money. If it's not worth it, you stop. Even after paying there's a 30-day refund.\""
@@ -908,11 +920,11 @@
         },
         "ai_mistakes": {
           "q": "\"AI will say something wrong.\"",
-          "a": "\"It only answers from what you enter. A reply with a price that isn't on your list is never sent. When unsure it says it will check with you and hands over. In the first week you can approve every reply.\""
+          "a": "\"The assistant answers only from the information you entered. If a reply contains a price that isn't on your list, it is never sent. For services without a price it never guesses; it says the business will confirm and offers an appointment. When unsure it hands the conversation to you, and you can take over any time.\""
         },
         "no_time": {
           "q": "\"I don't have time for this.\"",
-          "a": "\"Setup takes 30 minutes and we can do it together now: pick your sector, type your prices, done. After that it takes work off you.\""
+          "a": "\"You don't have to do anything: I've already prepared it for you. Your prices, page and assistant are ready; scan this code and it moves to your account with one tap. After that it takes work off you, not on.\""
         },
         "data_privacy": {
           "q": "\"What about my customers' data?\"",
@@ -966,7 +978,9 @@
       "copied": "Copied",
       "invalid": "Check the business name, the color and at least one service.",
       "aiNote": "For the demo assistant to really answer, the Anthropic account needs credit.",
-      "edit": "Edit the demo"
+      "edit": "Edit the demo",
+      "bookingUrl": "Booking link (optional)",
+      "bookingUrlHint": "If the business uses a booking system (you saw \"book online\" on its site), add the link; the demo assistant sends customers there."
     },
     "playbook": {
       "nav": "Hunting list",

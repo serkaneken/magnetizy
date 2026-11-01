@@ -80,6 +80,7 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
       if (invalid.has(`workingHours.${day}`)) errors.push(t("errors.hours", { day: t(`days.${day}`) }));
     }
     if (invalid.has("services")) errors.push(t("errors.services"));
+    if (invalid.has("bookingUrl")) errors.push(t("errors.bookingUrl"));
     values.services.forEach((_, i) => {
       if (invalid.has(`services.${i}`)) errors.push(t("errors.service", { row: i + 1 }));
     });
@@ -302,6 +303,18 @@ export function DetailsForm({ initial, mode }: { initial: BusinessDetailsInput; 
 
       <section className="grid gap-2">
         <h2 className="font-medium">{t("salesSection")}</h2>
+        <FormField
+          id="booking-url"
+          type="text"
+          inputMode="url"
+          label={t("bookingUrlLabel")}
+          hint={t("bookingUrlHint")}
+          placeholder="https://"
+          value={values.bookingUrl ?? ""}
+          onChange={(e) => set("bookingUrl", e.target.value)}
+          aria-invalid={invalid.has("bookingUrl")}
+          maxLength={500}
+        />
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"

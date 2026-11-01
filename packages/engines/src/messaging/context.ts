@@ -24,6 +24,8 @@ export interface ReplyContext {
   /** "#0f9d6b" or null for the default brand color */
   brandColor: string | null;
   sector: string | null;
+  /** The business's own booking page; the assistant sends customers there when set */
+  bookingUrl: string | null;
   systemPrompt: string | null;
   forbiddenTopics: string[];
   complianceNotes: string | null;
@@ -71,6 +73,7 @@ export async function loadReplyContext(
     about: profile.about,
     brandColor: profile.brandColor,
     sector: template?.sector ?? null,
+    bookingUrl: profile.bookingUrl,
     systemPrompt: template?.systemPrompt ?? null,
     forbiddenTopics: template?.forbiddenTopics ?? [],
     complianceNotes: template?.complianceNotes ?? null,

@@ -26,6 +26,9 @@ export const businessProfiles = pgTable("business_profiles", {
   tone: text("tone"),
   // New customers per month the owner wants; drives the progress bar on the results screen
   monthlyGoal: integer("monthly_goal"),
+  // The business's own booking system ("randevu programı"); when set, the assistant sends
+  // customers there instead of collecting requests itself
+  bookingUrl: text("booking_url"),
   // Gentle same-day reminder to customers who asked a price and did not book (inside WhatsApp's 24h window)
   followUpEnabled: boolean("follow_up_enabled").default(true).notNull(),
   // The business's own Google listing (place id may be stored indefinitely per Google's terms)

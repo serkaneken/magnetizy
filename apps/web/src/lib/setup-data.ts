@@ -47,6 +47,7 @@ export async function loadBusinessDetails(tenant: TenantContext): Promise<Busine
     tone: TONES.includes(profile?.tone as Tone) ? (profile?.tone as Tone) : "friendly",
     monthlyGoal: profile?.monthlyGoal ?? null,
     followUpEnabled: profile?.followUpEnabled ?? true,
+    bookingUrl: profile?.bookingUrl ?? "",
     workingHours: location?.workingHours ? fromWeeklyHours(location.workingHours) : DEFAULT_WORKING_HOURS,
     services: catalog.length
       ? catalog.map((c) => ({

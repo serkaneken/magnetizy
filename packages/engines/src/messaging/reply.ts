@@ -42,6 +42,8 @@ export interface ReplyDecision {
   booking: ValidBooking | null;
   /** Something the customer asked that the data lacked, though the reply moved on ("price of ombre"). */
   missingInfo: string | null;
+  /** The reply sent the customer to the business's own booking page. */
+  sentBookingLink: boolean;
 }
 
 export interface ChatTurn {
@@ -92,6 +94,7 @@ export async function replyToCustomer(
     sources: [],
     booking: null,
     missingInfo: null,
+    sentBookingLink: false,
   };
   const handoff = (reason: HandoffReason, extra: Partial<ReplyDecision> = {}): ReplyDecision => ({
     ...base,
@@ -166,6 +169,17 @@ export async function replyToCustomer(
   }
   if (output.confidence < threshold) return handoff("low_confidence", decided);
 
+  // A business with its own booking page takes bookings there; requests are never collected here
+  if (context.bookingUrl) {
+    return {
+      ...base,
+      ...decided,
+      action: "reply",
+      text: output.reply,
+      reason: null,
+      sentBookingLink: output.reply.includes(context.bookingUrl),
+    };
+  }
   if (output.booking) {
     const checked = validateBooking(output.booking, context, { channel, now });
     // The customer was about to hear "request received": never say that about a request we cannot store

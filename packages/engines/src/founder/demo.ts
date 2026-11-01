@@ -13,7 +13,7 @@ import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { newWebchatKey } from "../messaging/webchat";
-import { DEFAULT_WORKING_HOURS, toWeeklyHours } from "../onboarding/schemas";
+import { bookingUrlSchema, DEFAULT_WORKING_HOURS, toWeeklyHours } from "../onboarding/schemas";
 
 /**
  * Sales demo: a real but member-less business built from what the founder saw on the
@@ -59,6 +59,8 @@ export const demoInputSchema = z.object({
   address: z.string().trim().max(300).optional(),
   city: z.string().trim().max(80).optional(),
   phone: z.string().trim().max(40).optional(),
+  /** The prospect's own booking page, if they use a booking system (null once parsed as empty) */
+  bookingUrl: bookingUrlSchema.nullish(),
   services: z
     .array(z.object({ name: z.string().trim().min(1).max(120), price: z.string().trim().max(20) }))
     .min(1)
@@ -115,6 +117,7 @@ export async function createDemo(
     tone: "friendly",
     about: input.about || null,
     brandColor: input.brandColor.toLowerCase(),
+    bookingUrl: input.bookingUrl ?? null,
   });
 
   const base = Date.now();

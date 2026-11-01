@@ -130,7 +130,8 @@
       "hours": "{day} için kapanış saati açılıştan sonra olmalı.",
       "services": "En az bir hizmet ekleyin.",
       "service": "{row}. satırı kontrol edin: hizmet adı gerekli, fiyat sayı olmalı (örn. 350 veya 1.250,50).",
-      "templateNotSelectable": "Bu sektör şu an seçilemiyor. Başka bir sektör seçin."
+      "templateNotSelectable": "Bu sektör şu an seçilemiyor. Başka bir sektör seçin.",
+      "bookingUrl": "Randevu linki https ile başlayan geçerli bir adres olmalı."
     },
     "goalSection": "Hedefin",
     "goalLabel": "Ayda kaç yeni müşteri istiyorsun? (isteğe bağlı)",
@@ -139,7 +140,9 @@
     "upsellNone": "Önerme",
     "salesSection": "Satış",
     "followUpLabel": "Fiyat sorup randevu almayan müşteriye hatırlatma gönder",
-    "followUpHint": "Müşterinin son mesajından 2-20 saat sonra, gündüz saatinde, bir kez: \"Size uygun bir gün ve saat ayarlayabilirim. Hangi gün size uyar?\""
+    "followUpHint": "Müşterinin son mesajından 2-20 saat sonra, gündüz saatinde, bir kez: \"Size uygun bir gün ve saat ayarlayabilirim. Hangi gün size uyar?\"",
+    "bookingUrlLabel": "Online randevu linkin (varsa)",
+    "bookingUrlHint": "Randevu programı kullanıyorsan (Booksy, Fresha vb.) linkini yaz: asistan randevu isteyen müşteriyi doğrudan oraya gönderir. Boş bırakırsan talebi kendisi toplar, sen onaylarsın."
   },
   "Knowledge": {
     "title": "Asistan neyi bilsin?",
@@ -387,6 +390,10 @@
         {
           "q": "Asistan randevuyu kendisi mi onaylıyor?",
           "a": "Hayır. Asistan talebi toplar, sen panelden tek tıkla onaylarsın; müşteriye yazdığı kanaldan otomatik haber gider. Takviminin dolu mu boş mu olduğunu bilmediği için müşteriye asla \"onaylandı\" demez."
+        },
+        {
+          "q": "Zaten bir randevu programım var, ne olacak?",
+          "a": "Programını değiştirmiyoruz; ön kapın oluyoruz. Randevu linkini ayarlara yazarsın, asistan WhatsApp'tan ya da sitenden \"yarın yer var mı?\" diye yazan müşteriye 10 saniyede cevap verip onu doğrudan senin randevu sayfana gönderir. Kaç müşteriyi gönderdiğini Sonuçlarım'da görürsün."
         },
         {
           "q": "Müşterilerime rahatsız edici mesaj gider mi?",
@@ -639,7 +646,8 @@
       "confirmedValue": "Onaylananların değeri",
       "addOns": "Ek hizmet alan",
       "followUps": "Hatırlatma gönderilen",
-      "followUpsBooked": "Hatırlatmadan sonra randevu"
+      "followUpsBooked": "Hatırlatmadan sonra randevu",
+      "bookingLinks": "Randevu linkine yönlendirilen"
     },
     "foundSoon": "Yakında: Google puanın, yorum sayın ve çevrendeki rakiplerle karşılaştırma. Memnun müşterilerinden otomatik yorum isteyeceğiz.",
     "returnSoon": "Yakında: Sırası gelen müşterine hatırlatma (\"son kesiminizin üzerinden 5 hafta geçti\") ve uzun süredir gelmeyenleri geri kazanma.",
@@ -894,6 +902,10 @@
       },
       "objectionsTitle": "İtirazlara cevaplar",
       "objections": {
+        "we_have_booking": {
+          "q": "\"Bizim zaten randevu programımız var.\"",
+          "a": "\"Harika, onu değiştirmiyoruz; ön kapınız oluyoruz. Gece 23:00'te WhatsApp'tan 'yarın yer var mı?' diye yazan müşteri programınızı açmıyor, cevap bekliyor. Asistan 10 saniyede cevap verip müşteriyi sizin randevu linkinize gönderiyor; kaç kişiyi gönderdiğini de size raporluyor.\""
+        },
         "too_expensive": {
           "q": "\"Pahalı / bütçem yok.\"",
           "a": "\"İlk 7 gün tamamen ücretsiz, kart bile istemiyoruz. 7. gün size kaç müşteri yakaladığımızı TL olarak gösteriyoruz; değmezse devam etmezsiniz. Ödeseniz bile 30 gün koşulsuz iade var.\""
@@ -908,11 +920,11 @@
         },
         "ai_mistakes": {
           "q": "\"Yapay zekâ yanlış bir şey söyler.\"",
-          "a": "\"Asistan yalnızca sizin girdiğiniz bilgilerden cevap veriyor. Fiyat listenizde olmayan bir fiyat yazarsa mesaj hiç gönderilmiyor. Emin olmadığında 'işletmeye soruyorum' deyip konuşmayı size aktarıyor. İlk hafta isterseniz her cevabı siz onaylarsınız.\""
+          "a": "\"Asistan yalnızca sizin girdiğiniz bilgilerden cevap veriyor. Fiyat listenizde olmayan bir fiyat yazarsa mesaj hiç gönderilmiyor. Fiyatı bilmediği hizmette tahmin vermiyor, 'işletme netleştirecek' deyip randevu teklif ediyor. Emin olmadığında konuşmayı size aktarıyor; istediğiniz an devralıyorsunuz.\""
         },
         "no_time": {
           "q": "\"Uğraşacak vaktim yok.\"",
-          "a": "\"Kurulum 30 dakika ve şimdi birlikte yapabiliriz. Sektörünüzü seçiyoruz, fiyatlarınızı yazıyoruz, bitti. Sonrasında size iş çıkarmıyor, iş azaltıyor.\""
+          "a": "\"Uğraşmanıza gerek yok: sizin için hazırladım bile. Fiyatlarınız, sayfanız, asistanınız hazır; şu kodu okutun, tek tıkla hesabınıza geçsin. Sonrasında size iş çıkarmıyor, iş azaltıyor.\""
         },
         "data_privacy": {
           "q": "\"Müşteri bilgilerim ne olacak?\"",
@@ -966,7 +978,9 @@
       "copied": "Kopyalandı",
       "invalid": "İşletme adını, rengi ve en az bir hizmeti kontrol et.",
       "aiNote": "Demodaki asistanın gerçekten cevap vermesi için Anthropic hesabında kredi olmalı.",
-      "edit": "Demoyu düzenle"
+      "edit": "Demoyu düzenle",
+      "bookingUrl": "Randevu linki (isteğe bağlı)",
+      "bookingUrlHint": "İşletme randevu programı kullanıyorsa (sitesinde \"online randevu\" gördüysen) linkini yaz; demo asistanı müşteriyi oraya yönlendirsin."
     },
     "playbook": {
       "nav": "Av listem",

@@ -275,6 +275,9 @@ async function Results() {
           <Tile label={t("tiles.addOns")} value={week.sales.addOnsAccepted} />
           <Tile label={t("tiles.followUps")} value={week.sales.followUpsSent} />
           <Tile label={t("tiles.followUpsBooked")} value={week.sales.followUpsBooked} />
+          {profile?.bookingUrl && (
+            <Tile label={t("tiles.bookingLinks")} value={week.sales.bookingLinksSent} tone="good" />
+          )}
         </div>
         <p className="text-xs text-muted-foreground">{t("salesNote")}</p>
       </Pillar>
