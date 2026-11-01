@@ -64,6 +64,8 @@ export type ScopedDb = ReturnType<typeof scopedDb>;
  */
 export const GLOBAL_TABLES = new Set([
   "users",
+  // User-level, written only through withSystemAccess; app_user has no access (migration 0017)
+  "password_resets",
   "sessions",
   "accounts",
   "verifications",

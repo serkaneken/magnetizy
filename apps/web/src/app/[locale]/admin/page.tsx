@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { ResetLinkButton } from "./reset-link-button";
 import { requireFounder } from "@/lib/session";
 import { trialDaysLeft } from "@/lib/trial";
 
@@ -155,6 +156,7 @@ async function CommandCenter() {
                   <th className="p-2 font-medium">{t("columns.signedUp")}</th>
                   <th className="p-2 font-medium">{t("columns.nextStep")}</th>
                   <th className="p-2 font-medium">{t("columns.trial")}</th>
+                  <th className="p-2 font-medium">{t("columns.owner")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -170,6 +172,16 @@ async function CommandCenter() {
                         : o.trialEndsAt
                           ? t("daysLeft", { days: trialDaysLeft(o.trialEndsAt) })
                           : "–"}
+                    </td>
+                    <td className="p-2">
+                      {o.owner ? (
+                        <span className="grid gap-1">
+                          <span className="text-xs text-muted-foreground">{o.owner.email}</span>
+                          <ResetLinkButton userId={o.owner.userId} name={o.owner.name} />
+                        </span>
+                      ) : (
+                        "–"
+                      )}
                     </td>
                   </tr>
                 ))}

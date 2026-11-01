@@ -270,6 +270,18 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - Saha: web sitesi taramasında online randevu sinyali varsa ziyaret kartının itiraz listesi "Bizim zaten randevu
   programımız var" cevabıyla başlar. Demo oluşturucuda da isteğe bağlı randevu linki vardır.
 
+## Hesap ve şifre
+
+- Her üye **Hesabım** sayfasından adını ve şifresini değiştirir; şifre değişince diğer cihazlardaki oturumlar kapanır.
+- E-posta servisi henüz yok. Şifresini unutan müşteri giriş ekranındaki "Şifremi unuttum" ile kurucuya WhatsApp'tan
+  yazar; kurucu komuta merkezindeki müşteri listesinden "Şifre linki" üretir (`founder/password-reset.ts`). Link 24 saat
+  geçerli ve tek kullanımlıktır; yeni link eskisini geçersiz kılar; veritabanında yalnızca anahtarlı hash'i durur.
+- `password_resets` tablosu kullanıcı düzeyindedir (kiracı verisi değil). `app_user` bu tabloya hiç erişemez
+  (migration 0017); her işlem `withSystemAccess` ile gerekçesiyle denetim kaydına yazılır.
+- Şifre, kimlik kütüphanesinin kendi hash yöntemiyle ayarlanır (`apps/web/src/lib/password.ts`) ve kullanıcının tüm
+  oturumları kapatılır. Linki harcamak ve şifreyi ayarlamak aynı transaction'dadır: ayarlama başarısız olursa link
+  geçerli kalır.
+
 ## Demoyu müşteriye devretme
 
 - Kurucu ziyaret kartında demo hazırsa "Devir linki oluştur" der (`packages/engines/src/founder/handover.ts`). Link

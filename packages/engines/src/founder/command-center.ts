@@ -5,11 +5,13 @@ import {
   channelConnections,
   knowledgeSources,
   locations,
+  memberships,
   organizations,
   prospects,
   sectorGroups,
   sectorTemplates,
   subscriptions,
+  users,
 } from "@ai-asistan/db/schema";
 import { and, asc, count, eq, isNotNull } from "drizzle-orm";
 import { nextOnboardingStep, type OnboardingStep } from "../onboarding/steps";
@@ -42,6 +44,8 @@ export interface OrganizationRow {
   sector: string | null;
   nextStep: OnboardingStep | null;
   paid: boolean;
+  /** The first owner, for support (e.g. a password reset link) */
+  owner: { userId: string; name: string; email: string } | null;
 }
 
 export interface CommandCenter {
@@ -58,7 +62,7 @@ export async function loadCommandCenter(
   weights?: AttackWeights,
   now: Date = new Date(),
 ): Promise<CommandCenter> {
-  const [groups, templates, orgs, readyLocations, sources, channels, prospectCounts, paidOrgs] =
+  const [groups, templates, orgs, readyLocations, sources, channels, prospectCounts, paidOrgs, owners] =
     await inOrder([
       () => tx.select().from(sectorGroups).orderBy(asc(sectorGroups.sortOrder)),
       () =>
@@ -115,6 +119,18 @@ export async function loadCommandCenter(
           .selectDistinct({ organizationId: subscriptions.organizationId })
           .from(subscriptions)
           .where(eq(subscriptions.status, "active")),
+      () =>
+        tx
+          .select({
+            organizationId: memberships.organizationId,
+            userId: users.id,
+            name: users.name,
+            email: users.email,
+          })
+          .from(memberships)
+          .innerJoin(users, eq(users.id, memberships.userId))
+          .where(eq(memberships.role, "owner"))
+          .orderBy(asc(memberships.createdAt)),
     ]);
 
   const detailsDone = new Set(readyLocations.map((r) => r.organizationId));
@@ -122,6 +138,13 @@ export async function loadCommandCenter(
   const channelCount = new Map(channels.map((r) => [r.organizationId, r.n]));
   const prospectCount = new Map(prospectCounts.map((r) => [r.groupId, r.n]));
   const paid = new Set(paidOrgs.map((r) => r.organizationId));
+  // First owner per organization
+  const ownerOf = new Map<string, OrganizationRow["owner"]>();
+  for (const o of owners) {
+    if (!ownerOf.has(o.organizationId)) {
+      ownerOf.set(o.organizationId, { userId: o.userId, name: o.name, email: o.email });
+    }
+  }
 
   const organizationRows: OrganizationRow[] = orgs.map((o) => ({
     id: o.id,
@@ -130,6 +153,7 @@ export async function loadCommandCenter(
     trialEndsAt: o.trialEndsAt,
     sector: o.sector,
     paid: paid.has(o.id),
+    owner: ownerOf.get(o.id) ?? null,
     nextStep: nextOnboardingStep({
       hasSector: Boolean(o.templateId),
       hasDetails: detailsDone.has(o.id),

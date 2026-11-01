@@ -7,3 +7,4 @@ export * from "./playbook";
 export * from "./prospects";
 export * from "./visit-card";
 export * from "./handover";
+export * from "./password-reset";

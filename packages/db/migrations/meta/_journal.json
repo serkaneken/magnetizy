@@ -120,6 +120,13 @@
       "when": 1793573187208,
       "tag": "0016_handover_claimed",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793573820808,
+      "tag": "0017_password_resets",
+      "breakpoints": true
     }
   ]
 }

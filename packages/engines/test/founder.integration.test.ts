@@ -11,7 +11,7 @@ import {
   users,
 } from "@ai-asistan/db/schema";
 import { appDb, closeAll, createOrg, ownerDb, resetTenants, systemDb } from "@ai-asistan/db/testing";
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { resolveChannelRoute } from "@ai-asistan/db";
 import { handleWebchatMessage, loadPublicPage } from "../src/messaging";
@@ -20,7 +20,10 @@ import {
   brandForeground,
   buildVisitCard,
   claimHandover,
+  consumePasswordReset,
   createDemo,
+  createPasswordReset,
+  findPasswordReset,
   createHandover,
   findHandover,
   HandoverError,
@@ -377,6 +380,54 @@ describe("demo handover", () => {
       );
     } finally {
       await ownerDb.delete(users).where(eq(users.id, user!.id));
+    }
+  });
+});
+
+describe("password reset links", () => {
+  it("lets a customer set a new password once, within a day, with the newest link only", async () => {
+    const [founder, customer] = await ownerDb
+      .insert(users)
+      .values([
+        { name: "Kurucu", email: `reset-founder-${Date.now()}@example.com`, emailVerified: true },
+        { name: "Ayşe", email: `reset-owner-${Date.now()}@example.com`, emailVerified: true },
+      ])
+      .returning();
+    try {
+      const now = new Date("2026-11-02T10:00:00Z");
+      const input = { userId: customer!.id, createdByUserId: founder!.id };
+      const first = await system((tx) => createPasswordReset(tx, input, now));
+      const second = await system((tx) => createPasswordReset(tx, input, now));
+
+      // A new link replaces the old one
+      expect(await system((tx) => findPasswordReset(tx, first, now))).toBeNull();
+      expect(await system((tx) => findPasswordReset(tx, second, now))).toMatchObject({ name: "Ayşe" });
+      // Expires after 24 hours
+      expect(
+        await system((tx) => findPasswordReset(tx, second, new Date("2026-11-03T10:00:01Z"))),
+      ).toBeNull();
+
+      expect(await system((tx) => consumePasswordReset(tx, second, now))).toBe(customer!.id);
+      // Works once
+      expect(await system((tx) => consumePasswordReset(tx, second, now))).toBeNull();
+      expect(await system((tx) => consumePasswordReset(tx, "x".repeat(32), now))).toBeNull();
+    } finally {
+      await ownerDb.delete(users).where(inArray(users.id, [founder!.id, customer!.id]));
+    }
+  });
+
+  it("shows each customer's owner in the command center, for support", async () => {
+    const org = await createOrg("salon-owner");
+    const [owner] = await ownerDb
+      .insert(users)
+      .values({ name: "Sahip", email: `cc-owner-${Date.now()}@example.com`, emailVerified: true })
+      .returning();
+    try {
+      await ownerDb.insert(memberships).values({ organizationId: org.id, userId: owner!.id, role: "owner" });
+      const cc = await system((tx) => loadCommandCenter(tx));
+      expect(cc.organizations.find((o) => o.id === org.id)?.owner).toMatchObject({ name: "Sahip" });
+    } finally {
+      await ownerDb.delete(users).where(eq(users.id, owner!.id));
     }
   });
 });

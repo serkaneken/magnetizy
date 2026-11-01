@@ -29,6 +29,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <span className="hidden sm:inline">
               <LocaleSwitcher />
             </span>
+            <Link href="/account" className="text-sm text-muted-foreground hover:text-foreground">
+              {t("account")}
+            </Link>
             <SignOutButton />
           </div>
         </div>

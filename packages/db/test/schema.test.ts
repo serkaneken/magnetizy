@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { GLOBAL_TABLES, hasTenantColumn, listTables, RLS_EXEMPT_TABLES } from "../src/scoped";
-import { closeAll, ownerDb } from "./db";
+import { appDb, closeAll, ownerDb } from "./db";
 
 describe("schema tenancy", () => {
   const tables = listTables();
@@ -9,7 +9,7 @@ describe("schema tenancy", () => {
   afterAll(closeAll);
 
   it("defines every table from the data model", () => {
-    expect(tables.length).toBe(30);
+    expect(tables.length).toBe(31);
   });
 
   it("requires a non-null organizationId on every tenant table", () => {
@@ -33,5 +33,12 @@ describe("schema tenancy", () => {
       .filter((n) => (!GLOBAL_TABLES.has(n) && !RLS_EXEMPT_TABLES.has(n)) || n === "audit_logs");
     expect(expected.filter((n) => !protectedTables.has(n))).toEqual([]);
     expect([...protectedTables].sort()).toEqual(expected.sort());
+  });
+
+  it("keeps password reset links away from the app's own database user", async () => {
+    // 42501: insufficient_privilege
+    await expect(appDb.execute(sql`select * from password_resets`)).rejects.toMatchObject({
+      cause: { code: "42501" },
+    });
   });
 });

@@ -15,3 +15,4 @@ export * from "./billing";
 export * from "./audit";
 export * from "./prospects";
 export * from "./notifications";
+export * from "./password-resets";

@@ -4,7 +4,8 @@
     "signOut": "Sign out",
     "loading": "Loading…",
     "genericError": "Something went wrong. Please try again.",
-    "language": "Türkçe"
+    "language": "Türkçe",
+    "account": "My account"
   },
   "Auth": {
     "signInTitle": "Sign in",
@@ -18,7 +19,12 @@
     "toSignUp": "No account yet? Sign up",
     "toSignIn": "Already have an account? Sign in",
     "invalidCredentials": "Wrong email or password.",
-    "emailTaken": "An account with this email already exists."
+    "emailTaken": "An account with this email already exists.",
+    "passwordReset": "Your password was updated. Sign in with your new password.",
+    "forgot": "I forgot my password",
+    "forgotText": "Message us on WhatsApp and we'll send you a link to set a new password.",
+    "forgotWhatsapp": "Message us on WhatsApp",
+    "forgotMessage": "Hi, I forgot my panel password. Could you send me a new password link?"
   },
   "Onboarding": {
     "createOrgTitle": "What's your business called?",
@@ -719,7 +725,8 @@
       "nextStep": "Next step",
       "trial": "Trial",
       "status": "Status",
-      "contact": "Contact"
+      "contact": "Contact",
+      "owner": "Owner"
     },
     "lowData": "low data",
     "openCard": "Open card",
@@ -1015,6 +1022,13 @@
       "note": "The link works once, for 7 days. Creating a new link disables the old one.",
       "noDemo": "Build the demo first.",
       "whatsappText": "Hi! The assistant I prepared for {business} is ready. Sign up with this link and everything moves to your account: {url}"
+    },
+    "reset": {
+      "create": "Password link",
+      "send": "Send on WhatsApp",
+      "copy": "Copy",
+      "copied": "Copied",
+      "whatsappText": "Hi {name}, here is your link to set a new panel password (valid for 24 hours, works once): {url}"
     }
   },
   "Appointments": {
@@ -1081,5 +1095,38 @@
     "claimedSignIn": "This assistant was handed over to your account. Sign in with the email you used when you took it over.",
     "signInCta": "Sign in",
     "claimedOther": "This assistant was handed over to another account. If it's your business, sign in with the email you used when you took it over."
+  },
+  "Reset": {
+    "title": "Hi {name}, set your new password",
+    "subtitle": "Account: {email}",
+    "password": "New password",
+    "passwordHint": "At least 8 characters.",
+    "confirm": "New password (again)",
+    "save": "Save my password",
+    "errors": {
+      "mismatch": "The two passwords don't match.",
+      "too_short": "The password must be at least 8 characters.",
+      "invalid": "This link is no longer valid. Ask for a new one."
+    },
+    "invalidTitle": "This link is no longer valid",
+    "invalid": "Password links work once, for 24 hours. Message us on WhatsApp for a new one."
+  },
+  "Account": {
+    "title": "My account",
+    "email": "You sign in as {email}",
+    "profile": "Your name",
+    "name": "Full name",
+    "save": "Save",
+    "saved": "Saved.",
+    "password": "Password",
+    "current": "Current password",
+    "new": "New password",
+    "newHint": "At least 8 characters. Changing it signs you out on your other devices.",
+    "confirm": "New password (again)",
+    "changePassword": "Change my password",
+    "passwordSaved": "Your password was changed.",
+    "mismatch": "The two new passwords don't match.",
+    "wrongPassword": "Your current password is wrong or the new one is too short.",
+    "error": "Couldn't save. Try again."
   }
 }

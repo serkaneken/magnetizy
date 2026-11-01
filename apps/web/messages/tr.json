@@ -4,7 +4,8 @@
     "signOut": "Çıkış yap",
     "loading": "Yükleniyor…",
     "genericError": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "language": "English"
+    "language": "English",
+    "account": "Hesabım"
   },
   "Auth": {
     "signInTitle": "Giriş yap",
@@ -18,7 +19,12 @@
     "toSignUp": "Hesabın yok mu? Kayıt ol",
     "toSignIn": "Zaten hesabın var mı? Giriş yap",
     "invalidCredentials": "E-posta veya şifre hatalı.",
-    "emailTaken": "Bu e-posta ile zaten bir hesap var."
+    "emailTaken": "Bu e-posta ile zaten bir hesap var.",
+    "passwordReset": "Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.",
+    "forgot": "Şifremi unuttum",
+    "forgotText": "Bize WhatsApp'tan yaz, sana yeni şifre belirleme linki gönderelim.",
+    "forgotWhatsapp": "WhatsApp'tan yaz",
+    "forgotMessage": "Merhaba, panelin şifresini unuttum. Yeni şifre linki gönderebilir misiniz?"
   },
   "Onboarding": {
     "createOrgTitle": "İşletmenin adı ne?",
@@ -719,7 +725,8 @@
       "nextStep": "Sıradaki adım",
       "trial": "Deneme",
       "status": "Durum",
-      "contact": "İletişim"
+      "contact": "İletişim",
+      "owner": "Sahip"
     },
     "lowData": "veri az",
     "openCard": "Kartı aç",
@@ -1015,6 +1022,13 @@
       "note": "Link 7 gün geçerli ve tek kullanımlık. Yeni link oluşturursan eskisi çalışmaz.",
       "noDemo": "Önce demoyu oluştur.",
       "whatsappText": "Merhaba! {business} için hazırladığım asistan hazır. Bu linkten kayıt olun, her şey hesabınıza geçsin: {url}"
+    },
+    "reset": {
+      "create": "Şifre linki",
+      "send": "WhatsApp'tan gönder",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "whatsappText": "Merhaba {name}, panelin için yeni şifre belirleme linkin (24 saat geçerli, tek kullanımlık): {url}"
     }
   },
   "Appointments": {
@@ -1081,5 +1095,38 @@
     "claimedSignIn": "Bu asistan hesabına devredildi. Devralırken kullandığın e-postayla giriş yap.",
     "signInCta": "Giriş yap",
     "claimedOther": "Bu asistan başka bir hesaba devredildi. Senin işletmense, devralırken kullandığın e-postayla giriş yap."
+  },
+  "Reset": {
+    "title": "Merhaba {name}, yeni şifreni belirle",
+    "subtitle": "Hesap: {email}",
+    "password": "Yeni şifre",
+    "passwordHint": "En az 8 karakter.",
+    "confirm": "Yeni şifre (tekrar)",
+    "save": "Şifremi kaydet",
+    "errors": {
+      "mismatch": "İki şifre aynı değil.",
+      "too_short": "Şifre en az 8 karakter olmalı.",
+      "invalid": "Bu link artık geçerli değil. Yeni bir link iste."
+    },
+    "invalidTitle": "Bu link artık geçerli değil",
+    "invalid": "Şifre linkleri 24 saat geçerli ve tek kullanımlık. Yeni bir link istemek için bize WhatsApp'tan yaz."
+  },
+  "Account": {
+    "title": "Hesabım",
+    "email": "Giriş e-postan: {email}",
+    "profile": "Adın",
+    "name": "Ad soyad",
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "password": "Şifre",
+    "current": "Şu anki şifren",
+    "new": "Yeni şifre",
+    "newHint": "En az 8 karakter. Değiştirince diğer cihazlardaki oturumların kapanır.",
+    "confirm": "Yeni şifre (tekrar)",
+    "changePassword": "Şifremi değiştir",
+    "passwordSaved": "Şifren değişti.",
+    "mismatch": "İki yeni şifre aynı değil.",
+    "wrongPassword": "Şu anki şifren yanlış ya da yeni şifre çok kısa.",
+    "error": "Kaydedilemedi. Tekrar dene."
   }
 }

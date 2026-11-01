@@ -11,7 +11,8 @@ export default function SignInPage() {
     <Suspense>
       <SignedOutOnly>
         <CenteredCard title={t("signInTitle")}>
-          <SignInForm />
+          {/* Forgotten passwords are reset by us on WhatsApp until password emails exist */}
+          <SignInForm supportWhatsapp={process.env.CONTACT_WHATSAPP?.replace(/\D/g, "") || null} />
         </CenteredCard>
       </SignedOutOnly>
     </Suspense>
