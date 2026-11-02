@@ -4,6 +4,7 @@ import { withSystemAccess } from "@ai-asistan/db";
 import { sectorTemplates } from "@ai-asistan/db/schema";
 import {
   createDemo,
+  DemoError,
   createHandover,
   HandoverError,
   demoInputSchema,
@@ -72,21 +73,27 @@ export async function saveMysteryTestAction(
   return null;
 }
 
-export type DemoActionResult = { key: string } | { error: "invalid" };
+export type DemoActionResult = { key: string } | { error: "invalid" | "already_customer" };
 
 /** Builds the prospect's demo business and returns its hosted page key. */
 export async function createDemoAction(rawLocale: string, input: unknown): Promise<DemoActionResult> {
   const session = await requireFounder(localeSchema.parse(rawLocale));
   const parsed = demoInputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
-  const { webchatKey } = await withSystemAccess(
-    "founder visit card: build sales demo",
-    (tx) => createDemo(tx, parsed.data),
-    {
-      actorUserId: session.user.id,
-      metadata: { prospectId: parsed.data.prospectId },
-    },
-  );
+  let webchatKey: string;
+  try {
+    ({ webchatKey } = await withSystemAccess(
+      "founder visit card: build sales demo",
+      (tx) => createDemo(tx, parsed.data),
+      {
+        actorUserId: session.user.id,
+        metadata: { prospectId: parsed.data.prospectId },
+      },
+    ));
+  } catch (e) {
+    if (e instanceof DemoError) return { error: e.code };
+    throw e;
+  }
   refresh();
   return { key: webchatKey };
 }

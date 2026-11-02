@@ -1021,7 +1021,9 @@
       "copied": "Copied",
       "note": "The link works once, for 7 days. Creating a new link disables the old one.",
       "noDemo": "Build the demo first.",
-      "whatsappText": "Hi! The assistant I prepared for {business} is ready. Sign up with this link and everything moves to your account: {url}"
+      "whatsappText": "Hi! The assistant I prepared for {business} is ready. Sign up with this link and everything moves to your account: {url}",
+      "claimedTitle": "The owner took the demo over",
+      "claimedText": "This business is now your customer, on trial. The demo became their account; no new demo is built from here. Follow them in the command center's customer list."
     },
     "reset": {
       "create": "Password link",
@@ -1094,7 +1096,12 @@
     "openPanel": "Go to my panel",
     "claimedSignIn": "This assistant was handed over to your account. Sign in with the email you used when you took it over.",
     "signInCta": "Sign in",
-    "claimedOther": "This assistant was handed over to another account. If it's your business, sign in with the email you used when you took it over."
+    "claimedOther": "This assistant was handed over to another account. If it's your business, sign in with the email you used when you took it over.",
+    "founderBlocked": "You're signed in with your founder account ({email}). This link is for the business owner; taking it over would move the business to your account. Have the owner open it on their own phone, or sign out below and create their account.",
+    "signOutForOwner": "Sign out and continue as the owner",
+    "signedInAs": "You're signed in as {email}; the business will move to this account.",
+    "notMe": "That's not me, sign out",
+    "founderShort": "A founder account can't take a demo over. Sign out and continue as the owner."
   },
   "Reset": {
     "title": "Hi {name}, set your new password",

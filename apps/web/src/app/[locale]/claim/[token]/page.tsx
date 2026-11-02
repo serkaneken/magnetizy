@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { CenteredCard } from "@/components/centered-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { SignOutButton } from "@/components/sign-out-button";
+import { FOUNDER_ROLE } from "@/lib/permissions";
 import { getSession, isMember } from "@/lib/session";
 import { ClaimButton } from "./claim-button";
 
@@ -70,8 +72,18 @@ async function Claim({ params }: { params: Params }) {
             <li key={k}>✓ {t(`includes.${k}`)}</li>
           ))}
         </ul>
-        {session ? (
-          <ClaimButton token={token} />
+        {session?.user.role === FOUNDER_ROLE ? (
+          // Founder's browser: never claim; let the owner sign up here instead
+          <div className="grid gap-3 rounded-lg bg-amber-500/10 p-3 text-sm" data-testid="claim-founder">
+            <p>{t("founderBlocked", { email: session.user.email })}</p>
+            <SignOutButton stay label={t("signOutForOwner")} />
+          </div>
+        ) : session ? (
+          <div className="grid gap-3">
+            <p className="text-sm text-muted-foreground">{t("signedInAs", { email: session.user.email })}</p>
+            <ClaimButton token={token} />
+            <SignOutButton stay label={t("notMe")} />
+          </div>
         ) : (
           <div className="grid gap-2">
             <Link href={`/sign-up?next=${next}`} className={buttonVariants({ size: "lg" })}>

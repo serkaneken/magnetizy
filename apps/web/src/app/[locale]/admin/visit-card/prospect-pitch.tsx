@@ -23,6 +23,8 @@ interface ProspectRow {
   publicPhone: string | null;
   website: string | null;
   googlePlaceId: string | null;
+  /** Set once the owner took the demo over */
+  organizationId: string | null;
   websiteScan: unknown;
   mysteryTest: unknown;
   googleProfile: unknown;
@@ -164,6 +166,18 @@ export async function ProspectDemo({
   const tp = await getTranslations("Poster");
   const ta = await getTranslations("Admin.assessment");
   const th = await getTranslations("Admin.handover");
+  // Already the owner's business: nothing to build or hand over again
+  if (prospect.organizationId) {
+    return (
+      <section
+        className="grid gap-2 rounded-xl bg-brand/5 p-4 ring-1 ring-brand/30"
+        data-testid="demo-claimed"
+      >
+        <h3 className="font-medium">✓ {th("claimedTitle")}</h3>
+        <p className="text-sm text-muted-foreground">{th("claimedText")}</p>
+      </section>
+    );
+  }
   return (
     <section className="grid gap-5 rounded-xl p-4 ring-1 ring-foreground/10">
       <DemoBuilder

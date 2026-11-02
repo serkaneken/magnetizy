@@ -9,7 +9,7 @@ import {
   sectorTemplates,
 } from "@ai-asistan/db/schema";
 import { parsePriceToMinor } from "@ai-asistan/shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { newWebchatKey } from "../messaging/webchat";
@@ -68,6 +68,12 @@ export const demoInputSchema = z.object({
 });
 export type DemoInput = z.input<typeof demoInputSchema>;
 
+export class DemoError extends Error {
+  constructor(readonly code: "already_customer") {
+    super(code);
+  }
+}
+
 /**
  * Builds (or rebuilds) the prospect's demo. Runs with system access: the demo has no members,
  * so there is no tenant context to act in. Returns the hosted page key.
@@ -79,6 +85,8 @@ export async function createDemo(
   const input = demoInputSchema.parse(raw);
   const [prospect] = await tx.select().from(prospects).where(eq(prospects.id, input.prospectId));
   if (!prospect) throw new Error("unknown prospect");
+  // Once the owner took the demo over, it is their business: no second demo, no rebuild over it
+  if (prospect.organizationId) throw new DemoError("already_customer");
   const [template] = await tx
     .select({ id: sectorTemplates.id })
     .from(sectorTemplates)
@@ -87,7 +95,10 @@ export async function createDemo(
 
   // Rebuilding replaces the previous demo entirely (its page link changes)
   if (prospect.demoOrganizationId) {
-    await tx.delete(organizations).where(eq(organizations.id, prospect.demoOrganizationId));
+    // Only ever a demo: a real customer's business is never deleted here, whatever the pointer says
+    await tx
+      .delete(organizations)
+      .where(and(eq(organizations.id, prospect.demoOrganizationId), eq(organizations.isDemo, true)));
   }
 
   const [org] = await tx

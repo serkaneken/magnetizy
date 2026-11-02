@@ -25,6 +25,7 @@ import {
   createPasswordReset,
   findPasswordReset,
   createHandover,
+  DemoError,
   findHandover,
   HandoverError,
   getDemoKey,
@@ -275,6 +276,30 @@ describe("sales demo", () => {
     expect(await system((tx) => getDemoKey(tx, again.organizationId))).toBe(again.webchatKey);
   });
 
+  it("never deletes a real business when rebuilding, whatever the demo pointer says", async () => {
+    const customer = await createOrg("real-customer");
+    const prospect = await system((tx) =>
+      createProspect(tx, prospectInputSchema.parse({ businessName: "Karışık", sectorTemplateId: kuafor })),
+    );
+    // A corrupted pointer: the "demo" is someone's real business
+    await system((tx) =>
+      tx.update(prospects).set({ demoOrganizationId: customer.id }).where(eq(prospects.id, prospect!.id)),
+    );
+    await system((tx) =>
+      createDemo(tx, {
+        prospectId: prospect!.id,
+        businessName: "Karışık",
+        sectorTemplateId: kuafor,
+        brandColor: "#000000",
+        services: [{ name: "Kesim", price: "300" }],
+      }),
+    );
+    const [still] = await system((tx) =>
+      tx.select().from(organizations).where(eq(organizations.id, customer.id)),
+    );
+    expect(still).toBeDefined();
+  });
+
   it("picks readable text on light and dark brand colors", () => {
     expect(brandForeground("#ffd400")).toBe("#111111");
     expect(brandForeground("#1e3a8a")).toBe("#ffffff");
@@ -368,6 +393,19 @@ describe("demo handover", () => {
         businessName: "FitPower Kocamustafapaşa",
         catalog: [{ name: "Aylık üyelik", priceMinor: 150000 }],
       });
+
+      // The visit card cannot build a second demo for a customer
+      await expect(
+        system((tx) =>
+          createDemo(tx, {
+            prospectId: prospect!.id,
+            businessName: "FitPower",
+            sectorTemplateId: kuafor,
+            brandColor: "#000000",
+            services: [{ name: "Aylık üyelik", price: "1500" }],
+          }),
+        ),
+      ).rejects.toThrow(DemoError);
 
       // The link hands over once; afterwards it only leads the owner back to their business
       expect(await system((tx) => findHandover(tx, token, new Date("2026-12-20T10:00:00Z")))).toEqual({

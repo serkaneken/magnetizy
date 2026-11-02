@@ -5,19 +5,21 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton() {
+export function SignOutButton({ label, stay = false }: { label?: string; stay?: boolean }) {
   const t = useTranslations("Common");
   const router = useRouter();
   return (
     <Button
-      variant="ghost"
+      variant={stay ? "outline" : "ghost"}
       size="sm"
       onClick={async () => {
         await authClient.signOut();
-        router.push("/");
+        // "stay": show the same page signed out (e.g. a handover link meant for someone else)
+        if (stay) router.refresh();
+        else router.push("/");
       }}
     >
-      {t("signOut")}
+      {label ?? t("signOut")}
     </Button>
   );
 }

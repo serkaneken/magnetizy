@@ -114,6 +114,11 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   await expect(handover.locator("svg")).toBeVisible();
   const claimUrl = new URL((await page.getByTestId("handover-url").textContent())!).pathname;
 
+  // Opened in the founder's own (signed-in) browser: never handed to the founder
+  await page.goto(claimUrl);
+  await expect(page.getByTestId("claim-founder")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Asistanımı hesabıma al" })).toHaveCount(0);
+
   const ownerContext = await page.context().browser()!.newContext();
   const owner = await ownerContext.newPage();
   await owner.goto(claimUrl);
@@ -148,6 +153,11 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   );
   await expect(stranger.getByRole("button", { name: "Asistanımı hesabıma al" })).toHaveCount(0);
   await strangerContext.close();
+
+  // The visit card no longer offers to build a demo for this customer
+  await page.goto(cardUrl);
+  await expect(page.getByTestId("demo-claimed")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Demoyu (yeniden )?oluştur/ })).toHaveCount(0);
 
   // Now a real customer: it shows up in the command center
   await page.goto("/tr/admin");

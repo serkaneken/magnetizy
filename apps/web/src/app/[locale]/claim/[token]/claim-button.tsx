@@ -9,7 +9,7 @@ import { claimAction, openClaimedAction } from "./actions";
 export function ClaimButton({ token, mode = "claim" }: { token: string; mode?: "claim" | "open" }) {
   const t = useTranslations("Claim");
   const locale = useLocale();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"invalid" | "founder" | null>(null);
   const [pending, startTransition] = useTransition();
   return (
     <div className="grid gap-2">
@@ -20,7 +20,7 @@ export function ClaimButton({ token, mode = "claim" }: { token: string; mode?: "
           startTransition(async () => {
             // On success the action redirects to the dashboard
             const result = await (mode === "claim" ? claimAction : openClaimedAction)(locale, token);
-            if (result?.error) setFailed(true);
+            if (result?.error) setFailed(result.error);
           })
         }
       >
@@ -28,7 +28,7 @@ export function ClaimButton({ token, mode = "claim" }: { token: string; mode?: "
       </Button>
       {failed && (
         <p role="alert" className="text-sm text-destructive">
-          {t("invalid")}
+          {t(failed === "founder" ? "founderShort" : "invalid")}
         </p>
       )}
     </div>

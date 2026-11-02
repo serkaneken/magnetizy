@@ -7,12 +7,18 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
+import { FOUNDER_ROLE } from "@/lib/permissions";
 import { isMember, requireUser } from "@/lib/session";
 
 /** The owner takes over the demo prepared for them; it becomes their active business. */
-export async function claimAction(rawLocale: string, rawToken: string): Promise<{ error: "invalid" }> {
+export async function claimAction(
+  rawLocale: string,
+  rawToken: string,
+): Promise<{ error: "invalid" | "founder" }> {
   const locale = z.enum(LOCALES).parse(rawLocale);
   const session = await requireUser(locale);
+  // The founder's own browser is often the one at hand during a visit; a demo never goes to them
+  if (session.user.role === FOUNDER_ROLE) return { error: "founder" };
   const token = handoverTokenSchema.safeParse(rawToken);
   if (!token.success) return { error: "invalid" };
   let organizationId: string;

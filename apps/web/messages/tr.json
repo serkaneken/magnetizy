@@ -1021,7 +1021,9 @@
       "copied": "Kopyalandı",
       "note": "Link 7 gün geçerli ve tek kullanımlık. Yeni link oluşturursan eskisi çalışmaz.",
       "noDemo": "Önce demoyu oluştur.",
-      "whatsappText": "Merhaba! {business} için hazırladığım asistan hazır. Bu linkten kayıt olun, her şey hesabınıza geçsin: {url}"
+      "whatsappText": "Merhaba! {business} için hazırladığım asistan hazır. Bu linkten kayıt olun, her şey hesabınıza geçsin: {url}",
+      "claimedTitle": "İşletme sahibi demoyu devraldı",
+      "claimedText": "Bu işletme artık müşterin ve denemede. Demo onun hesabı oldu; buradan yeni demo kurulmaz. Müşteriyi komuta merkezindeki müşteri listesinden takip edebilirsin."
     },
     "reset": {
       "create": "Şifre linki",
@@ -1094,7 +1096,12 @@
     "openPanel": "Panele git",
     "claimedSignIn": "Bu asistan hesabına devredildi. Devralırken kullandığın e-postayla giriş yap.",
     "signInCta": "Giriş yap",
-    "claimedOther": "Bu asistan başka bir hesaba devredildi. Senin işletmense, devralırken kullandığın e-postayla giriş yap."
+    "claimedOther": "Bu asistan başka bir hesaba devredildi. Senin işletmense, devralırken kullandığın e-postayla giriş yap.",
+    "founderBlocked": "Şu an kurucu hesabınla ({email}) giriş yapmışsın. Bu link işletme sahibi için; devralırsan işletme senin hesabına geçer. Linki sahibin kendi telefonunda açtır ya da aşağıdan çıkış yapıp onun adına yeni hesap oluştur.",
+    "signOutForOwner": "Çıkış yap, işletme sahibi olarak devam et",
+    "signedInAs": "Şu an {email} olarak giriş yapmışsın; işletme bu hesaba geçecek.",
+    "notMe": "Bu ben değilim, çıkış yap",
+    "founderShort": "Kurucu hesabıyla devralınamaz. Çıkış yapıp işletme sahibi olarak devam et."
   },
   "Reset": {
     "title": "Merhaba {name}, yeni şifreni belirle",
