@@ -469,6 +469,33 @@
         "note": "Sonuçlarım ekranındaki tutar, onaylanan randevuların senin fiyat listendeki toplamıdır; tahmin değil."
       },
       "cta": "7 gün ücretsiz dene"
+    },
+    "established": {
+      "eyebrow": "Yıllardır çalışan işletmeler için",
+      "title": "Programını değiştirme. Kaybettiğini gör.",
+      "subtitle": "Randevu programın, SMS hatırlatman zaten var. Onların göstermediği şey: sessizce giden müşterin, rakiplerinin ne yaptığı ve seni kimin tavsiye ettiği.",
+      "items": [
+        {
+          "status": "ready",
+          "title": "Uyuyan müşteri raporu",
+          "text": "Programından aldığın Excel'i yükle: kaç müşterin gelmeyi bıraktı, bir kez dönseler kaç TL eder, önce kimi aramalısın. Dosyan cihazından çıkmaz, hiçbir yere kaydedilmez."
+        },
+        {
+          "status": "soon",
+          "title": "Rakip radarı",
+          "text": "Mahallendeki rakiplerin son 30 günde kaç yorum aldı, puanları nereye gidiyor; sen nerede duruyorsun. Her ay tek cümlelik özet."
+        },
+        {
+          "status": "soon",
+          "title": "Tavsiye linki",
+          "text": "Memnun müşterine \"arkadaşını getir\" kodu: kimin kimi getirdiğini görürsün, yeni müşteri TL olarak sayılır."
+        }
+      ],
+      "status": {
+        "ready": "Hazır",
+        "soon": "Yakında"
+      },
+      "quote": "\"Kayıtlı 1.240 müşterinin 312'si 4 aydır gelmiyor.\" Bu cümleyi senin listenle 2 dakikada çıkarıyoruz."
     }
   },
   "PublicChat": {
@@ -656,7 +683,7 @@
       "bookingLinks": "Randevu linkine yönlendirilen"
     },
     "foundSoon": "Yakında: Google puanın, yorum sayın ve çevrendeki rakiplerle karşılaştırma. Memnun müşterilerinden otomatik yorum isteyeceğiz.",
-    "returnSoon": "Yakında: Sırası gelen müşterine hatırlatma (\"son kesiminizin üzerinden 5 hafta geçti\") ve uzun süredir gelmeyenleri geri kazanma.",
+    "returnSoon": "Yakında: uyuyan müşterilere tek tıkla kişisel WhatsApp mesajı.",
     "soon": "Yakında",
     "waitingCta": "Gelen kutusunu aç",
     "reportsTitle": "Deneme raporların",
@@ -678,7 +705,9 @@
     "googleStale": "Google bilgilerin 30 günden eski; yenilemek için Ayarlar'dan tekrar kontrol et.",
     "googleAllGood": "Google'da rakiplerinden geride değilsin. Yorum toplamaya devam!",
     "salesHeadline": "Onaylanan {count, plural, one {# randevu} other {# randevu}}: {value}. Bu para asistanın sohbetten getirdiği randevulardan.",
-    "salesNote": "Değer, onaylanan randevuların fiyat listendeki tutarlarının toplamıdır; tahmin değildir."
+    "salesNote": "Değer, onaylanan randevuların fiyat listendeki tutarlarının toplamıdır; tahmin değildir.",
+    "returnText": "Programındaki müşteri listesini yükle: kimin gelmeyi bıraktığını ve bunun kaç TL ettiğini gör. Dosya cihazından çıkmaz.",
+    "returnCta": "Uyuyan müşteri raporunu çıkar"
   },
   "AppNav": {
     "dashboard": "Panel",
@@ -691,7 +720,8 @@
     "title": "Komuta merkezi",
     "nav": {
       "prospects": "Hedef müşteriler",
-      "app": "Uygulamaya dön"
+      "app": "Uygulamaya dön",
+      "sleeping": "Uyuyan müşteri"
     },
     "recommendationLabel": "Bu haftanın tek önerisi",
     "recommendationTitle": "{group} grubuna odaklan.",
@@ -936,6 +966,10 @@
         "data_privacy": {
           "q": "\"Müşteri bilgilerim ne olacak?\"",
           "a": "\"Her işletmenin verisi ayrı tutuluyor, müşteri telefonları şifreli saklanıyor. Kart ve kimlik numaraları otomatik gizleniyor, kaydedilmiyor. Kimseye toplu reklam mesajı göndermiyoruz.\""
+        },
+        "we_have_system": {
+          "q": "\"Bizim programımız var, SMS'le hatırlatıyoruz zaten.\"",
+          "a": "\"Çok iyi, onu değiştirmiyoruz. SMS randevusu olana hatırlatır; randevu almadan sessizce giden müşteriyi kimse görmez. Programınızdan Excel'i alalım, şimdi 2 dakikada kaç müşterinizin gittiğini ve kaç TL ettiğini göstereyim. Dosya telefonumda açılıyor, hiçbir yere kaydedilmiyor.\""
         }
       },
       "closingTitle": "Kapanış",
@@ -1141,5 +1175,62 @@
     "mismatch": "İki yeni şifre aynı değil.",
     "wrongPassword": "Şu anki şifren yanlış ya da yeni şifre çok kısa.",
     "error": "Kaydedilemedi. Tekrar dene."
+  },
+  "Sleeping": {
+    "title": "Uyuyan müşteri raporu",
+    "subtitle": "Programından aldığın müşteri listesini yükle: kimin gelmeyi bıraktığını ve bunun kaç TL ettiğini gör.",
+    "founderSubtitle": "Ziyarette işletmenin müşteri listesini (Excel/CSV) bu cihazda aç. Dosya hiçbir yere yüklenmez ve kaydedilmez.",
+    "fileLabel": "Müşteri listesi (Excel veya CSV)",
+    "fileHint": "Randevu ya da kasa programından \"Excel'e aktar\" ile alınan liste yeterli. Ad, telefon ve son geliş tarihi olsun; harcama ve ziyaret sayısı varsa daha iyi.",
+    "privacy": "Dosya yalnızca bu tarayıcıda okunur; hiçbir yere yüklenmez, kaydedilmez. Sayfayı kapatınca kaybolur.",
+    "reading": "Okunuyor…",
+    "errors": {
+      "too_big": "Dosya 10 MB'tan büyük.",
+      "unreadable": "Dosya okunamadı. Excel (.xlsx) ya da CSV olarak kaydedip tekrar dene.",
+      "empty": "Dosyada başlık satırı ve müşteri bulunamadı."
+    },
+    "profileLabel": "İşletme türü",
+    "rhythm": "{sleep} gündür gelmeyen \"uyuyor\", {lost} günü geçen \"kaybolmuş\" sayılır.",
+    "profiles": {
+      "beauty": "Kuaför / güzellik",
+      "vet": "Veteriner",
+      "gym": "Spor salonu / pilates",
+      "restaurant": "Restoran / kafe",
+      "clinic": "Diş / klinik",
+      "other": "Diğer"
+    },
+    "ticketLabel": "Ortalama sepet (TL)",
+    "ticketFromList": "Listedeki harcamalardan hesaplandı; istersen kendin yaz.",
+    "ticketHint": "Bir müşterinin bir gelişte ortalama bıraktığı tutar.",
+    "columnsSummary": "{file} · {rows} satır · sütunları kontrol et",
+    "columns": {
+      "name": "Ad",
+      "phone": "Telefon",
+      "lastVisit": "Son geliş tarihi",
+      "spend": "Harcama",
+      "visits": "Ziyaret sayısı",
+      "birthday": "Doğum tarihi",
+      "petName": "Hayvan adı"
+    },
+    "noColumn": "— yok —",
+    "unnamed": "Sütun {n}",
+    "noDates": "Son geliş tarihi okunamadı. \"Sütunları kontrol et\"ten doğru tarih sütununu seç.",
+    "headline": "{total} müşterinden {away} tanesi {days} günden uzun süredir gelmiyor.",
+    "value": "{sleeping} tanesini geri kazanmak için hâlâ geç değil: bir kez gelseler ≈ {value}",
+    "formula": "{count} uyuyan müşteri × {ticket} ortalama sepet. Tahmin değil, \"bir kez gelseler\" hesabı.",
+    "tiles": {
+      "active": "Düzenli geliyor",
+      "sleeping": "Uyuyor",
+      "lost": "Kaybolmuş ({days}+ gün)"
+    },
+    "undated": "{count} kişinin son geliş tarihi okunamadığı için hesaba katılmadı.",
+    "topTitle": "Önce bunları ara",
+    "topHint": "En çok harcayan, en yakın zamanda giden uyuyan müşteriler.",
+    "daysAway": "{days} gündür yok",
+    "birthdays": "Önümüzdeki 30 günde {count} müşterinin doğum günü var.",
+    "next": "Yakında: bu müşterilere tek tıkla kişisel WhatsApp mesajı ve geri gelenleri TL olarak sayma.",
+    "visitTitle": "Müşteri listesini gösterirse",
+    "visitHint": "Excel'ini bu cihazda aç, kaç müşterinin gittiğini ve kaç TL ettiğini anında göster. Dosya kaydedilmez.",
+    "visitCta": "Uyuyan müşteri raporunu aç"
   }
 }

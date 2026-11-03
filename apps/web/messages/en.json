@@ -469,6 +469,33 @@
         "note": "The amount on your results screen is the sum of your listed prices for confirmed appointments; not an estimate."
       },
       "cta": "Try free for 7 days"
+    },
+    "established": {
+      "eyebrow": "For businesses that have been running for years",
+      "title": "Keep your system. See what you're losing.",
+      "subtitle": "You already have a booking system and SMS reminders. What they don't show: customers who quietly left, what your competitors are doing, and who recommends you.",
+      "items": [
+        {
+          "status": "ready",
+          "title": "Sleeping customer report",
+          "text": "Upload the Excel export from your system: how many customers stopped coming, what one visit each would bring, and whom to call first. Your file never leaves your device and is never stored."
+        },
+        {
+          "status": "soon",
+          "title": "Competitor radar",
+          "text": "How many reviews your nearby competitors got in the last 30 days, where their ratings are heading, and where you stand. A one-sentence summary every month."
+        },
+        {
+          "status": "soon",
+          "title": "Referral link",
+          "text": "A \"bring a friend\" code for happy customers: see who brought whom, with new customers counted in money."
+        }
+      ],
+      "status": {
+        "ready": "Ready",
+        "soon": "Coming soon"
+      },
+      "quote": "\"312 of your 1,240 customers haven't come in 4 months.\" We get that sentence from your own list in 2 minutes."
     }
   },
   "PublicChat": {
@@ -656,7 +683,7 @@
       "bookingLinks": "Sent to your booking link"
     },
     "foundSoon": "Coming soon: your Google rating, review count and a comparison with nearby competitors. We'll ask happy customers for reviews automatically.",
-    "returnSoon": "Coming soon: reminders when a customer is due (\"5 weeks since your last cut\") and winning back customers who haven't come in a while.",
+    "returnSoon": "Coming soon: a personal WhatsApp message to sleeping customers in one tap.",
     "soon": "Soon",
     "waitingCta": "Open inbox",
     "reportsTitle": "Your trial reports",
@@ -678,7 +705,9 @@
     "googleStale": "Your Google data is older than 30 days; check again in Settings to refresh.",
     "googleAllGood": "You're not behind your competitors on Google. Keep collecting reviews!",
     "salesHeadline": "{count, plural, one {# appointment} other {# appointments}} confirmed: {value}. That's money from appointments the assistant brought in from chat.",
-    "salesNote": "Value is the sum of your listed prices for confirmed appointments; it is not an estimate."
+    "salesNote": "Value is the sum of your listed prices for confirmed appointments; it is not an estimate.",
+    "returnText": "Upload the customer list from your system: see who stopped coming and what it's worth. The file never leaves your device.",
+    "returnCta": "Get the sleeping customer report"
   },
   "AppNav": {
     "dashboard": "Dashboard",
@@ -691,7 +720,8 @@
     "title": "Command center",
     "nav": {
       "prospects": "Target customers",
-      "app": "Back to app"
+      "app": "Back to app",
+      "sleeping": "Sleeping customers"
     },
     "recommendationLabel": "This week's one recommendation",
     "recommendationTitle": "Focus on {group}.",
@@ -936,6 +966,10 @@
         "data_privacy": {
           "q": "\"What about my customers' data?\"",
           "a": "\"Each business's data is kept separate and customer phone numbers are stored encrypted. Card and ID numbers are masked and never stored. We never send bulk ads to anyone.\""
+        },
+        "we_have_system": {
+          "q": "\"We have our own system; it sends SMS reminders already.\"",
+          "a": "\"Great, we don't replace it. SMS reminds people who have an appointment; nobody sees the customer who quietly left without booking. Let's take the Excel export from your system and in 2 minutes I'll show how many customers left and what that's worth. The file opens on my phone and isn't stored anywhere.\""
         }
       },
       "closingTitle": "Closing",
@@ -1141,5 +1175,62 @@
     "mismatch": "The two new passwords don't match.",
     "wrongPassword": "Your current password is wrong or the new one is too short.",
     "error": "Couldn't save. Try again."
+  },
+  "Sleeping": {
+    "title": "Sleeping customer report",
+    "subtitle": "Upload the customer list from your system: see who stopped coming and what that's worth.",
+    "founderSubtitle": "During a visit, open the business's customer list (Excel/CSV) on this device. The file is never uploaded or stored.",
+    "fileLabel": "Customer list (Excel or CSV)",
+    "fileHint": "An \"export to Excel\" from your booking or till system is enough. Name, phone and last visit date; spend and visit count make it better.",
+    "privacy": "The file is read in this browser only; it's never uploaded or stored. It's gone when you close the page.",
+    "reading": "Reading…",
+    "errors": {
+      "too_big": "The file is larger than 10 MB.",
+      "unreadable": "The file couldn't be read. Save it as Excel (.xlsx) or CSV and try again.",
+      "empty": "No header row and customers found in the file."
+    },
+    "profileLabel": "Type of business",
+    "rhythm": "Not seen for {sleep} days counts as \"sleeping\", over {lost} days as \"lost\".",
+    "profiles": {
+      "beauty": "Hair / beauty",
+      "vet": "Vet",
+      "gym": "Gym / pilates",
+      "restaurant": "Restaurant / café",
+      "clinic": "Dental / clinic",
+      "other": "Other"
+    },
+    "ticketLabel": "Average spend (TL)",
+    "ticketFromList": "Calculated from the amounts in the list; you can type your own.",
+    "ticketHint": "What a customer spends on an average visit.",
+    "columnsSummary": "{file} · {rows} rows · check the columns",
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "lastVisit": "Last visit date",
+      "spend": "Spend",
+      "visits": "Visit count",
+      "birthday": "Birthday",
+      "petName": "Pet name"
+    },
+    "noColumn": "— none —",
+    "unnamed": "Column {n}",
+    "noDates": "The last visit dates couldn't be read. Pick the right date column under \"check the columns\".",
+    "headline": "{away} of your {total} customers haven't come for over {days} days.",
+    "value": "It's not too late for {sleeping} of them: if they came back once ≈ {value}",
+    "formula": "{count} sleeping customers × {ticket} average spend. Not a forecast: what one visit each would bring.",
+    "tiles": {
+      "active": "Coming regularly",
+      "sleeping": "Sleeping",
+      "lost": "Lost ({days}+ days)"
+    },
+    "undated": "{count} people were left out because their last visit date couldn't be read.",
+    "topTitle": "Call these first",
+    "topHint": "Sleeping customers who spent the most and left most recently.",
+    "daysAway": "away {days} days",
+    "birthdays": "{count} customers have a birthday in the next 30 days.",
+    "next": "Coming soon: a personal WhatsApp message to these customers in one tap, and counting who comes back in money.",
+    "visitTitle": "If they show their customer list",
+    "visitHint": "Open their Excel on this device and show right away how many customers left and what it's worth. The file isn't stored.",
+    "visitCta": "Open the sleeping customer report"
   }
 }

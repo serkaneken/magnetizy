@@ -324,6 +324,23 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
   netleştireceğini söyler ve yine randevu ya da ön görüşme teklif eder. Konuşma insana aktarılmaz, müşteri ilerler.
   Eksik bilgi `missingInfo` olarak kaydedilir ve "Asistanın bilemediği sorular" listesine düşer.
 
+## Uyuyan müşteri raporu
+
+- Yıllardır kendi programını kullanan işletmeler için: programdan alınan Excel/CSV müşteri listesinden kimin gelmeyi
+  bıraktığı ve bunun TL karşılığı (`packages/engines/src/growth/sleeping.ts`, saf fonksiyonlar).
+- **Dosya sunucuya gitmez.** Rapor tarayıcıda hesaplanır (`apps/web/src/components/sleeping-report.tsx`); hiçbir yere
+  yüklenmez ve kaydedilmez. Tarayıcı testi, dosya seçildikten sonra hiçbir GET dışı isteğin gitmediğini doğrular.
+  Ziyarette başkasının müşteri listesini almak KVKK açısından ağır olduğu için bilinçli bir karardır.
+- Excel okuma: `read-excel-file` (bilinen açıkları olan npm SheetJS sürümü yerine), yalnızca dosya seçilince yüklenir.
+  Türkçe Excel'in noktalı virgüllü CSV'si ve BOM işareti desteklenir. Sütunlar başlıktan tahmin edilir ("Adı Soyadı",
+  "GSM", "Son İşlem Tarihi", "Hayvan Adı"...), kullanıcı düzeltebilir.
+- Sektör ritmi: kuaför 45/120, veteriner ve klinik 180/365, spor salonu 21/60, restoran 45/120 gün ("uyuyor"/"kaybolmuş").
+  Ortalama sepet listedeki harcama ÷ ziyaret sayısından, yoksa tipik harcamadan, yoksa sahibin yazdığından gelir.
+  "Bir kez gelseler ≈ X TL" formülüyle gösterilir; tahmin değildir.
+- Öncelik listesinde telefonun yalnızca son 4 hanesi görünür (rapor ziyarette başkasının ekranında açılabilir).
+- İşletme: Sonuçlarım → Geri getirme → `/win-back`. Kurucu: komuta merkezi → `/admin/sleeping` (ziyaret kartının
+  Hazırlık sekmesinden sektörüyle açılır).
+
 ## Sonuçlarım ve deneme raporları
 
 - `packages/engines/src/metrics/results.ts` sonuçları **yalnızca** `metric_events` olaylarından hesaplar: yazan müşteri,

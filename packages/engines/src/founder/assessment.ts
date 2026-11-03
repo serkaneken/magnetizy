@@ -179,6 +179,7 @@ export type OpeningCode =
 
 export type ObjectionCode =
   | "we_have_booking"
+  | "we_have_system"
   | "too_expensive"
   | "we_already_reply"
   | "google_profile"
@@ -320,6 +321,8 @@ export function buildPitch(input: {
     objections: [
       // A business with its own booking system hears this first: we are its front door, not a rival
       ...(input.scan?.signals.onlineBooking ? (["we_have_booking"] as const) : []),
+      // Established businesses with their own software and SMS reminders
+      "we_have_system",
       "too_expensive",
       "we_already_reply",
       "google_profile",

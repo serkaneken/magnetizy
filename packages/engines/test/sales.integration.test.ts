@@ -239,7 +239,9 @@ describe("selling: bookings, add-ons and follow-ups", () => {
     expect(result).toEqual({ notified: true, phone: "05321112233" });
 
     const chat = await withTenant(owner, (db) => db.select(messages), appDb);
-    expect(chat.at(-1)?.content ?? "").toMatch(/^Randevunuz onaylandı: Saç kesimi, 4 Kasım Çarşamba 15:00/);
+    // Found by content, not position: the test's fixed clock and the real one stamp messages differently
+    const confirmation = chat.find((m) => m.content.startsWith("Randevunuz onaylandı"));
+    expect(confirmation?.content).toMatch(/^Randevunuz onaylandı: Saç kesimi, 4 Kasım Çarşamba 15:00/);
     await expect(
       decideAppointment(owner, { appointmentId: item!.id, decision: "decline" }, { db: appDb, now: NOW }),
     ).rejects.toMatchObject({ code: "already_decided" });

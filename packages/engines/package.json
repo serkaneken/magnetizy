@@ -14,7 +14,8 @@
     "./catalog": "./src/catalog/index.ts",
     "./metrics": "./src/metrics/index.ts",
     "./growth": "./src/growth/index.ts",
-    "./notifications": "./src/notifications/index.ts"
+    "./notifications": "./src/notifications/index.ts",
+    "./growth/sleeping": "./src/growth/sleeping.ts"
   },
   "scripts": {
     "lint": "eslint src test",

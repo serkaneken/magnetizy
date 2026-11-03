@@ -330,8 +330,12 @@ async function Results() {
             </>
           )}
         </Pillar>
-        <Pillar title={t("pillars.return.title")} subtitle={t("pillars.return.subtitle")} badge={t("soon")}>
-          <p className="text-sm text-muted-foreground">{t("returnSoon")}</p>
+        <Pillar title={t("pillars.return.title")} subtitle={t("pillars.return.subtitle")}>
+          <p className="text-sm text-muted-foreground">{t("returnText")}</p>
+          <Link href="/win-back" className={buttonVariants({ className: "justify-self-start" })}>
+            {t("returnCta")}
+          </Link>
+          <p className="text-xs text-muted-foreground">{t("returnSoon")}</p>
         </Pillar>
       </div>
 

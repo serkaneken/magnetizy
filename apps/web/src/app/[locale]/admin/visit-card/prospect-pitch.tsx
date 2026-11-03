@@ -128,11 +128,14 @@ export async function ProspectTalk({ prospect, card }: { prospect: ProspectRow; 
 export async function ProspectPrepare({
   prospect,
   mysteryHint,
+  sector,
 }: {
   prospect: ProspectRow;
   mysteryHint: string;
+  sector: string;
 }) {
   const t = await getTranslations("Admin.assessment");
+  const ts = await getTranslations("Sleeping");
   const { scan, mystery, google } = readAssessment(prospect);
   return (
     <section className="grid gap-5 rounded-xl p-4 ring-1 ring-foreground/10">
@@ -142,6 +145,16 @@ export async function ProspectPrepare({
       </div>
       <WebsiteScanForm prospectId={prospect.id} website={prospect.website} scan={scan} />
       <MysteryTestForm prospectId={prospect.id} test={mystery} instructions={mysteryHint} />
+      <div className="grid gap-1 rounded-lg bg-brand/5 p-3 text-sm ring-1 ring-brand/20">
+        <p className="font-medium">💤 {ts("visitTitle")}</p>
+        <p className="text-muted-foreground">{ts("visitHint")}</p>
+        <Link
+          href={`/admin/sleeping?sector=${encodeURIComponent(sector)}`}
+          className="underline underline-offset-4"
+        >
+          {ts("visitCta")}
+        </Link>
+      </div>
       <GoogleCheck
         prospectId={prospect.id}
         profile={google}

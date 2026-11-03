@@ -18,6 +18,7 @@ export default function LandingPage() {
         <Hero />
         <Problem />
         <Sales />
+        <Established />
         <Suspense fallback={<div className="h-24" />}>
           <Stats />
         </Suspense>
@@ -218,6 +219,46 @@ async function Sales() {
             {t("cta")}
           </Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** For businesses that already run their own systems: what those systems don't show. */
+async function Established() {
+  const t = await getTranslations("Landing.established");
+  const items = t.raw("items") as (Item & { status: "ready" | "soon" })[];
+  return (
+    <section id="established" className="scroll-mt-16 border-y bg-muted/40">
+      <div className={`${container} grid gap-10 py-16`}>
+        <div className="grid max-w-2xl gap-2">
+          <p className="text-sm font-medium tracking-wide text-brand uppercase">{t("eyebrow")}</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-balance">{t("title")}</h2>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {items.map((item) => (
+            <div
+              key={item.title}
+              className="grid content-start gap-2 rounded-2xl bg-background p-6 ring-1 ring-foreground/10"
+            >
+              <span
+                className={
+                  item.status === "ready"
+                    ? "w-fit rounded-full bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand"
+                    : "w-fit rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                }
+              >
+                {t(`status.${item.status}`)}
+              </span>
+              <h3 className="text-lg font-medium">{item.title}</h3>
+              <p className="text-sm text-muted-foreground">{item.text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="rounded-2xl bg-background p-5 text-center text-lg font-medium text-balance ring-1 ring-foreground/10">
+          {t("quote")}
+        </p>
       </div>
     </section>
   );

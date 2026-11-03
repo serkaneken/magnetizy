@@ -149,7 +149,13 @@ async function VisitCard({ params, searchParams }: { params: Params; searchParam
               {compliance}
             </>
           }
-          prepare={<ProspectPrepare prospect={prospect} mysteryHint={t("test", { question })} />}
+          prepare={
+            <ProspectPrepare
+              prospect={prospect}
+              mysteryHint={t("test", { question })}
+              sector={card.offer.sector}
+            />
+          }
           demo={<ProspectDemo prospect={prospect} card={card} demoKey={demoKey} templateId={templateId} />}
         />
       ) : (
