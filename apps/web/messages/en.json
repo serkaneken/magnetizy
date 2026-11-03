@@ -1046,7 +1046,13 @@
     "notified": "The customer has been told.",
     "callCustomer": "We couldn't message the customer (24 hours may have passed on WhatsApp). Call them: {phone}",
     "alreadyDecided": "This request was already answered. Refresh the page.",
-    "error": "Something went wrong. Refresh the page and try again."
+    "error": "Something went wrong. Refresh the page and try again.",
+    "expired": "This request's time passed before anyone answered. Call the customer to set a new time: {phone}",
+    "dismiss": "Called them, remove from list",
+    "dismissed": "Removed from the list.",
+    "pastError": "This request's time has passed and can't be confirmed. Call the customer and remove it.",
+    "expiredNoPhone": "This request's time passed before anyone answered. Message the customer in the chat to set a new time.",
+    "reschedule": "This customer already has a confirmed appointment on {when}; this request may be a change of time. Confirming it cancels the earlier one."
   },
   "Poster": {
     "title": "Enjoyed your visit?",

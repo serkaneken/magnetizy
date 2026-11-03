@@ -44,6 +44,7 @@ test("a member changes their name and password from their account", async ({ pag
   await expect(page.getByText("Şifren değişti.")).toBeVisible();
 
   await page.getByRole("button", { name: "Çıkış yap" }).click();
+  await expect(page).toHaveURL(/\/tr$/);
   await signIn(page, email, "newsecret456");
   await expect(page).toHaveURL(/\/tr\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Merhaba, Ayşe Yıldız" })).toBeVisible();

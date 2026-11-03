@@ -20,8 +20,10 @@ import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { computeSales } from "../src/metrics";
+import type { AppointmentError } from "../src/messaging";
 import {
   decideAppointment,
+  dismissAppointment,
   ensureWebchatConnection,
   handleWebchatMessage,
   listAppointments,
@@ -341,5 +343,99 @@ describe("selling: bookings, add-ons and follow-ups", () => {
     const sales = computeSales(events, new Date(0), new Date(Date.now() + 60_000));
     // Counted once per customer, however many times the link was sent
     expect(sales).toMatchObject({ bookingLinksSent: 1, appointmentsRequested: 0 });
+  });
+
+  async function requestTomorrowAt15() {
+    await ask(
+      model({
+        reply: "Aldım.",
+        booking: {
+          serviceIds: [haircut],
+          startsAt: "2026-11-04 15:00",
+          customerName: "Ayşe",
+          phone: "05321112233",
+        },
+      }),
+      "Yarın 15:00",
+    );
+    const [item] = await withTenant(owner, (db) => listAppointments(db, NOW), appDb);
+    return item!;
+  }
+
+  it("tells the customer once when two people confirm at the same moment", async () => {
+    const item = await requestTomorrowAt15();
+    const decide = () =>
+      decideAppointment(owner, { appointmentId: item.id, decision: "confirm" }, { db: appDb, now: NOW });
+    const results = await Promise.allSettled([decide(), decide()]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect(rejected.reason).toMatchObject({ code: "already_decided" } satisfies Partial<AppointmentError>);
+
+    const chat = await withTenant(owner, (db) => db.select(messages), appDb);
+    expect(chat.filter((m) => m.content.startsWith("Randevunuz onaylandı"))).toHaveLength(1);
+    const events = await withTenant(owner, (db) => db.select(metricEvents), appDb);
+    expect(events.filter((e) => e.type === "appointment_confirmed")).toHaveLength(1);
+  });
+
+  it("keeps a request nobody answered in time, flagged, and removes it without messaging", async () => {
+    const item = await requestTomorrowAt15();
+    const dayAfter = new Date("2026-11-05T09:00:00Z");
+    const [late] = await withTenant(owner, (db) => listAppointments(db, dayAfter), appDb);
+    expect(late).toMatchObject({ id: item.id, status: "pending", expired: true, phone: "05321112233" });
+
+    // Confirming or declining a passed time makes no sense
+    await expect(
+      decideAppointment(owner, { appointmentId: item.id, decision: "confirm" }, { db: appDb, now: dayAfter }),
+    ).rejects.toMatchObject({ code: "past" });
+
+    const before = (await withTenant(owner, (db) => db.select(messages), appDb)).length;
+    await withTenant(owner, (db) => dismissAppointment(db, item.id), appDb);
+    expect(await withTenant(owner, (db) => listAppointments(db, dayAfter), appDb)).toHaveLength(0);
+    expect(await withTenant(owner, (db) => db.select(messages), appDb)).toHaveLength(before);
+  });
+
+  it("reminds with the booking link when the business has its own booking page", async () => {
+    await withTenant(
+      owner,
+      (db) => db.update(businessProfiles, { bookingUrl: "https://booksy.com/tr-tr/12345" }),
+      appDb,
+    );
+    const asked = new Date("2026-11-03T06:00:00Z");
+    await ask(model({ reply: "Saç kesimi 350 TL.", intent: "price" }), "Kesim ne kadar?", asked);
+    await lastWroteAt(asked);
+    expect(await sendDueFollowUps({ db: appDb, systemDb, now: new Date("2026-11-03T10:00:00Z") })).toBe(1);
+    const chat = await withTenant(owner, (db) => db.select(messages), appDb);
+    expect(chat.find((m) => m.intent === "follow_up")?.content).toContain("https://booksy.com/tr-tr/12345");
+  });
+
+  it("treats a new time from a customer with a confirmed appointment as a reschedule", async () => {
+    const first = await requestTomorrowAt15();
+    await decideAppointment(owner, { appointmentId: first.id, decision: "confirm" }, { db: appDb, now: NOW });
+    await ask(
+      model({
+        reply: "Aldım.",
+        booking: {
+          serviceIds: [haircut],
+          startsAt: "2026-11-05 11:00",
+          customerName: "Ayşe",
+          phone: "05321112233",
+        },
+      }),
+      "Perşembe 11:00 olabilir mi?",
+    );
+    const items = await withTenant(owner, (db) => listAppointments(db, NOW), appDb);
+    const request = items.find((i) => i.status === "pending");
+    expect(request?.replaces).toEqual(new Date("2026-11-04T12:00:00Z"));
+
+    await decideAppointment(
+      owner,
+      { appointmentId: request!.id, decision: "confirm" },
+      { db: appDb, now: NOW },
+    );
+    const after = await withTenant(owner, (db) => listAppointments(db, NOW), appDb);
+    // One appointment for the customer: the new time
+    expect(after.map((a) => [a.status, a.startsAt.toISOString()])).toEqual([
+      ["confirmed", "2026-11-05T08:00:00.000Z"],
+    ]);
   });
 });

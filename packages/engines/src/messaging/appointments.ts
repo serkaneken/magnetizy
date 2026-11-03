@@ -2,7 +2,7 @@ import { sendWhatsAppText } from "@ai-asistan/channels";
 import { getDb, withTenant, type Database, type ScopedDb, type TenantContext } from "@ai-asistan/db";
 import { appointments, contacts, conversations, locations, messages } from "@ai-asistan/db/schema";
 import { decrypt } from "@ai-asistan/shared/crypto";
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, ne } from "drizzle-orm";
 import { recordEvent } from "../metrics/events";
 import {
   assertWindowOpen,
@@ -32,10 +32,14 @@ export interface AppointmentItem {
   channel: string | null;
   conversationId: string | null;
   isAfterHours: boolean;
+  /** A request whose time passed before anyone answered it: call the customer, then remove it. */
+  expired: boolean;
+  /** For a request: the same customer's confirmed appointment it would replace (a reschedule). */
+  replaces: Date | null;
 }
 
 export class AppointmentError extends Error {
-  constructor(readonly code: "not_found" | "already_decided") {
+  constructor(readonly code: "not_found" | "already_decided" | "past") {
     super(code);
   }
 }
@@ -44,12 +48,14 @@ const UPCOMING_DAYS = 14;
 
 /** Requests waiting for the business first (soonest first), then confirmed appointments coming up. */
 export async function listAppointments(db: ScopedDb, now: Date = new Date()): Promise<AppointmentItem[]> {
-  const rows = await db.select(
-    appointments,
-    and(inArray(appointments.status, ["pending", "confirmed"]), gte(appointments.startsAt, now)),
-  );
+  // Pending requests stay until someone answers them, even once their time has passed: a request
+  // nobody saw must not disappear silently. Confirmed ones show for the coming two weeks.
+  const rows = await db.select(appointments, inArray(appointments.status, ["pending", "confirmed"]));
   const horizon = now.getTime() + UPCOMING_DAYS * 86_400_000;
-  const visible = rows.filter((a) => a.status === "pending" || a.startsAt.getTime() <= horizon);
+  const visible = rows.filter(
+    (a) =>
+      a.status === "pending" || (a.startsAt.getTime() >= now.getTime() && a.startsAt.getTime() <= horizon),
+  );
   if (!visible.length) return [];
 
   const people = await db.select(
@@ -81,11 +87,31 @@ export async function listAppointments(db: ScopedDb, now: Date = new Date()): Pr
         channel: a.sourceChannel,
         conversationId: a.conversationId,
         isAfterHours: a.isAfterHours,
+        expired: a.status === "pending" && a.startsAt.getTime() < now.getTime(),
+        replaces:
+          a.status === "pending" && a.conversationId
+            ? (rows.find(
+                (other) =>
+                  other.status === "confirmed" &&
+                  other.conversationId === a.conversationId &&
+                  other.startsAt.getTime() >= now.getTime(),
+              )?.startsAt ?? null)
+            : null,
       };
     })
     .sort((a, b) =>
       a.status === b.status ? a.startsAt.getTime() - b.startsAt.getTime() : a.status === "pending" ? -1 : 1,
     );
+}
+
+/** Removes a request whose time passed unanswered; the customer gets no message (call them). */
+export async function dismissAppointment(db: ScopedDb, appointmentId: string): Promise<void> {
+  const [dismissed] = await db.update(
+    appointments,
+    { status: "cancelled" },
+    and(eq(appointments.id, appointmentId), eq(appointments.status, "pending")),
+  );
+  if (!dismissed) throw new AppointmentError("already_decided");
 }
 
 export async function countPendingAppointments(db: ScopedDb): Promise<number> {
@@ -142,16 +168,34 @@ export async function decideAppointment(
   const prepared = await withTenant(
     ctx,
     async (db) => {
-      const [appointment] = await db.select(appointments, eq(appointments.id, input.appointmentId));
-      if (!appointment) throw new AppointmentError("not_found");
-      if (appointment.status !== "pending") throw new AppointmentError("already_decided");
-      const [location] = await db.select(locations, eq(locations.id, appointment.locationId));
+      const [found] = await db.select(appointments, eq(appointments.id, input.appointmentId));
+      if (!found) throw new AppointmentError("not_found");
+      // Confirming or "that time is taken" makes no sense once the time has passed
+      if (found.status === "pending" && found.startsAt.getTime() < now.getTime()) {
+        throw new AppointmentError("past");
+      }
       const confirmed = input.decision === "confirm";
-      await db.update(
+      // Decide in one statement: two people clicking at once cannot both tell the customer
+      const [appointment] = await db.update(
         appointments,
         { status: confirmed ? "confirmed" : "cancelled" },
-        eq(appointments.id, appointment.id),
+        and(eq(appointments.id, found.id), eq(appointments.status, "pending")),
       );
+      if (!appointment) throw new AppointmentError("already_decided");
+      // A confirmed new time replaces the customer's earlier appointment in this conversation
+      if (confirmed && appointment.conversationId) {
+        await db.update(
+          appointments,
+          { status: "cancelled" },
+          and(
+            eq(appointments.conversationId, appointment.conversationId),
+            eq(appointments.status, "confirmed"),
+            ne(appointments.id, appointment.id),
+            gte(appointments.startsAt, now),
+          ),
+        );
+      }
+      const [location] = await db.select(locations, eq(locations.id, appointment.locationId));
       await recordEvent(
         db,
         {

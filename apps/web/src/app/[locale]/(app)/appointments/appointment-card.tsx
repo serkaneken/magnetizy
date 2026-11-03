@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { decideAction, type DecideResult } from "./actions";
+import { decideAction, dismissAction, type DecideResult } from "./actions";
 
 export interface AppointmentView {
   id: string;
@@ -18,12 +18,16 @@ export interface AppointmentView {
   locationName: string | null;
   conversationId: string | null;
   isAfterHours: boolean;
+  expired: boolean;
+  /** Formatted time of the customer's confirmed appointment this request would replace */
+  replaces: string | null;
 }
 
 export function AppointmentCard({ item }: { item: AppointmentView }) {
   const t = useTranslations("Appointments");
   const locale = useLocale();
   const [result, setResult] = useState<DecideResult | null>(null);
+  const [dismissed, setDismissed] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function decide(decision: "confirm" | "decline") {
@@ -67,7 +71,46 @@ export function AppointmentCard({ item }: { item: AppointmentView }) {
         )}
       </div>
 
-      {result && "ok" in result ? (
+      {item.replaces && !item.expired && (
+        <p className="rounded-lg bg-amber-500/10 p-3 text-sm" data-testid="appointment-reschedule">
+          {t("reschedule", { when: item.replaces })}
+        </p>
+      )}
+      {item.expired && !dismissed && (
+        <div className="grid gap-2 rounded-lg bg-amber-500/10 p-3 text-sm" data-testid="appointment-expired">
+          <p>
+            {item.phone ? t("expired", { phone: item.phone }) : t("expiredNoPhone")}
+            {!item.phone && item.conversationId && (
+              <>
+                {" "}
+                <Link href={`/inbox/${item.conversationId}`} className="underline underline-offset-4">
+                  {t("openChat")}
+                </Link>
+              </>
+            )}
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            className="justify-self-start"
+            onClick={() =>
+              startTransition(async () => {
+                const r = await dismissAction(locale, item.id);
+                if ("ok" in r) setDismissed(true);
+                else setResult(r);
+              })
+            }
+          >
+            {t("dismiss")}
+          </Button>
+        </div>
+      )}
+      {dismissed ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t("dismissed")}
+        </p>
+      ) : item.expired ? null : result && "ok" in result ? (
         <p role="status" className="text-sm">
           {result.notified ? `✓ ${t("notified")}` : t("callCustomer", { phone: result.phone ?? "-" })}
         </p>
@@ -93,7 +136,13 @@ export function AppointmentCard({ item }: { item: AppointmentView }) {
       )}
       {result && "error" in result && (
         <p role="alert" className="text-sm text-destructive">
-          {t(result.error === "already_decided" ? "alreadyDecided" : "error")}
+          {t(
+            result.error === "already_decided"
+              ? "alreadyDecided"
+              : result.error === "past"
+                ? "pastError"
+                : "error",
+          )}
         </p>
       )}
     </li>

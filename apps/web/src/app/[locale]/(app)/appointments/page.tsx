@@ -35,6 +35,8 @@ async function Appointments() {
     locationName: multiLocation ? a.locationName : null,
     conversationId: a.conversationId,
     isAfterHours: a.isAfterHours,
+    expired: a.expired,
+    replaces: a.replaces ? formatAppointmentTime(a.replaces, a.timezone, locale) : null,
   }));
   const pending = views.filter((v) => v.status === "pending");
   const upcoming = views.filter((v) => v.status === "confirmed");

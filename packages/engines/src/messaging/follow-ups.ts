@@ -33,6 +33,13 @@ const FOLLOW_UP_TEXT = {
   en: "Hi! I can set up a day and time for the service you asked about. Which day works for you?",
 } as const;
 
+// Businesses with their own booking system take bookings there, so the reminder carries that link
+const FOLLOW_UP_WITH_LINK = {
+  tr: (url: string) =>
+    `Merhaba! Sorduğunuz hizmet için size uygun saati buradan kendiniz seçebilirsiniz: ${url}`,
+  en: (url: string) => `Hi! You can pick a time that suits you for the service you asked about here: ${url}`,
+} as const;
+
 const candidateSchema = z.object({
   id: z.uuid(),
   organization_id: z.uuid(),
@@ -40,6 +47,7 @@ const candidateSchema = z.object({
   contact_id: z.uuid(),
   timezone: z.string(),
   locale: z.string().nullable(),
+  booking_url: z.string().nullable(),
 });
 
 /** Conversations due a follow-up, across businesses (the worker's batch job). */
@@ -50,7 +58,7 @@ export async function findFollowUpCandidates(now: Date, database: Database = get
     "follow-up batch: find conversations whose customer asked a price and did not book",
     (tx) =>
       tx.execute(sql`
-        select c.id, c.organization_id, c.location_id, c.contact_id, l.timezone, ct.locale
+        select c.id, c.organization_id, c.location_id, c.contact_id, l.timezone, ct.locale, bp.booking_url
         from conversations c
         join locations l on l.id = c.location_id
         join contacts ct on ct.id = c.contact_id
@@ -123,7 +131,7 @@ export async function sendDueFollowUps(deps: FollowUpDeps = {}): Promise<number>
           if (e instanceof DeliveryError) return null;
           throw e;
         }
-        const text = FOLLOW_UP_TEXT[locale];
+        const text = c.booking_url ? FOLLOW_UP_WITH_LINK[locale](c.booking_url) : FOLLOW_UP_TEXT[locale];
         const [message] = await db.insert(messages, {
           conversationId: c.id,
           role: "assistant",

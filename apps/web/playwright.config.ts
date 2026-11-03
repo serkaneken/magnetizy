@@ -7,6 +7,9 @@ export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
+  // The suite runs against one dev server (compiling on demand) and one database; more than two
+  // workers at once slows server actions past expect timeouts and makes runs flaky
+  workers: 2,
   retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: `http://localhost:${PORT}`,

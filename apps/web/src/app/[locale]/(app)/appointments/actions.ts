@@ -1,6 +1,7 @@
 "use server";
 
-import { AppointmentError, decideAppointment } from "@ai-asistan/engines/messaging";
+import { withTenant } from "@ai-asistan/db";
+import { AppointmentError, decideAppointment, dismissAppointment } from "@ai-asistan/engines/messaging";
 import { LOCALES } from "@ai-asistan/shared";
 import { z } from "zod";
 import { requireOrganization } from "@/lib/session";
@@ -29,4 +30,20 @@ export async function decideAction(raw: z.input<typeof input>): Promise<DecideRe
     if (e instanceof AppointmentError) return { error: e.code };
     throw e;
   }
+}
+
+/** Removes a request whose time passed unanswered (after calling the customer). */
+export async function dismissAction(rawLocale: string, appointmentId: string): Promise<DecideResult> {
+  const parsed = z
+    .object({ locale: z.enum(LOCALES), id: z.uuid() })
+    .safeParse({ locale: rawLocale, id: appointmentId });
+  if (!parsed.success) return { error: "invalid" };
+  const { tenant } = await requireOrganization(parsed.data.locale);
+  try {
+    await withTenant(tenant, (db) => dismissAppointment(db, parsed.data.id));
+  } catch (e) {
+    if (e instanceof AppointmentError) return { error: e.code };
+    throw e;
+  }
+  return { ok: true, notified: false, phone: null };
 }

@@ -55,6 +55,8 @@ test("signing in again continues in the existing business", async ({ page }) => 
   await expect(page.getByText("Selam Kuaför")).toBeVisible();
 
   await page.getByRole("button", { name: "Çıkış yap" }).click();
+  // Signing out finishes on the landing page; only then is the session gone
+  await expect(page).toHaveURL(/\/tr$/);
   await page.goto("/tr/sign-in");
   await page.getByLabel("E-posta").fill(email);
   await page.getByLabel("Şifre").fill("supersecret123");

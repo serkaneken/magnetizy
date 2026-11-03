@@ -114,6 +114,8 @@ test("try the assistant: it never breaks and explains every handover", async ({ 
   await page.getByLabel("Başlık").fill("SSS");
   await page.getByLabel("Metin").fill("Otoparkımız binanın arkasında ve ücretsizdir.");
   await page.getByRole("button", { name: "Metni ekle" }).click();
+  // Wait until the source is stored; navigating earlier would abort the save
+  await expect(page.getByTestId("source").first()).toBeVisible();
   await page.getByRole("link", { name: "Devam et" }).click();
 
   await page.getByRole("link", { name: "Test sohbetini aç" }).click();
@@ -145,6 +147,8 @@ test("go live: a public business page and a widget for any website", async ({ pa
   await page.getByLabel("Başlık").fill("SSS");
   await page.getByLabel("Metin").fill("Otoparkımız binanın arkasında ve ücretsizdir.");
   await page.getByRole("button", { name: "Metni ekle" }).click();
+  // Wait until the source is stored; navigating earlier would abort the save
+  await expect(page.getByTestId("source").first()).toBeVisible();
   await page.goto("/tr/onboarding/test");
   await page.getByRole("button", { name: "Bugün açık mısınız?" }).click();
   await expect(page.getByTestId("chat-assistant")).toBeVisible({ timeout: 30_000 });
@@ -207,6 +211,8 @@ async function goLive(page: Page): Promise<string> {
   await page.getByLabel("Başlık").fill("SSS");
   await page.getByLabel("Metin").fill("Otoparkımız binanın arkasında ve ücretsizdir.");
   await page.getByRole("button", { name: "Metni ekle" }).click();
+  // Wait until the source is stored; navigating earlier would abort the save
+  await expect(page.getByTestId("source").first()).toBeVisible();
   await page.goto("/tr/onboarding/test");
   await page.getByRole("button", { name: "Bugün açık mısınız?" }).click();
   await expect(page.getByTestId("chat-assistant")).toBeVisible({ timeout: 30_000 });

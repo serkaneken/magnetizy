@@ -1,17 +1,16 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { orgSlug } from "@/lib/slug";
 
 export function CreateOrgForm() {
   const t = useTranslations("Onboarding");
   const tc = useTranslations("Common");
-  const router = useRouter();
+  const locale = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -31,9 +30,9 @@ export function CreateOrgForm() {
       setError(tc("genericError"));
       return;
     }
-    // Re-render on the server so the dashboard sees the new organization on the first click
-    router.replace("/dashboard");
-    router.refresh();
+    // A full page load, not replace() + refresh(): refresh could cancel the navigation and leave
+    // the user on this form. The dashboard then renders on the server with the new organization.
+    window.location.assign(`/${locale}/dashboard`);
   }
 
   return (

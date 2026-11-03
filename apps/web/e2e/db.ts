@@ -93,7 +93,11 @@ export async function cleanupTestData(): Promise<void> {
  * Test-only: an appointment request as the assistant would have collected it in web chat,
  * for the business the user belongs to. Runs as the local superuser, which RLS does not apply to.
  */
-export async function seedAppointmentRequest(email: string, service: { name: string; priceMinor: number }) {
+export async function seedAppointmentRequest(
+  email: string,
+  service: { name: string; priceMinor: number },
+  daysFromNow = 2,
+) {
   const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
   await client.connect();
   try {
@@ -117,7 +121,7 @@ export async function seedAppointmentRequest(email: string, service: { name: str
        values ($1, $2, $3, 'webchat', now(), now()) returning id`,
       [org, target.location_id, contact[0]!.id],
     );
-    const startsAt = new Date(Date.now() + 2 * 86_400_000);
+    const startsAt = new Date(Date.now() + daysFromNow * 86_400_000);
     await client.query(
       `insert into appointments (organization_id, location_id, contact_id, conversation_id, source_channel,
          starts_at, ends_at, status, is_after_hours, estimated_value_minor, customer_name, service_summary)

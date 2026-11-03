@@ -248,6 +248,14 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
 - **Onay** (`appointments.ts`): İşletme Randevular ekranında tek tıkla onaylar veya "o saat dolu" der; müşteriye yazdığı
   kanaldan mesaj gider. WhatsApp'ta 24 saat geçtiyse karar yine kaydedilir ve ekran "telefonla haber ver" der. Panelin
   tek aksiyonu sırası: onay bekleyen randevu, sonra cevap bekleyen müşteri, sonra kurulum adımı.
+- Onay ve ret tek bir koşullu UPDATE'tir (yalnızca `pending` olan güncellenir): iki kişi aynı anda tıklarsa müşteriye
+  tek mesaj gider, satış bir kez sayılır.
+- Saati geçmiş ve cevaplanmamış talepler listeden düşmez; "saati geçti, müşteriyi ara" diye işaretlenir, onay/ret kapalıdır
+  ve yalnızca mesajsız "listeden kaldır" vardır.
+- Onaylı randevusu olan müşterinin yeni talebi kartta "saat değişikliği olabilir" diye gösterilir; onaylanınca aynı
+  sohbetteki eski gelecek randevu iptal edilir.
+- Randevu linki olan işletmede takip mesajı da o linki gönderir.
+- Çıkış yapılan cihazın web push aboneliği silinir: ortak bir cihaz çıkıştan sonra müşteri bildirimi göstermez.
 - **Ek hizmet:** Katalogdaki her hizmete bir "birlikte öner" hizmeti bağlanabilir (`catalog_items.upsell_item_id`).
   Asistan bunu bir kez, liste fiyatıyla önerir; müşteri kabul ederse randevuya eklenir.
 - **Takip mesajı** (`follow-ups.ts`): Son asistan cevabının amacı fiyat veya randevu olan, randevu talebi olmayan ve

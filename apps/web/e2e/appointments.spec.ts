@@ -99,4 +99,38 @@ test("the owner turns on phone notifications for new requests", async ({ page })
   await page.getByRole("button", { name: "Kapat" }).click();
   await expect(page.getByTestId("push-toggle")).toBeVisible();
   expect(await countPushDevices(email)).toBe(0);
+
+  // A shared device that signs out stops receiving the business's notifications
+  await page.getByTestId("push-toggle").getByRole("button", { name: "Bildirimleri aç" }).click();
+  await expect(page.getByTestId("push-on")).toBeVisible();
+  expect(await countPushDevices(email)).toBe(1);
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
+  await expect(page).toHaveURL(/\/tr$/);
+  expect(await countPushDevices(email)).toBe(0);
+});
+
+test("a request nobody answered in time stays visible until the owner has called", async ({ page }) => {
+  const email = `e2e+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.goto("/tr/sign-up");
+  await page.getByLabel("Adın").fill("Ayşe Test");
+  await page.getByLabel("E-posta").fill(email);
+  await page.getByLabel("Şifre").fill("supersecret123");
+  await page.getByRole("button", { name: "Hesabı oluştur" }).click();
+  await page.getByLabel("İşletme adı").fill("Yıldız Kuaför");
+  await page.getByRole("button", { name: "Devam" }).click();
+  await expect(page).toHaveURL(/\/tr\/dashboard$/);
+
+  await seedAppointmentRequest(email, { name: "Saç kesimi", priceMinor: 35000 }, -1);
+  await page.goto("/tr/appointments");
+  const card = page.getByTestId("appointment-pending");
+  // The seeded request has no phone number: the card points to the chat instead
+  const expired = card.getByTestId("appointment-expired");
+  await expect(expired).toContainText("Müşteriye sohbetten yazıp yeni bir saat ayarla");
+  await expect(expired.getByRole("link", { name: "Sohbeti aç" })).toBeVisible();
+  // No confirming or declining a time that has passed
+  await expect(card.getByRole("button", { name: "Onayla" })).toHaveCount(0);
+  await card.getByRole("button", { name: "Aradım, listeden kaldır" }).click();
+  await expect(card).toContainText("Listeden kaldırıldı.");
+  await page.reload();
+  await expect(page.getByTestId("appointment-pending")).toHaveCount(0);
 });

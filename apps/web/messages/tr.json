@@ -1046,7 +1046,13 @@
     "notified": "Müşteriye haber verildi.",
     "callCustomer": "Müşteriye mesaj gönderilemedi (WhatsApp'ta 24 saat geçmiş olabilir). Telefonla haber ver: {phone}",
     "alreadyDecided": "Bu talep zaten cevaplanmış. Sayfayı yenile.",
-    "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene."
+    "error": "İşlem yapılamadı. Sayfayı yenileyip tekrar dene.",
+    "expired": "Bu talebin saati, kimse cevap vermeden geçti. Müşteriyi arayıp yeni bir saat ayarla: {phone}",
+    "dismiss": "Aradım, listeden kaldır",
+    "dismissed": "Listeden kaldırıldı.",
+    "pastError": "Bu talebin saati geçti; onaylanamaz. Müşteriyi arayıp listeden kaldır.",
+    "expiredNoPhone": "Bu talebin saati, kimse cevap vermeden geçti. Müşteriye sohbetten yazıp yeni bir saat ayarla.",
+    "reschedule": "Bu müşterinin {when} için onaylı randevusu var; bu talep saat değişikliği olabilir. Onaylarsan eski randevu iptal edilir."
   },
   "Poster": {
     "title": "Bizi beğendiniz mi?",
