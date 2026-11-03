@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { BrandLogo } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getShowcase } from "@/lib/showcase";
@@ -42,11 +43,8 @@ async function Header() {
   return (
     <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur">
       <div className={`${container} flex h-14 items-center justify-between gap-4`}>
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <span className="grid size-7 place-items-center rounded-lg bg-brand text-sm text-brand-foreground">
-            ✦
-          </span>
-          {tc("appName")}
+        <Link href="/" aria-label={tc("appName")} className="flex items-center">
+          <BrandLogo />
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/#how" className="hover:text-foreground">

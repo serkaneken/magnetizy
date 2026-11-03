@@ -1,6 +1,6 @@
 {
   "Common": {
-    "appName": "AI Asistan",
+    "appName": "Magnetizy",
     "signOut": "Çıkış yap",
     "loading": "Yükleniyor…",
     "genericError": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
@@ -516,7 +516,7 @@
     "call": "Ara",
     "openNow": "Şu an açık",
     "closedNow": "Şu an kapalı",
-    "poweredBy": "AI Asistan ile çalışır",
+    "poweredBy": "Magnetizy ile çalışır",
     "notFound": "Bu sohbet bulunamadı.",
     "days": {
       "mon": "Pazartesi",
@@ -1103,7 +1103,8 @@
     "settingsHint": "Memnun müşterinin yorum yazması tek okutma sürsün: tezgâh posteri ve doğrudan yorum linki.",
     "open": "Yorum posterini aç",
     "copyHint": "Linki memnun müşterine WhatsApp'tan gönderebilirsin.",
-    "gift": "🎁 Hediye yorum posteri"
+    "gift": "🎁 Hediye yorum posteri",
+    "madeWith": "magnetizy ile hazırlandı"
   },
   "Push": {
     "title": "Yeni talep gelince telefonuna bildirim gelsin",

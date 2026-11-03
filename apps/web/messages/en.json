@@ -1,6 +1,6 @@
 {
   "Common": {
-    "appName": "AI Assistant",
+    "appName": "Magnetizy",
     "signOut": "Sign out",
     "loading": "Loading…",
     "genericError": "Something went wrong. Please try again.",
@@ -516,7 +516,7 @@
     "call": "Call",
     "openNow": "Open now",
     "closedNow": "Closed now",
-    "poweredBy": "Powered by AI Asistan",
+    "poweredBy": "Powered by Magnetizy",
     "notFound": "This chat was not found.",
     "days": {
       "mon": "Monday",
@@ -1103,7 +1103,8 @@
     "settingsHint": "One scan to a review for every happy customer: a counter poster and a direct review link.",
     "open": "Open review poster",
     "copyHint": "You can send the link to happy customers on WhatsApp.",
-    "gift": "🎁 Gift review poster"
+    "gift": "🎁 Gift review poster",
+    "madeWith": "made with magnetizy"
   },
   "Push": {
     "title": "Get a phone alert for new requests",

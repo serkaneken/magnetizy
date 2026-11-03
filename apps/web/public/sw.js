@@ -8,7 +8,7 @@ self.addEventListener("push", (event) => {
     data = { title: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "AI Asistan", {
+    self.registration.showNotification(data.title || "Magnetizy", {
       body: data.body || "",
       tag: data.tag,
       renotify: Boolean(data.tag),

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { qrSvg } from "@/lib/qr";
+import { BrandMark } from "./brand";
 import { PrintButton } from "./print-button";
 
 /**
@@ -48,6 +49,7 @@ export async function ReviewPoster({
             ★★★★★
           </p>
           <div
+            data-testid="review-qr"
             className="w-[min(60vw,90mm)] rounded-3xl p-4 ring-4 ring-[var(--brand)] print:w-[90mm] [&_svg]:h-auto [&_svg]:w-full"
             // Server-generated SVG from our own QR library, not user input
             dangerouslySetInnerHTML={{ __html: reviewQr }}
@@ -69,6 +71,11 @@ export async function ReviewPoster({
             </div>
           ) : null}
           <p className="text-sm text-neutral-500">{t("thanks")}</p>
+          {/* A small signature: everyone who scans the poster sees it */}
+          <p className="flex items-center justify-center gap-1.5 text-[10px] text-neutral-400">
+            <BrandMark className="size-3.5" />
+            {t("madeWith")}
+          </p>
         </footer>
       </article>
     </div>

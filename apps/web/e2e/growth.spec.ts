@@ -29,7 +29,9 @@ test("a counter poster sends happy customers straight to the Google review form"
   const poster = page.getByTestId("review-poster");
   await expect(poster).toContainText("Yıldız Kuaför");
   await expect(poster).toContainText("Bizi beğendiniz mi?");
-  await expect(poster.locator("svg")).toHaveCount(1); // the review QR; no chat QR before the chat exists
+  await expect(poster.getByTestId("review-qr").locator("svg")).toBeVisible();
+  // No chat QR before the business has a chat: the QR, plus the small brand mark at the bottom
+  await expect(poster.locator("svg")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Yazdır" })).toBeVisible();
 
   // A business owner cannot open the founder's gift posters

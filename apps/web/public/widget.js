@@ -1,5 +1,5 @@
 /*
- * AI Asistan chat widget loader.
+ * Magnetizy chat widget loader.
  * <script src="https://<app>/widget.js" data-key="<webchat key>" data-lang="tr" async></script>
  * Adds a chat bubble; the chat itself runs in an iframe served by the app, so the host page's
  * styles and scripts can't interfere with it and it can't read the host page.
@@ -12,7 +12,7 @@
   window.__aiAsistanWidget = true;
 
   var lang = script.getAttribute("data-lang") === "en" ? "en" : "tr";
-  var color = script.getAttribute("data-color") || "#0f9d6b";
+  var color = script.getAttribute("data-color") || "#1d6fe0";
   var origin = new URL(script.src).origin;
 
   var frame = document.createElement("iframe");

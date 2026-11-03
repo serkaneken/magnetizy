@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { BrandMark } from "@/components/brand";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Link } from "@/i18n/navigation";
@@ -10,7 +11,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-3">
-        <Link href="/admin" className="shrink-0 font-semibold">
+        <Link href="/admin" className="flex shrink-0 items-center gap-2 font-semibold">
+          <BrandMark className="size-6" />
           {t("title")}
         </Link>
         {/* Phones: the links get their own full-width row under the title and account buttons */}

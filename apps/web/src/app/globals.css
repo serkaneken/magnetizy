@@ -8,7 +8,10 @@
   --color-background: var(--background);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
   --color-foreground: var(--foreground);
+  --font-brand: var(--font-brand);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
@@ -51,9 +54,12 @@
 }
 
 :root {
-  /* Brand accent for the marketing site: green for "caught customers" and earned money */
-  --brand: oklch(0.6 0.15 160);
-  --brand-foreground: oklch(0.99 0 0);
+  /* Magnetizy: the logo's blue, and its deep-blue-to-cyan gradient for the mark and highlights.
+     A business's own page overrides --brand with its brand color. */
+  --brand: #1d6fe0;
+  --brand-foreground: #ffffff;
+  --brand-from: #3d5bf0;
+  --brand-to: #1ecbf5;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -89,8 +95,10 @@
 }
 
 .dark {
-  --brand: oklch(0.72 0.15 160);
-  --brand-foreground: oklch(0.15 0 0);
+  --brand: #3d9cf0;
+  --brand-foreground: #0b1530;
+  --brand-from: #4a6cf0;
+  --brand-to: #22dcff;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -134,4 +142,15 @@
   html {
     @apply font-sans;
   }
+}
+
+/* The logo's gradient, for the wordmark and a few highlights */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(90deg, var(--brand-from), var(--brand), var(--brand-to));
+}
+
+@utility text-brand-gradient {
+  background-image: linear-gradient(90deg, var(--brand-from), var(--brand), var(--brand-to));
+  background-clip: text;
+  color: transparent;
 }
