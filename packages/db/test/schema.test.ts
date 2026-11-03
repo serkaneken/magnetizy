@@ -9,7 +9,7 @@ describe("schema tenancy", () => {
   afterAll(closeAll);
 
   it("defines every table from the data model", () => {
-    expect(tables.length).toBe(31);
+    expect(tables.length).toBe(32);
   });
 
   it("requires a non-null organizationId on every tenant table", () => {

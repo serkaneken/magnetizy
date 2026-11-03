@@ -140,9 +140,14 @@ async function Dashboard() {
         >
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold">{t("weekTitle")}</h2>
-            <Link href="/results" className="text-sm text-muted-foreground hover:text-foreground">
-              {t("weekMore")}
-            </Link>
+            <span className="flex flex-wrap gap-3 text-sm">
+              <Link href="/summary" className="font-medium text-brand hover:underline">
+                {t("weekSummary")}
+              </Link>
+              <Link href="/results" className="text-muted-foreground hover:text-foreground">
+                {t("weekMore")}
+              </Link>
+            </span>
           </div>
           <dl className="grid grid-cols-3 gap-3">
             {[

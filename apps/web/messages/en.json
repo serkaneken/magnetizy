@@ -81,7 +81,8 @@
     "weekAppointments": "appointment requests",
     "gapsTitle": "The assistant couldn't answer {count, plural, one {# question} other {# questions}}",
     "gapsDescription": "Write the answer once and the assistant will answer it next time.",
-    "gapsCta": "Teach the assistant"
+    "gapsCta": "Teach the assistant",
+    "weekSummary": "Weekly summary →"
   },
   "Wizard": {
     "progress": "Step {current} of {total}",
@@ -344,8 +345,8 @@
           "text": "Shows you the questions it couldn't answer in one list: \"4 people asked about parking.\" Answer once and it won't ask you again."
         },
         {
-          "title": "See what you earned",
-          "text": "We add up your listed prices for confirmed appointments: not an estimate, real earnings. Requests caught after hours are shown separately."
+          "title": "A summary on your phone every Monday",
+          "text": "\"Last week I caught 4 customers after hours, 7 appointment requests, 2,150 TL confirmed. This week's one job: …\" The amount is your listed prices for confirmed appointments; not an estimate."
         },
         {
           "title": "Your data is safe",
@@ -707,7 +708,8 @@
     "salesHeadline": "{count, plural, one {# appointment} other {# appointments}} confirmed: {value}. That's money from appointments the assistant brought in from chat.",
     "salesNote": "Value is the sum of your listed prices for confirmed appointments; it is not an estimate.",
     "returnText": "Upload the customer list from your system: see who stopped coming and what it's worth. The file never leaves your device.",
-    "returnCta": "Get the sleeping customer report"
+    "returnCta": "Get the sleeping customer report",
+    "weeklySummary": "Weekly summary"
   },
   "AppNav": {
     "dashboard": "Dashboard",
@@ -1233,5 +1235,47 @@
     "visitTitle": "If they show their customer list",
     "visitHint": "Open their Excel on this device and show right away how many customers left and what it's worth. The file isn't stored.",
     "visitCta": "Open the sleeping customer report"
+  },
+  "Summary": {
+    "title": "Weekly summary",
+    "period": "{from} – {to}",
+    "preview": "Your first summary arrives on your phone on Monday morning. The last 7 days so far:",
+    "sendNow": "Send it to my phone now",
+    "sent": "Sent; it reaches your phone in a few seconds.",
+    "sendFailed": "Notifications aren't set up yet.",
+    "headlineEmpty": "Nobody wrote last week. This fills up as you share your page.",
+    "headline": "{customers} customers wrote; {afterHours, plural, =0 {I answered them all.} other {I caught # of them after hours.}}",
+    "money": "{count, plural, one {# appointment} other {# appointments}} confirmed: {value}",
+    "trendUp": "{count} more customers than the week before.",
+    "trendDown": "{count} fewer customers than the week before.",
+    "actionLabel": "This week's one job",
+    "actions": {
+      "pending_appointments": "{count, plural, one {# appointment request is} other {# appointment requests are}} waiting for you.",
+      "waiting": "{count, plural, one {# customer is} other {# customers are}} waiting for your reply.",
+      "gap": "Customers ask \"{question}\"; write the answer once and the assistant learns it.",
+      "quiet": "{count} people asked a price and didn't book; write to them today.",
+      "share_page": "Add your page to your Instagram profile and Google listing so the assistant can greet whoever writes.",
+      "keep_going": "Nothing waiting. Keep it up!"
+    },
+    "actionCta": {
+      "pending_appointments": "See requests",
+      "waiting": "Open the inbox",
+      "gap": "Teach the assistant",
+      "quiet": "Open conversations",
+      "share_page": "Get your page link",
+      "keep_going": "See my results"
+    },
+    "tiles": {
+      "answered": "Customers answered",
+      "afterHours": "Caught after hours",
+      "requested": "Appointment requests",
+      "confirmedValue": "Value of confirmed",
+      "bookingLinks": "Sent to booking link",
+      "followUpsBooked": "Booked after a reminder",
+      "quiet": "Asked a price, went quiet"
+    },
+    "topGap": "The question asked most that I couldn't answer: \"{question}\" ({times} people).",
+    "note": "Numbers come only from recorded events; value is the sum of your listed prices for confirmed appointments. Each week's summary is frozen on Monday and never changes.",
+    "noDevice": "Notifications are off on your devices. Tap \"Turn on notifications\" on the Appointments screen first."
   }
 }

@@ -127,6 +127,13 @@
       "when": 1793573820808,
       "tag": "0017_password_resets",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793737806062,
+      "tag": "0018_weekly_summaries",
+      "breakpoints": true
     }
   ]
 }

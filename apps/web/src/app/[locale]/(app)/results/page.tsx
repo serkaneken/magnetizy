@@ -158,9 +158,14 @@ async function Results() {
 
   return (
     <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <Link href="/summary" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          📊 {t("weeklySummary")}
+        </Link>
       </div>
 
       {/* One sentence on top: what the assistant did, then what it may be worth */}

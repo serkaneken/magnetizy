@@ -13,6 +13,11 @@ import {
   sendDueFollowUps,
   WHATSAPP_QUEUE,
 } from "@ai-asistan/engines/messaging";
+import {
+  scheduleWeeklySummaries,
+  sendDueWeeklySummaries,
+  WEEKLY_SUMMARY_QUEUE,
+} from "@ai-asistan/engines/metrics";
 import { Worker } from "bullmq";
 
 const embedder = getEmbeddingProvider();
@@ -62,8 +67,24 @@ followUpWorker.on("failed", (job, err) => {
   console.error(`[worker] follow-up job ${job?.id} failed`, err);
 });
 
+// The owner's Monday summary, at 09:00 in each business's own timezone
+const weeklyQueue = await scheduleWeeklySummaries();
+const weeklyWorker = new Worker(
+  WEEKLY_SUMMARY_QUEUE,
+  async () => {
+    const sent = await sendDueWeeklySummaries();
+    if (sent) console.info(`[worker] weekly summaries sent: ${sent}`);
+    return sent;
+  },
+  { connection: redisConnection(), concurrency: 1 },
+);
+
+weeklyWorker.on("failed", (job, err) => {
+  console.error(`[worker] weekly summary job ${job?.id} failed`, err);
+});
+
 console.info(
-  `[worker] started (queues: ${KNOWLEDGE_QUEUE}, ${WHATSAPP_QUEUE}, ${FOLLOW_UP_QUEUE}, embeddings: ${embedder.model})`,
+  `[worker] started (queues: ${KNOWLEDGE_QUEUE}, ${WHATSAPP_QUEUE}, ${FOLLOW_UP_QUEUE}, ${WEEKLY_SUMMARY_QUEUE}, embeddings: ${embedder.model})`,
 );
 
 async function shutdown(signal: string): Promise<void> {
@@ -73,6 +94,8 @@ async function shutdown(signal: string): Promise<void> {
     whatsappWorker.close(),
     followUpWorker.close(),
     followUpQueue.close(),
+    weeklyWorker.close(),
+    weeklyQueue.close(),
   ]);
   process.exit(0);
 }

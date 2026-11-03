@@ -324,6 +324,21 @@ bağımsızlık `packages/ai` içindeki `ReplyModel` arayüzüyle sağlanır.
   netleştireceğini söyler ve yine randevu ya da ön görüşme teklif eder. Konuşma insana aktarılmaz, müşteri ilerler.
   Eksik bilgi `missingInfo` olarak kaydedilir ve "Asistanın bilemediği sorular" listesine düşer.
 
+## Pazartesi özeti
+
+- Her işletmeye, kendi saat dilimiyle pazartesi 09:00'dan sonra, geçen haftanın (pazartesi 00:00 - pazartesi 00:00)
+  özeti telefon bildirimi olarak gider (`packages/engines/src/metrics/weekly-summary.ts`). Worker 15 dakikada bir
+  kontrol eder; adaylar `withSystemAccess` ile bulunur, her işletmenin özeti kendi kiracı bağlamında hesaplanır.
+- İçerik yalnızca kayıtlı olaylardan: yazan, cevap alan, mesai dışı yakalanan, randevu talebi, onaylananların TL değeri,
+  randevu linkine giden, hatırlatmadan sonra randevu, fiyat sorup susan ("sessizler"), bir önceki haftayla fark ve en çok
+  sorulan bilinmeyen soru.
+- **Tek aksiyon**, öncelik sırasıyla: onay bekleyen randevu, cevap bekleyen müşteri, bilinmeyen soru, sessizler; kimse
+  yazmadıysa "sayfanı paylaş".
+- Özet `weekly_summaries` tablosunda (RLS) dondurulur: hafta başına tek satır (benzersiz kısıt), bildirim bir kez gider ve
+  rakamlar sonradan değişmez. Bu hafta açılan işletmeye özet gitmez.
+- Bildirim şube belirtmeden gider, yalnızca sahip ve yöneticilere ulaşır. `/summary` sayfası son dondurulmuş haftayı,
+  henüz yoksa son 7 günü gösterir. "Telefonuma şimdi gönder" sahada göstermek içindir; cihazda bildirim açık değilse bunu söyler.
+
 ## Uyuyan müşteri raporu
 
 - Yıllardır kendi programını kullanan işletmeler için: programdan alınan Excel/CSV müşteri listesinden kimin gelmeyi

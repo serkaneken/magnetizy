@@ -52,8 +52,11 @@ export async function removePushSubscription(db: ScopedDb, userId: string, endpo
 }
 
 export interface OwnerNotification {
-  /** Only members who can see this location are told (owners and admins see all). */
-  locationId: string;
+  /**
+   * Only members who can see this location are told (owners and admins see all). Null for
+   * business-wide news, such as the weekly summary: owners and admins only.
+   */
+  locationId: string | null;
   title: string;
   body: string;
   /** Path to open when tapped, e.g. "/tr/appointments" */
@@ -67,11 +70,16 @@ export type Notifier = (ctx: TenantContext, notification: OwnerNotification) => 
 type Sender = typeof webpush.sendNotification;
 
 /** Devices of members allowed to see the location. */
-async function devicesFor(db: ScopedDb, ctx: TenantContext, locationId: string) {
+async function devicesFor(db: ScopedDb, ctx: TenantContext, locationId: string | null) {
   const members = await db.select(memberships, eq(memberships.organizationId, ctx.organizationId));
   const allowed = new Set(
     members
-      .filter((m) => m.role === "owner" || m.role === "admin" || m.locationIds.includes(locationId))
+      .filter(
+        (m) =>
+          m.role === "owner" ||
+          m.role === "admin" ||
+          (locationId !== null && m.locationIds.includes(locationId)),
+      )
       .map((m) => m.userId),
   );
   return (await db.select(pushSubscriptions)).filter((s) => allowed.has(s.userId));

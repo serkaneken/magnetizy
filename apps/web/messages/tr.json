@@ -81,7 +81,8 @@
     "weekAppointments": "randevu talebi",
     "gapsTitle": "Asistan {count, plural, one {# soruyu} other {# soruyu}} bilemedi",
     "gapsDescription": "Cevabını bir kez yaz, asistan bir dahakine kendisi cevaplasın.",
-    "gapsCta": "Asistana öğret"
+    "gapsCta": "Asistana öğret",
+    "weekSummary": "Haftalık özet →"
   },
   "Wizard": {
     "progress": "Adım {current}/{total}",
@@ -344,8 +345,8 @@
           "text": "Bilemediği soruları sana tek listede gösterir: \"4 kişi otopark sordu.\" Cevabı bir kez yazarsın, bir daha sana sormaz."
         },
         {
-          "title": "Kazancı TL olarak görürsün",
-          "text": "Onaylanan randevuların fiyat listendeki tutarını toplarız: tahmin değil, gerçek kazanç. Mesai dışında yakalananlar ayrıca gösterilir."
+          "title": "Her pazartesi telefonuna özet",
+          "text": "\"Geçen hafta mesai dışında 4 müşteri yakaladım, 7 randevu talebi, onaylanan 2.150 TL. Bu haftanın tek işi: …\" Tutar, onaylanan randevuların fiyat listendeki toplamı; tahmin değil."
         },
         {
           "title": "Verin güvende",
@@ -707,7 +708,8 @@
     "salesHeadline": "Onaylanan {count, plural, one {# randevu} other {# randevu}}: {value}. Bu para asistanın sohbetten getirdiği randevulardan.",
     "salesNote": "Değer, onaylanan randevuların fiyat listendeki tutarlarının toplamıdır; tahmin değildir.",
     "returnText": "Programındaki müşteri listesini yükle: kimin gelmeyi bıraktığını ve bunun kaç TL ettiğini gör. Dosya cihazından çıkmaz.",
-    "returnCta": "Uyuyan müşteri raporunu çıkar"
+    "returnCta": "Uyuyan müşteri raporunu çıkar",
+    "weeklySummary": "Haftalık özet"
   },
   "AppNav": {
     "dashboard": "Panel",
@@ -1233,5 +1235,47 @@
     "visitTitle": "Müşteri listesini gösterirse",
     "visitHint": "Excel'ini bu cihazda aç, kaç müşterinin gittiğini ve kaç TL ettiğini anında göster. Dosya kaydedilmez.",
     "visitCta": "Uyuyan müşteri raporunu aç"
+  },
+  "Summary": {
+    "title": "Haftalık özet",
+    "period": "{from} – {to}",
+    "preview": "İlk özetin pazartesi sabahı telefonuna gelecek. Şimdiye kadarki son 7 gün:",
+    "sendNow": "Telefonuma şimdi gönder",
+    "sent": "Gönderildi; birkaç saniye içinde telefonuna düşer.",
+    "sendFailed": "Bildirimler henüz kurulu değil.",
+    "headlineEmpty": "Geçen hafta kimse yazmadı. Sayfanı paylaştıkça burası dolacak.",
+    "headline": "{customers} müşteri yazdı; {afterHours, plural, =0 {hepsine cevap verdim.} other {# tanesini mesai dışında yakaladım.}}",
+    "money": "Onaylanan {count, plural, one {# randevu} other {# randevu}}: {value}",
+    "trendUp": "Bir önceki haftadan {count} müşteri fazla.",
+    "trendDown": "Bir önceki haftadan {count} müşteri az.",
+    "actionLabel": "Bu haftanın tek işi",
+    "actions": {
+      "pending_appointments": "{count, plural, one {# randevu talebi} other {# randevu talebi}} onayını bekliyor.",
+      "waiting": "{count, plural, one {# müşteri} other {# müşteri}} senden cevap bekliyor.",
+      "gap": "Müşteriler \"{question}\" diye soruyor; cevabını bir kez yaz, asistan öğrensin.",
+      "quiet": "Fiyat sorup randevu almayan {count} kişi var; bugün onlara sen yaz.",
+      "share_page": "Sayfanı Instagram profiline ve Google kaydına ekle; müşteri yazdıkça asistan karşılasın.",
+      "keep_going": "Bekleyen bir şey yok. Böyle devam!"
+    },
+    "actionCta": {
+      "pending_appointments": "Talepleri gör",
+      "waiting": "Gelen kutusunu aç",
+      "gap": "Asistana öğret",
+      "quiet": "Sohbetleri aç",
+      "share_page": "Sayfa linkini al",
+      "keep_going": "Sonuçlarıma bak"
+    },
+    "tiles": {
+      "answered": "Cevap alan müşteri",
+      "afterHours": "Mesai dışında yakalanan",
+      "requested": "Randevu talebi",
+      "confirmedValue": "Onaylananların değeri",
+      "bookingLinks": "Randevu linkine giden",
+      "followUpsBooked": "Hatırlatmadan sonra randevu",
+      "quiet": "Fiyat sorup susan"
+    },
+    "topGap": "En çok sorulan, cevabını bilmediğim soru: \"{question}\" ({times} kişi).",
+    "note": "Rakamlar yalnızca kayıtlı olaylardan; değer, onaylanan randevuların fiyat listendeki toplamıdır. Her haftanın özeti pazartesi dondurulur, sonradan değişmez.",
+    "noDevice": "Bu cihazda bildirim kapalı. Önce Randevular ekranından \"Bildirimleri aç\"a dokun."
   }
 }

@@ -123,6 +123,29 @@ describe("owner notifications", () => {
     expect(endpoints).toEqual(["https://push.example.com/boss", "https://push.example.com/here"]);
   });
 
+  it("sends business-wide news (no location) to owners and admins only", async () => {
+    const boss = await member(orgId, "owner");
+    const staff = await member(orgId, "staff", [mainLocation]);
+    await withTenant(
+      owner,
+      async (db) => {
+        await savePushSubscription(db, boss, device("boss"));
+        await savePushSubscription(db, staff, device("staff"));
+      },
+      appDb,
+    );
+    const send = vi.fn(async () => ({ statusCode: 201, body: "", headers: {} }));
+    await webPushNotifier(config, { db: appDb, send })(owner, {
+      locationId: null,
+      title: "t",
+      body: "b",
+      url: "/",
+      tag: "x",
+    });
+    const endpoints = send.mock.calls.map((c) => (c as unknown as [{ endpoint: string }])[0].endpoint);
+    expect(endpoints).toEqual(["https://push.example.com/boss"]);
+  });
+
   it("forgets devices the browser dropped, and never throws", async () => {
     const boss = await member(orgId, "owner");
     await withTenant(owner, (db) => savePushSubscription(db, boss, device("old")), appDb);

@@ -57,3 +57,22 @@ export const trialReports = pgTable(
       .nullsNotDistinct(),
   ],
 );
+
+/**
+ * The owner's Monday summary of the past week, frozen when sent: numbers never change
+ * afterwards, and a week is summarised (and notified) once.
+ */
+export const weeklySummaries = pgTable(
+  "weekly_summaries",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    // Monday 00:00 at the business's timezone, as a UTC instant
+    weekStart: timestamptz("week_start").notNull(),
+    weekEnd: timestamptz("week_end").notNull(),
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull(),
+    notifiedAt: timestamptz("notified_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("weekly_summaries_org_week_uq").on(t.organizationId, t.weekStart)],
+);
