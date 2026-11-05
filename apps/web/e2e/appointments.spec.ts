@@ -29,6 +29,13 @@ test("an appointment the assistant caught is confirmed with one click and counte
   await request.getByRole("button", { name: "Onayla" }).click();
   await expect(page.getByText("Müşteriye haber verildi.")).toBeVisible();
 
+  // Confirmed appointments move to the agenda table, grouped by day
+  await page.reload();
+  const row = page.getByTestId("upcoming-row").filter({ hasText: "Saç kesimi + Fön" });
+  await expect(row).toContainText("Can");
+  await expect(row).toContainText("450 TL");
+  await expect(page.getByTestId("upcoming-table")).toContainText("1 randevu");
+
   // The customer sees the confirmation in their chat
   await page.getByRole("link", { name: "Gelen kutusu" }).click();
   await page.getByTestId("inbox-item").first().click();

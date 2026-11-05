@@ -1088,7 +1088,16 @@
     "dismissed": "Listeden kaldırıldı.",
     "pastError": "Bu talebin saati geçti; onaylanamaz. Müşteriyi arayıp listeden kaldır.",
     "expiredNoPhone": "Bu talebin saati, kimse cevap vermeden geçti. Müşteriye sohbetten yazıp yeni bir saat ayarla.",
-    "reschedule": "Bu müşterinin {when} için onaylı randevusu var; bu talep saat değişikliği olabilir. Onaylarsan eski randevu iptal edilir."
+    "reschedule": "Bu müşterinin {when} için onaylı randevusu var; bu talep saat değişikliği olabilir. Onaylarsan eski randevu iptal edilir.",
+    "table": {
+      "count": "{count} randevu",
+      "time": "Saat",
+      "service": "Hizmet",
+      "customer": "Müşteri",
+      "phone": "Telefon",
+      "location": "Şube",
+      "value": "Tutar"
+    }
   },
   "Poster": {
     "title": "Bizi beğendiniz mi?",

@@ -7,6 +7,7 @@ import { PushToggle } from "@/components/push-toggle";
 import { requireOrganization } from "@/lib/session";
 import { AutoRefresh } from "../inbox/auto-refresh";
 import { AppointmentCard, type AppointmentView } from "./appointment-card";
+import { UpcomingTable, type UpcomingRow } from "./upcoming-table";
 
 export default function AppointmentsPage() {
   return (
@@ -39,7 +40,34 @@ async function Appointments() {
     replaces: a.replaces ? formatAppointmentTime(a.replaces, a.timezone, locale) : null,
   }));
   const pending = views.filter((v) => v.status === "pending");
-  const upcoming = views.filter((v) => v.status === "confirmed");
+  // Confirmed appointments as an agenda, in each location's own timezone
+  const dayFormat = (tz: string) =>
+    new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+      timeZone: tz,
+      day: "numeric",
+      month: "long",
+      weekday: "long",
+    });
+  const timeFormat = (tz: string) =>
+    new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+      timeZone: tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+  const upcoming: UpcomingRow[] = items
+    .filter((a) => a.status === "confirmed")
+    .map((a) => ({
+      id: a.id,
+      day: dayFormat(a.timezone).format(a.startsAt),
+      time: timeFormat(a.timezone).format(a.startsAt),
+      service: a.serviceSummary,
+      customerName: a.customerName,
+      phone: a.phone,
+      value: a.valueMinor === null ? null : formatPrice(a.valueMinor, "TRY"),
+      locationName: multiLocation ? a.locationName : null,
+      conversationId: a.conversationId,
+    }));
 
   return (
     <div className="grid gap-6">
@@ -64,11 +92,7 @@ async function Appointments() {
       {upcoming.length > 0 && (
         <section className="grid gap-2">
           <h2 className="font-medium">{t("upcomingTitle")}</h2>
-          <ul className="grid gap-3">
-            {upcoming.map((item) => (
-              <AppointmentCard key={item.id} item={item} />
-            ))}
-          </ul>
+          <UpcomingTable rows={upcoming} />
         </section>
       )}
     </div>
