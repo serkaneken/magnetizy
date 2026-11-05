@@ -98,6 +98,29 @@ describe("analyzeCustomers", () => {
     });
   });
 
+  it("counts calendar days where the report is read, also just after midnight", () => {
+    // 00:30 on 6 May local time; in Türkiye that is still 5 May in UTC
+    const now = new Date(2026, 4, 6, 0, 30);
+    const report = analyzeCustomers(
+      [
+        ["Ayşe", "06.05.2026"],
+        ["Elif", "06.05.2025"],
+      ],
+      detectColumns(["Ad", "Son Ziyaret"]),
+      { now, profile: "beauty" },
+    );
+    // A visit today is today, not in the future
+    expect(report.dated).toBe(2);
+    expect(report.lost).toBe(1);
+    expect(report.active).toBe(1);
+    expect(
+      analyzeCustomers([["Elif", "06.02.2026"]], detectColumns(["Ad", "Son Ziyaret"]), {
+        now,
+        profile: "beauty",
+      }).top[0]?.daysAway,
+    ).toBe(89);
+  });
+
   it("counts birthdays in the next 30 days, across the new year too", () => {
     const withBirthday = detectColumns(["Ad", "Doğum Tarihi"]);
     const report = analyzeCustomers(

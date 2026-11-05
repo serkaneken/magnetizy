@@ -191,10 +191,19 @@ function median(values: number[]): number | null {
     : Math.round(((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2);
 }
 
-function birthdaySoon(birthday: Date, now: Date): boolean {
-  for (const year of [now.getUTCFullYear(), now.getUTCFullYear() + 1]) {
-    const next = Date.UTC(year, birthday.getUTCMonth(), birthday.getUTCDate());
-    const days = (next - now.getTime()) / 86_400_000;
+/**
+ * Cell dates are calendar days at UTC midnight; this is today's calendar day where the report is
+ * read, in the same form. Comparing against the raw instant would be a day off around midnight.
+ */
+function calendarDay(now: Date): number {
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function birthdaySoon(birthday: Date, today: number): boolean {
+  const year = new Date(today).getUTCFullYear();
+  for (const y of [year, year + 1]) {
+    const next = Date.UTC(y, birthday.getUTCMonth(), birthday.getUTCDate());
+    const days = (next - today) / 86_400_000;
     if (days >= 0 && days <= 30) return true;
   }
   return false;
@@ -206,6 +215,7 @@ export function analyzeCustomers(
   options: { now: Date; profile: SleepProfile; averageTicketMinor?: number | null; topCount?: number },
 ): SleepingReport {
   const { sleepDays, lostDays } = SLEEP_PROFILES[options.profile];
+  const today = calendarDay(options.now);
   const at = (row: Cell[], key: ColumnKey) => {
     const i = map[key];
     return i === null ? null : (row[i] ?? null);
@@ -239,12 +249,12 @@ export function analyzeCustomers(
       }
     }
     const birthday = parseCellDate(at(row, "birthday"));
-    if (birthday && birthdaySoon(birthday, options.now)) birthdays++;
+    if (birthday && birthdaySoon(birthday, today)) birthdays++;
 
     const last = parseCellDate(at(row, "lastVisit"));
-    if (!last || last.getTime() > options.now.getTime()) continue;
+    if (!last || last.getTime() > today) continue;
     dated++;
-    const daysAway = Math.floor((options.now.getTime() - last.getTime()) / 86_400_000);
+    const daysAway = Math.round((today - last.getTime()) / 86_400_000);
     if (daysAway < sleepDays) active++;
     else if (daysAway >= lostDays) lost++;
     else {
