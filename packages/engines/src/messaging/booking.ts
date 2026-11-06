@@ -5,6 +5,7 @@ import { encrypt } from "@ai-asistan/shared/crypto";
 import { and, eq } from "drizzle-orm";
 import { isAfterHoursAt, recordEvent } from "../metrics/events";
 import { isOpenAt, localTime, type ReplyContext } from "./context";
+import { phoneKey } from "./referrals";
 
 /**
  * Appointment requests the assistant collects in chat. The model proposes, our code decides:
@@ -148,6 +149,7 @@ export async function saveBookingRequest(
     endsAt: booking.endsAt,
     customerName: booking.customerName,
     phoneEncrypted: booking.phone ? encrypt(booking.phone) : null,
+    phoneHash: booking.phone ? phoneKey(booking.phone) : null,
     serviceSummary: booking.summary,
     estimatedValueMinor: booking.valueMinor,
   };

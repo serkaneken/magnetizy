@@ -127,10 +127,12 @@ describe("appointments without the assistant: the form and open slots", () => {
     // The phone is kept encrypted on the request, never in the message text
     expect(chat[0]!.content).not.toContain("532");
 
+    // A request waiting for the owner carries no "bring a friend" link yet
     expect(await loadVisitorBooking(route, ALICE, "tr", NOW, appDb)).toEqual({
       status: "pending",
       summary: "Fön",
       when: "4 Kasım Çarşamba 14:00",
+      referral: null,
     });
     expect(await loadVisitorBooking(route, BURAK, "tr", NOW, appDb)).toBeNull();
   });

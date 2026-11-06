@@ -13,6 +13,8 @@ export interface UpcomingRow {
   value: string | null;
   locationName: string | null;
   conversationId: string | null;
+  /** "🎁 Ayşe brought them: 15% off" or "🎁 has a reward: 100 TL off" */
+  gift: string | null;
 }
 
 function telHref(phone: string): string {
@@ -56,7 +58,10 @@ export async function UpcomingTable({ rows }: { rows: UpcomingRow[] }) {
                 {dayRows.map((r) => (
                   <tr key={r.id} className="border-t" data-testid="upcoming-row">
                     <td className="px-4 py-2.5 font-semibold tabular-nums">{r.time}</td>
-                    <td className="px-4 py-2.5">{r.service}</td>
+                    <td className="px-4 py-2.5">
+                      {r.service}
+                      {r.gift && <span className="block text-xs text-brand">{r.gift}</span>}
+                    </td>
                     <td className="px-4 py-2.5">
                       {r.conversationId ? (
                         <Link href={`/inbox/${r.conversationId}`} className="hover:underline">
@@ -88,6 +93,7 @@ export async function UpcomingTable({ rows }: { rows: UpcomingRow[] }) {
                   <span className="font-semibold tabular-nums">{r.time}</span>
                   <span className="min-w-0">
                     <span className="block truncate">{r.service}</span>
+                    {r.gift && <span className="block truncate text-xs text-brand">{r.gift}</span>}
                     <span className="block truncate text-xs text-muted-foreground">
                       {r.customerName}
                       {r.phone && (

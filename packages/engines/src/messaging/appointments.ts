@@ -4,6 +4,7 @@ import { appointments, contacts, conversations, locations, messages } from "@ai-
 import { decrypt } from "@ai-asistan/shared/crypto";
 import { and, eq, gte, inArray, ne } from "drizzle-orm";
 import { recordEvent } from "../metrics/events";
+import { getReferralProgram, referralBadges, referralLinkFor } from "./referrals";
 import {
   assertWindowOpen,
   DeliveryError,
@@ -36,6 +37,10 @@ export interface AppointmentItem {
   expired: boolean;
   /** For a request: the same customer's confirmed appointment it would replace (a reschedule). */
   replaces: Date | null;
+  /** A new customer a friend brought: give them the friend reward on this visit */
+  referredBy: string | null;
+  /** Friends this customer brought who came: rewards to give them */
+  rewardsDue: { referralId: string; friendName: string }[];
 }
 
 export class AppointmentError extends Error {
@@ -68,6 +73,7 @@ export async function listAppointments(db: ScopedDb, now: Date = new Date()): Pr
   );
   const contactById = new Map(people.map((c) => [c.id, c]));
   const locationById = new Map(places.map((l) => [l.id, l]));
+  const badges = await referralBadges(db, [...new Set(visible.map((a) => a.contactId))]);
 
   return visible
     .map((a) => {
@@ -97,6 +103,8 @@ export async function listAppointments(db: ScopedDb, now: Date = new Date()): Pr
                   other.startsAt.getTime() >= now.getTime(),
               )?.startsAt ?? null)
             : null,
+        referredBy: badges.referredBy.get(a.contactId) ?? null,
+        rewardsDue: badges.rewardsDue.get(a.contactId) ?? [],
       };
     })
     .sort((a, b) =>
@@ -149,7 +157,16 @@ export interface DecisionResult {
   /** False when the customer could not be told (WhatsApp's 24 hours passed, or sending failed): call them. */
   notified: boolean;
   phone: string | null;
+  /** The customer's "bring a friend" link, sent with the confirmation while the program runs */
+  referralLink: string | null;
 }
+
+const REFERRAL_TEXT = {
+  tr: (friend: string, you: string, link: string) =>
+    `🎁 Arkadaşınızı getirin: ona ${friend}, size ${you}. Bu linki paylaşmanız yeterli: ${link}`,
+  en: (friend: string, you: string, link: string) =>
+    `🎁 Bring a friend: they get ${friend}, you get ${you}. Just share this link: ${link}`,
+} as const;
 
 /**
  * Confirms or declines a request and tells the customer. After a decline the assistant keeps
@@ -158,7 +175,13 @@ export interface DecisionResult {
 export async function decideAppointment(
   ctx: TenantContext,
   input: { appointmentId: string; decision: "confirm" | "decline"; locale?: "tr" | "en" },
-  deps: { db?: Database; send?: typeof sendWhatsAppText; now?: Date } = {},
+  deps: {
+    db?: Database;
+    send?: typeof sendWhatsAppText;
+    now?: Date;
+    /** Where customer links point; without it no "bring a friend" link is sent */
+    appUrl?: string;
+  } = {},
 ): Promise<DecisionResult> {
   const database = deps.db ?? getDb();
   const now = deps.now ?? new Date();
@@ -211,7 +234,17 @@ export async function decideAppointment(
       const [contact] = await db.select(contacts, eq(contacts.id, appointment.contactId));
       const phoneToken = appointment.phoneEncrypted ?? contact?.phoneEncrypted ?? null;
       const phone = phoneToken ? decrypt(phoneToken) : null;
-      if (!appointment.conversationId) return { phone, message: null, target: null };
+      const program = confirmed && deps.appUrl ? await getReferralProgram(db) : null;
+      const referralLink =
+        program && deps.appUrl
+          ? await referralLinkFor(db, {
+              contactId: appointment.contactId,
+              locationId: appointment.locationId,
+              appUrl: deps.appUrl,
+              locale,
+            })
+          : null;
+      if (!appointment.conversationId) return { phone, referralLink, message: null, target: null };
 
       let target: WhatsAppTarget | null;
       try {
@@ -219,13 +252,20 @@ export async function decideAppointment(
         if (target) assertWindowOpen(target, now);
       } catch (e) {
         // Out of the 24-hour window or disconnected: the decision stands, the owner calls instead
-        if (e instanceof DeliveryError) return { phone, message: null, target: null };
+        if (e instanceof DeliveryError) return { phone, referralLink, message: null, target: null };
         throw e;
       }
-      const text = CUSTOMER_TEXT[input.decision][locale](
-        appointment.serviceSummary ?? "",
-        formatAppointmentTime(appointment.startsAt, location?.timezone ?? "Europe/Istanbul", locale),
-      );
+      const text = [
+        CUSTOMER_TEXT[input.decision][locale](
+          appointment.serviceSummary ?? "",
+          formatAppointmentTime(appointment.startsAt, location?.timezone ?? "Europe/Istanbul", locale),
+        ),
+        program && referralLink
+          ? REFERRAL_TEXT[locale](program.friendReward, program.referrerReward, referralLink)
+          : null,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
       const [conversation] = await db.select(conversations, eq(conversations.id, appointment.conversationId));
       const [message] = await db.insert(messages, {
         conversationId: appointment.conversationId,
@@ -241,13 +281,14 @@ export async function decideAppointment(
         { lastMessageAt: now },
         eq(conversations.id, appointment.conversationId),
       );
-      return { phone, message: message ? { id: message.id, text } : null, target };
+      return { phone, referralLink, message: message ? { id: message.id, text } : null, target };
     },
     database,
   );
 
-  if (!prepared.message) return { notified: false, phone: prepared.phone };
-  if (!prepared.target) return { notified: true, phone: prepared.phone };
+  if (!prepared.message)
+    return { notified: false, phone: prepared.phone, referralLink: prepared.referralLink };
+  if (!prepared.target) return { notified: true, phone: prepared.phone, referralLink: prepared.referralLink };
 
   // 2. Deliver on WhatsApp outside the transaction
   const message = prepared.message;
@@ -257,9 +298,9 @@ export async function decideAppointment(
       text: message.text,
     });
     await withTenant(ctx, (db) => markSent(db, message.id, sent.messageId), database);
-    return { notified: true, phone: prepared.phone };
+    return { notified: true, phone: prepared.phone, referralLink: prepared.referralLink };
   } catch {
     await withTenant(ctx, (db) => markFailed(db, message.id), database);
-    return { notified: false, phone: prepared.phone };
+    return { notified: false, phone: prepared.phone, referralLink: prepared.referralLink };
   }
 }

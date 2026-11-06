@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, timestamptz, updatedAt } from "./_columns";
 import { organizationId } from "./_tenant";
 import { locationId } from "./locations";
@@ -51,6 +51,8 @@ export const appointments = pgTable(
     // As the customer gave it; the phone only where the channel has none (web chat), encrypted
     customerName: text("customer_name"),
     phoneEncrypted: text("phone_encrypted"),
+    // Keyed hash of that phone: recognises a returning customer on a new device
+    phoneHash: text("phone_hash"),
     // "Saç kesimi + Fön": everything booked, including an accepted add-on
     serviceSummary: text("service_summary"),
     notes: text("notes"),
@@ -62,6 +64,38 @@ export const appointments = pgTable(
   (t) => [
     index("appointments_org_starts_idx").on(t.organizationId, t.startsAt),
     index("appointments_location_starts_idx").on(t.locationId, t.startsAt),
+  ],
+);
+
+/**
+ * "Bring a friend": a customer's link brought a new customer. Both rewards unlock when the
+ * friend actually comes (the business marks the appointment as attended); the business then
+ * marks the referrer's reward as used when they redeem it.
+ */
+export const referrals = pgTable(
+  "referrals",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    locationId: locationId(),
+    referrerContactId: uuid("referrer_contact_id")
+      .notNull()
+      .references(() => contacts.id, { onDelete: "cascade" }),
+    friendContactId: uuid("friend_contact_id")
+      .notNull()
+      .references(() => contacts.id, { onDelete: "cascade" }),
+    // The friend's phone, hashed: one phone is a new customer only once
+    friendPhoneHash: text("friend_phone_hash").notNull(),
+    appointmentId: uuid("appointment_id").references(() => appointments.id, { onDelete: "set null" }),
+    // pending: friend booked; earned: friend came, both rewards unlocked; used: referrer redeemed
+    status: text("status").$type<"pending" | "earned" | "used">().default("pending").notNull(),
+    earnedAt: timestamptz("earned_at"),
+    usedAt: timestamptz("used_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("referrals_org_friend_phone_uq").on(t.organizationId, t.friendPhoneHash),
+    index("referrals_referrer_idx").on(t.referrerContactId),
   ],
 );
 

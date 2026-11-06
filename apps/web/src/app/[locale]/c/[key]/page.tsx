@@ -5,6 +5,7 @@ import {
   isOpenAt,
   loadOpenSlot,
   loadPublicPage,
+  loadReferrer,
   localTime,
   webchatKeySchema,
 } from "@ai-asistan/engines/messaging";
@@ -19,7 +20,7 @@ import { FloatingChat, OpenChatButton } from "./floating-chat";
 import { PublicChat } from "./public-chat";
 
 type Params = Promise<{ key: string }>;
-type SearchParams = Promise<{ embed?: string; slot?: string }>;
+type SearchParams = Promise<{ embed?: string; slot?: string; ref?: string }>;
 
 /**
  * Public business page with the assistant built in. Businesses without a website share this
@@ -41,7 +42,7 @@ export default function PublicBusinessPage({
 
 async function BusinessPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { key } = await params;
-  const { embed, slot: slotId } = await searchParams;
+  const { embed, slot: slotId, ref } = await searchParams;
   if (!webchatKeySchema.safeParse(key).success) notFound();
   const route = await resolveChannelRoute("webchat", key);
   if (!route || route.status !== "active") notFound();
@@ -76,6 +77,9 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
   const local = localTime(location.timezone, now);
   // An open slot's link: that one free time is offered first
   const openSlot = slotId ? await loadOpenSlot(route, slotId, now) : null;
+  // A customer's "bring a friend" link: the friend's reward is offered with the form
+  const referrer = ref ? await loadReferrer(route, ref) : null;
+  const invite = referrer && ref ? { code: ref, ...referrer } : null;
   const slot: BookingSlot | null = openSlot && {
     id: openSlot.id,
     serviceId: openSlot.serviceId,
@@ -167,6 +171,7 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
             today={local.date}
             nowTime={local.time}
             slot={slot}
+            invite={invite}
           />
         </section>
       )}

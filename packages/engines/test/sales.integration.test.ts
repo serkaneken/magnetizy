@@ -236,7 +236,8 @@ describe("selling: bookings, add-ons and follow-ups", () => {
       { appointmentId: item!.id, decision: "confirm" },
       { db: appDb, now: NOW },
     );
-    expect(result).toEqual({ notified: true, phone: "05321112233" });
+    // No "bring a friend" program here, so no link travels with the confirmation
+    expect(result).toEqual({ notified: true, phone: "05321112233", referralLink: null });
 
     const chat = await withTenant(owner, (db) => db.select(messages), appDb);
     // Found by content, not position: the test's fixed clock and the real one stamp messages differently

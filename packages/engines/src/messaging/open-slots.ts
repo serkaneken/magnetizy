@@ -27,6 +27,7 @@ import {
   type BookingProblem,
 } from "./booking";
 import { loadReplyContext } from "./context";
+import { attachReferral, ensureReferralCode, getReferralProgram, referralCodeSchema } from "./referrals";
 import { findContact, findThread } from "./inbound";
 
 /**
@@ -245,6 +246,8 @@ export const bookingFormSchema = z.object({
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().min(10).max(20),
   slotId: z.uuid().nullable(),
+  /** A customer's "bring a friend" code from the link this visitor came with */
+  refCode: referralCodeSchema.nullable().optional(),
 });
 export type BookingForm = z.infer<typeof bookingFormSchema>;
 
@@ -362,6 +365,19 @@ export async function submitBookingForm(
       );
       // A changed request moves to (or off) the slot with it
       await db.update(appointments, { openSlotId: form.slotId }, eq(appointments.id, appointmentId));
+      if (form.refCode && booking.phone) {
+        await attachReferral(
+          db,
+          {
+            code: form.refCode,
+            friendContactId: contact.id,
+            appointmentId,
+            locationId: route.locationId,
+            phone: booking.phone,
+          },
+          now,
+        );
+      }
 
       // The request and our receipt show in the chat and the inbox like any conversation
       const when = formatAppointmentTime(booking.startsAt, context.location.timezone, locale);
@@ -419,6 +435,8 @@ export interface VisitorBooking {
   status: "pending" | "confirmed";
   summary: string;
   when: string;
+  /** Once confirmed, and while the business runs "bring a friend": the customer's own code */
+  referral: { code: string; friendReward: string; referrerReward: string } | null;
 }
 
 /** The visitor's upcoming request on this page, so coming back shows where it stands. */
@@ -446,10 +464,12 @@ export async function loadVisitorBooking(
       const latest = rows.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0];
       if (!latest) return null;
       const [location] = await db.select(locations, eq(locations.id, route.locationId));
+      const program = latest.status === "confirmed" ? await getReferralProgram(db) : null;
       return {
         status: latest.status as VisitorBooking["status"],
         summary: latest.serviceSummary ?? "",
         when: formatAppointmentTime(latest.startsAt, location?.timezone ?? "Europe/Istanbul", locale),
+        referral: program ? { code: await ensureReferralCode(db, contact.id), ...program } : null,
       };
     },
     database,

@@ -496,9 +496,9 @@
           "text": "How many reviews your nearby competitors got in the last 30 days, where their ratings are heading, and where you stand. A one-sentence summary every month."
         },
         {
-          "status": "soon",
-          "title": "Referral link",
-          "text": "A \"bring a friend\" code for happy customers: see who brought whom, with new customers counted in money."
+          "status": "ready",
+          "title": "Bring a friend",
+          "text": "Every confirmed appointment sends your customer a personal link. When a friend comes through it, both get a reward; you see who brought whom and the money it made."
         }
       ],
       "status": {
@@ -720,7 +720,8 @@
     "salesNote": "Value is the sum of your listed prices for confirmed appointments; it is not an estimate.",
     "returnText": "Upload the customer list from your system: see who stopped coming and what it's worth. The file never leaves your device.",
     "returnCta": "Get the sleeping customer report",
-    "weeklySummary": "Weekly summary"
+    "weeklySummary": "Weekly summary",
+    "referrals": "In the last 30 days referrals brought {count} new customers: {value}"
   },
   "AppNav": {
     "dashboard": "Dashboard",
@@ -728,7 +729,8 @@
     "results": "My results",
     "settings": "Settings",
     "appointments": "Appointments",
-    "openSlots": "Free slots"
+    "openSlots": "Free slots",
+    "referrals": "Referrals"
   },
   "Admin": {
     "title": "Command center",
@@ -1108,11 +1110,37 @@
       "customer": "Customer",
       "phone": "Phone",
       "location": "Location",
-      "value": "Amount"
+      "value": "Amount",
+      "giftReferred": "🎁 Brought by {name}: {reward}",
+      "giftReward": "🎁 Has a reward: {reward}"
     },
     "whatsappTell": "Also tell them on WhatsApp",
     "whatsappConfirm": "Hi {name}, your appointment is confirmed: {service}, {when}. See you then!",
-    "whatsappDecline": "Hi {name}, sorry, {when} is already taken. Send us another day and time that suits you and we'll check right away."
+    "whatsappDecline": "Hi {name}, sorry, {when} is already taken. Send us another day and time that suits you and we'll check right away.",
+    "referred": "Brought by {name} (bring a friend).",
+    "referredWithReward": "Brought by {name}. Give the friend reward on this visit: {reward}",
+    "whatsappReferral": "🎁 Bring a friend and you both win: {link}",
+    "attendance": {
+      "title": "Did they come? ({count})",
+      "hint": "Mark appointments whose time has passed. When a friend someone brought comes, both rewards unlock; no-shows are counted as losses.",
+      "came": "Came",
+      "noShow": "No-show",
+      "markedCame": "Marked as came",
+      "markedNoShow": "Marked as no-show",
+      "referredBy": "brought by {name}",
+      "earned": "{friend} came for the first time. The reward for {referrer}, who brought them, is unlocked: {reward}",
+      "earnedMessage": "Hi {name}, your friend {friend} came to see us, thank you! 🎁 Your reward is ready: {reward}. Use it on your next visit.",
+      "tellReferrer": "Tell {name} on WhatsApp",
+      "rewardDue": "Brought their friend {friend}. Reward: {reward}",
+      "giveReward": "Reward given",
+      "rewardGiven": "Reward given",
+      "errors": {
+        "invalid": "Something is missing, refresh the page.",
+        "not_found": "This appointment was not found.",
+        "already_marked": "This appointment is already marked.",
+        "not_yet": "The appointment time has not come yet."
+      }
+    }
   },
   "Poster": {
     "title": "Enjoyed your visit?",
@@ -1337,7 +1365,14 @@
       "rate_limited": "Too many requests. Please try again in a few minutes.",
       "invalid": "Something is missing. Please check the fields.",
       "not_found": "This business page is no longer available."
-    }
+    },
+    "invited": "{name} invited you: {reward}",
+    "shareTitle": "Bring a friend, you both win",
+    "shareText": "Your friend gets {friend}, you get {you}. Your reward unlocks once your friend books through this link and comes.",
+    "shareMessage": "I go here and love it 😊 Book through this link and you get {reward}: {link}",
+    "shareWhatsApp": "Send on WhatsApp",
+    "copy": "Copy link",
+    "copied": "Copied"
   },
   "OpenSlots": {
     "title": "Fill a free slot",
@@ -1379,6 +1414,62 @@
       "bad_time": "The day or time could not be read.",
       "past": "That time has passed. Pick a later time.",
       "too_far": "You can open free slots up to 30 days ahead."
+    }
+  },
+  "Referrals": {
+    "title": "Bring a friend",
+    "subtitle": "Let your customers bring their friends and both win. The link goes to your customer with every confirmed appointment, on its own.",
+    "results": "In the last {days} days referrals brought {count} new customers: {value}",
+    "top": "Top referrer: {name} ({count} people). A thank-you message goes a long way.",
+    "programTitle": "Rewards",
+    "on": "On",
+    "off": "Off",
+    "presetsTitle": "Ready suggestions",
+    "presets": {
+      "beauty": {
+        "label": "Hair / beauty",
+        "friend": "15% off the first visit",
+        "referrer": "100 TL off the next visit"
+      },
+      "cafe": {
+        "label": "Cafe / restaurant",
+        "friend": "a coffee on us with the first order",
+        "referrer": "a coffee on us next time"
+      },
+      "gym": {
+        "label": "Gym",
+        "friend": "a free trial week",
+        "referrer": "20% off next month"
+      },
+      "vet": {
+        "label": "Vet / clinic",
+        "friend": "20% off the first check-up",
+        "referrer": "10% off the next vaccine"
+      }
+    },
+    "friendReward": "Friend's reward (first visit)",
+    "referrerReward": "Referrer's reward (when the friend comes)",
+    "previewTitle": "In the message to your customer it reads:",
+    "preview": "🎁 Bring a friend: they get {friend}, you get {you}. Just share this link: …",
+    "turnOn": "Turn on bring a friend",
+    "save": "Save",
+    "turnOff": "Turn off",
+    "savedOn": "Saved. Every confirmation from now on carries the customer's link.",
+    "savedOff": "Turned off. Links already shared no longer show a reward.",
+    "howTitle": "How it works",
+    "how": {
+      "one": "You confirm an appointment; the message to your customer carries their personal link.",
+      "two": "A friend taps it, sees “X invited you” and leaves a booking request.",
+      "three": "After the visit you tap “Came”; both rewards unlock and the money is counted."
+    },
+    "rules": "Rewards unlock only for new customers who actually come. Using your own link, someone who came before, or the same phone twice doesn't count; one person can bring at most 10 friends a month. No numbers are collected from anyone's contacts; invitations go from the customer's own WhatsApp.",
+    "listTitle": "Latest referrals",
+    "waiting": "{count} not come yet",
+    "brought": "{referrer} → {friend}",
+    "status": {
+      "pending": "Expected",
+      "earned": "Came, reward unlocked",
+      "used": "Reward given"
     }
   }
 }

@@ -496,9 +496,9 @@
           "text": "Mahallendeki rakiplerin son 30 günde kaç yorum aldı, puanları nereye gidiyor; sen nerede duruyorsun. Her ay tek cümlelik özet."
         },
         {
-          "status": "soon",
-          "title": "Tavsiye linki",
-          "text": "Memnun müşterine \"arkadaşını getir\" kodu: kimin kimi getirdiğini görürsün, yeni müşteri TL olarak sayılır."
+          "status": "ready",
+          "title": "Arkadaşını getir",
+          "text": "Her onaylanan randevuyla müşterine kişisel bir link gider. Arkadaşı o linkten gelince ikisine de ödül; kimin kimi getirdiğini ve kazandırdığı TL'yi görürsün."
         }
       ],
       "status": {
@@ -720,7 +720,8 @@
     "salesNote": "Değer, onaylanan randevuların fiyat listendeki tutarlarının toplamıdır; tahmin değildir.",
     "returnText": "Programındaki müşteri listesini yükle: kimin gelmeyi bıraktığını ve bunun kaç TL ettiğini gör. Dosya cihazından çıkmaz.",
     "returnCta": "Uyuyan müşteri raporunu çıkar",
-    "weeklySummary": "Haftalık özet"
+    "weeklySummary": "Haftalık özet",
+    "referrals": "Tavsiyeyle son 30 günde {count} yeni müşteri geldi: {value}"
   },
   "AppNav": {
     "dashboard": "Panel",
@@ -728,7 +729,8 @@
     "results": "Sonuçlarım",
     "settings": "Ayarlar",
     "appointments": "Randevular",
-    "openSlots": "Boş saat"
+    "openSlots": "Boş saat",
+    "referrals": "Tavsiye"
   },
   "Admin": {
     "title": "Komuta merkezi",
@@ -1108,11 +1110,37 @@
       "customer": "Müşteri",
       "phone": "Telefon",
       "location": "Şube",
-      "value": "Tutar"
+      "value": "Tutar",
+      "giftReferred": "🎁 {name} getirdi: {reward}",
+      "giftReward": "🎁 Ödülü var: {reward}"
     },
     "whatsappTell": "WhatsApp'tan da haber ver",
     "whatsappConfirm": "Merhaba {name}, randevunuz onaylandı: {service}, {when}. Görüşmek üzere!",
-    "whatsappDecline": "Merhaba {name}, maalesef {when} için yerimiz dolu. Size uygun başka bir gün ve saat yazarsanız hemen bakalım."
+    "whatsappDecline": "Merhaba {name}, maalesef {when} için yerimiz dolu. Size uygun başka bir gün ve saat yazarsanız hemen bakalım.",
+    "referred": "{name} getirdi (arkadaşını getir).",
+    "referredWithReward": "{name} getirdi. Bu ziyarette arkadaş ödülünü uygula: {reward}",
+    "whatsappReferral": "🎁 Arkadaşınızı getirin, ikiniz de kazanın: {link}",
+    "attendance": {
+      "title": "Geldiler mi? ({count})",
+      "hint": "Saati geçen randevuları işaretle. Arkadaşının getirdiği müşteri gelince ikisinin ödülü açılır; gelmeyenler de kayıp olarak sayılır.",
+      "came": "Geldi",
+      "noShow": "Gelmedi",
+      "markedCame": "Geldi olarak işaretlendi",
+      "markedNoShow": "Gelmedi olarak işaretlendi",
+      "referredBy": "{name} getirdi",
+      "earned": "{friend} ilk kez geldi. Onu getiren {referrer} için ödül açıldı: {reward}",
+      "earnedMessage": "Merhaba {name}, arkadaşın {friend} bize geldi, teşekkürler! 🎁 Ödülün hazır: {reward}. Bir sonraki gelişinde kullanabilirsin.",
+      "tellReferrer": "WhatsApp'tan haber ver: {name}",
+      "rewardDue": "{friend} adlı arkadaşını getirdi. Ödülü: {reward}",
+      "giveReward": "Ödülü verdim",
+      "rewardGiven": "Ödül verildi",
+      "errors": {
+        "invalid": "Bir şeyler eksik, sayfayı yenile.",
+        "not_found": "Bu randevu bulunamadı.",
+        "already_marked": "Bu randevu zaten işaretlenmiş.",
+        "not_yet": "Randevu saati henüz gelmedi."
+      }
+    }
   },
   "Poster": {
     "title": "Bizi beğendiniz mi?",
@@ -1337,7 +1365,14 @@
       "rate_limited": "Çok fazla talep gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.",
       "invalid": "Bilgiler eksik görünüyor. Lütfen alanları kontrol edin.",
       "not_found": "Bu işletme sayfası artık açık değil."
-    }
+    },
+    "invited": "{name} seni davet etti: {reward}",
+    "shareTitle": "Arkadaşını getir, ikiniz de kazanın",
+    "shareText": "Arkadaşına {friend}, sana {you}. Arkadaşın bu linkten randevu alıp gelince ödülün açılır.",
+    "shareMessage": "Ben buraya gidiyorum, çok memnunum 😊 Bu linkten randevu alırsan sana {reward}: {link}",
+    "shareWhatsApp": "WhatsApp'tan gönder",
+    "copy": "Linki kopyala",
+    "copied": "Kopyalandı"
   },
   "OpenSlots": {
     "title": "Boş saatini doldur",
@@ -1379,6 +1414,62 @@
       "bad_time": "Gün veya saat okunamadı.",
       "past": "Bu saat geçti. İleri bir saat seç.",
       "too_far": "En fazla 30 gün sonrası için boş saat açabilirsin."
+    }
+  },
+  "Referrals": {
+    "title": "Arkadaşını getir",
+    "subtitle": "Müşterilerin arkadaşlarını getirsin, ikisi de kazansın. Link, her onaylanan randevuyla müşterine kendiliğinden gider.",
+    "results": "Tavsiyeyle son {days} günde {count} yeni müşteri geldi: {value}",
+    "top": "En çok getiren: {name} ({count} kişi). Bir teşekkür mesajı iyi gider.",
+    "programTitle": "Ödüller",
+    "on": "Açık",
+    "off": "Kapalı",
+    "presetsTitle": "Hazır öneriler",
+    "presets": {
+      "beauty": {
+        "label": "Kuaför / güzellik",
+        "friend": "ilk gelişinde %15 indirim",
+        "referrer": "bir sonraki işleminde 100 TL indirim"
+      },
+      "cafe": {
+        "label": "Kafe / restoran",
+        "friend": "ilk siparişinde bir kahve bizden",
+        "referrer": "bir sonraki gelişinde bir kahve bizden"
+      },
+      "gym": {
+        "label": "Spor salonu",
+        "friend": "1 hafta ücretsiz deneme",
+        "referrer": "bir sonraki ayında %20 indirim"
+      },
+      "vet": {
+        "label": "Veteriner / klinik",
+        "friend": "ilk muayenede %20 indirim",
+        "referrer": "bir sonraki aşıda %10 indirim"
+      }
+    },
+    "friendReward": "Arkadaşa ödül (ilk gelişinde)",
+    "referrerReward": "Getirene ödül (arkadaşı gelince)",
+    "previewTitle": "Müşterine giden mesajda şöyle görünür:",
+    "preview": "🎁 Arkadaşınızı getirin: ona {friend}, size {you}. Bu linki paylaşmanız yeterli: …",
+    "turnOn": "Arkadaşını getir'i aç",
+    "save": "Kaydet",
+    "turnOff": "Kapat",
+    "savedOn": "Kaydedildi. Bundan sonraki her onayda müşterine linki gider.",
+    "savedOff": "Kapatıldı. Paylaşılmış linkler artık ödül göstermez.",
+    "howTitle": "Nasıl çalışır?",
+    "how": {
+      "one": "Randevuyu onaylarsın; müşterine giden mesajda kişisel linki olur.",
+      "two": "Arkadaşı linke tıklar, “X seni davet etti” yazısını görür, randevu bırakır.",
+      "three": "Randevudan sonra “Geldi” dersin; ikisinin ödülü açılır, sana TL olarak sayılır."
+    },
+    "rules": "Ödül yalnızca yeni müşteriye ve gerçekten geldiğinde açılır. Kendi linkini kullanan, daha önce gelen ya da aynı telefonla ikinci kez gelen sayılmaz; bir kişi ayda en fazla 10 arkadaş getirebilir. Rehberden numara toplanmaz, davetler müşterinin kendi WhatsApp'ından gider.",
+    "listTitle": "Son tavsiyeler",
+    "waiting": "{count} kişi henüz gelmedi",
+    "brought": "{referrer} → {friend}",
+    "status": {
+      "pending": "Gelmesi bekleniyor",
+      "earned": "Geldi, ödül açıldı",
+      "used": "Ödül verildi"
     }
   }
 }

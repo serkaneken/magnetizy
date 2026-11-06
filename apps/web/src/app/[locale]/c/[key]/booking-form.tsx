@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { VisitorBooking } from "@ai-asistan/engines/messaging";
 import { loadVisitorBookingAction, requestAppointmentAction, type BookingActionResult } from "./actions";
 import { visitorId } from "./visitor";
 
@@ -82,6 +83,7 @@ export function BookingForm({
   today,
   nowTime,
   slot,
+  invite,
 }: {
   chatKey: string;
   services: BookingService[];
@@ -90,15 +92,13 @@ export function BookingForm({
   today: string;
   nowTime: string;
   slot: BookingSlot | null;
+  /** Came through a customer's "bring a friend" link */
+  invite: { code: string; firstName: string; friendReward: string } | null;
 }) {
   const t = useTranslations("Booking");
   const locale = useLocale();
   const [visitor, setVisitor] = useState<string | null>(null);
-  const [existing, setExisting] = useState<{
-    status: "pending" | "confirmed";
-    summary: string;
-    when: string;
-  } | null>(null);
+  const [existing, setExisting] = useState<VisitorBooking | null>(null);
   const slotOpen = slot?.state === "open";
   const [mode, setMode] = useState<"slot" | "form">(slotOpen ? "slot" : "form");
   const [serviceId, setServiceId] = useState(slot?.serviceId ?? services[0]?.id ?? "");
@@ -118,8 +118,8 @@ export function BookingForm({
     queueMicrotask(() => setVisitor(id));
     loadVisitorBookingAction(chatKey, id, locale).then(setExisting, () => {});
     // An open slot's link lands on the offer, not the top of the page
-    if (slot) section.current?.scrollIntoView({ block: "start" });
-  }, [chatKey, locale, slot]);
+    if (slot || invite) section.current?.scrollIntoView({ block: "start" });
+  }, [chatKey, locale, slot, invite]);
 
   const times = useMemo(() => timesOn(hours, date, today, nowTime), [hours, date, today, nowTime]);
   const chosenTime = times && !times.includes(time) ? (times[0] ?? "") : time;
@@ -134,12 +134,13 @@ export function BookingForm({
       name,
       phone,
       slotId: mode === "slot" && slot ? slot.id : null,
+      refCode: invite?.code ?? null,
     };
     startTransition(async () => {
       const result = await requestAppointmentAction(chatKey, visitor, locale, form);
       if ("ok" in result) {
         setDone(result);
-        setExisting({ status: "pending", summary: result.summary, when: result.when });
+        setExisting({ status: "pending", summary: result.summary, when: result.when, referral: null });
       } else {
         setError(result.error);
         // Somebody took the slot first: offer the regular form right away
@@ -189,7 +190,16 @@ export function BookingForm({
 
       {existing && !done && (
         <p className="rounded-xl bg-brand/10 p-4 text-sm" data-testid="booking-existing">
-          {t(existing.status === "confirmed" ? "existingConfirmed" : "existingPending", existing)}
+          {t(existing.status === "confirmed" ? "existingConfirmed" : "existingPending", {
+            summary: existing.summary,
+            when: existing.when,
+          })}
+        </p>
+      )}
+      {existing?.referral && <ReferralShare chatKey={chatKey} referral={existing.referral} />}
+      {invite && !done && (
+        <p className="rounded-xl bg-amber-400/20 p-4 font-medium" data-testid="booking-invite">
+          🎁 {t("invited", { name: invite.firstName, reward: invite.friendReward })}
         </p>
       )}
 
@@ -319,6 +329,51 @@ export function BookingForm({
           <p className="text-xs text-muted-foreground">{t("privacy")}</p>
         </form>
       )}
+    </div>
+  );
+}
+
+/** A confirmed customer's own link: their friend gets one reward, they get the other. */
+function ReferralShare({
+  chatKey,
+  referral,
+}: {
+  chatKey: string;
+  referral: NonNullable<VisitorBooking["referral"]>;
+}) {
+  const t = useTranslations("Booking");
+  const locale = useLocale();
+  const [copied, setCopied] = useState(false);
+  const link = `${window.location.origin}/${locale}/c/${chatKey}?ref=${referral.code}`;
+  const message = t("shareMessage", { reward: referral.friendReward, link });
+  return (
+    <div className="grid gap-3 rounded-2xl bg-brand p-5 text-brand-foreground" data-testid="referral-share">
+      <p className="text-lg font-semibold">🎁 {t("shareTitle")}</p>
+      <p className="text-sm opacity-90">
+        {t("shareText", { friend: referral.friendReward, you: referral.referrerReward })}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-full bg-brand-foreground px-4 py-1.5 text-sm font-medium text-brand"
+        >
+          {t("shareWhatsApp")}
+        </a>
+        <button
+          type="button"
+          onClick={() =>
+            navigator.clipboard.writeText(link).then(
+              () => setCopied(true),
+              () => {},
+            )
+          }
+          className="rounded-full px-4 py-1.5 text-sm ring-1 ring-brand-foreground/50"
+        >
+          {copied ? `✓ ${t("copied")}` : t("copy")}
+        </button>
+      </div>
     </div>
   );
 }

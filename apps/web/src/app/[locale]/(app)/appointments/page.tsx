@@ -1,5 +1,13 @@
 import { withTenant } from "@ai-asistan/db";
-import { formatAppointmentTime, formatPrice, listAppointments } from "@ai-asistan/engines/messaging";
+import {
+  formatAppointmentTime,
+  formatPrice,
+  getReferralProgram,
+  listAppointments,
+  listToMark,
+  referralBadges,
+} from "@ai-asistan/engines/messaging";
+import { locations } from "@ai-asistan/db/schema";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { pushConfig } from "@ai-asistan/engines/notifications";
@@ -7,6 +15,7 @@ import { PushToggle } from "@/components/push-toggle";
 import { requireOrganization } from "@/lib/session";
 import { AutoRefresh } from "../inbox/auto-refresh";
 import { AppointmentCard, type AppointmentView } from "./appointment-card";
+import { AttendanceRow, type AttendanceView } from "./attendance";
 import { UpcomingTable, type UpcomingRow } from "./upcoming-table";
 
 export default function AppointmentsPage() {
@@ -22,7 +31,17 @@ async function Appointments() {
   const locale = (await getLocale()) === "en" ? "en" : "tr";
   const { tenant } = await requireOrganization();
   const push = pushConfig();
-  const items = await withTenant(tenant, (db) => listAppointments(db));
+  const { items, program, toMark, markBadges, places } = await withTenant(tenant, async (db) => {
+    const past = await listToMark(db);
+    return {
+      items: await listAppointments(db),
+      program: await getReferralProgram(db),
+      toMark: past,
+      markBadges: await referralBadges(db, [...new Set(past.map((a) => a.contactId))]),
+      places: await db.select(locations),
+    };
+  });
+  const timezoneOf = new Map(places.map((p) => [p.id, p.timezone]));
   // Location names only matter to businesses with more than one location
   const multiLocation = new Set(items.map((i) => i.locationName)).size > 1;
   const views: AppointmentView[] = items.map((a) => ({
@@ -39,6 +58,10 @@ async function Appointments() {
     isAfterHours: a.isAfterHours,
     expired: a.expired,
     replaces: a.replaces ? formatAppointmentTime(a.replaces, a.timezone, locale) : null,
+    referredBy: a.referredBy,
+    friendReward: a.referredBy ? (program?.friendReward ?? null) : null,
+    rewardsDue: a.rewardsDue,
+    referrerReward: program?.referrerReward ?? null,
   }));
   const pending = views.filter((v) => v.status === "pending");
   // Confirmed appointments as an agenda, in each location's own timezone
@@ -68,7 +91,21 @@ async function Appointments() {
       value: a.valueMinor === null ? null : formatPrice(a.valueMinor, "TRY"),
       locationName: multiLocation ? a.locationName : null,
       conversationId: a.conversationId,
+      gift: a.referredBy
+        ? t("table.giftReferred", { name: a.referredBy, reward: program?.friendReward ?? "" })
+        : a.rewardsDue.length && program
+          ? t("table.giftReward", { reward: program.referrerReward })
+          : null,
     }));
+  const attendance: AttendanceView[] = toMark.map((a) => ({
+    id: a.id,
+    when: formatAppointmentTime(a.startsAt, timezoneOf.get(a.locationId) ?? "Europe/Istanbul", locale),
+    serviceSummary: a.serviceSummary ?? "",
+    customerName: a.customerName ?? "",
+    referredBy: markBadges.referredBy.get(a.contactId) ?? null,
+    rewardsDue: markBadges.rewardsDue.get(a.contactId) ?? [],
+    referrerReward: program?.referrerReward ?? null,
+  }));
 
   return (
     <div className="grid gap-6">
@@ -90,6 +127,19 @@ async function Appointments() {
           </ul>
         )}
       </section>
+      {attendance.length > 0 && (
+        <section className="grid gap-2">
+          <div>
+            <h2 className="font-medium">{t("attendance.title", { count: attendance.length })}</h2>
+            <p className="text-sm text-muted-foreground">{t("attendance.hint")}</p>
+          </div>
+          <ul className="divide-y overflow-hidden rounded-2xl bg-background ring-1 ring-foreground/10">
+            {attendance.map((item) => (
+              <AttendanceRow key={item.id} item={item} />
+            ))}
+          </ul>
+        </section>
+      )}
       {upcoming.length > 0 && (
         <section className="grid gap-2">
           <h2 className="font-medium">{t("upcomingTitle")}</h2>

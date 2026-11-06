@@ -21,6 +21,8 @@ export const contacts = pgTable(
     instagramIdHash: text("instagram_id_hash"),
     webchatVisitorId: text("webchat_visitor_id"),
     locale: text("locale"),
+    // Personal "bring a friend" code in the customer's link; made when they first get one
+    referralCode: text("referral_code"),
 
     consentKvkk: boolean("consent_kvkk").default(false).notNull(),
     consentKvkkAt: timestamptz("consent_kvkk_at"),
@@ -41,6 +43,9 @@ export const contacts = pgTable(
     uniqueIndex("contacts_org_instagram_uq")
       .on(t.organizationId, t.instagramIdHash)
       .where(sql`${t.instagramIdHash} is not null`),
+    uniqueIndex("contacts_org_referral_code_uq")
+      .on(t.organizationId, t.referralCode)
+      .where(sql`${t.referralCode} is not null`),
     uniqueIndex("contacts_org_webchat_uq")
       .on(t.organizationId, t.webchatVisitorId)
       .where(sql`${t.webchatVisitorId} is not null`),

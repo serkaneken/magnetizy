@@ -41,6 +41,10 @@ export const businessProfiles = pgTable("business_profiles", {
   onboardingAnswers: jsonb("onboarding_answers").$type<Record<string, unknown>>().default({}).notNull(),
   // "Approval mode": AI replies wait for one-click staff approval before sending
   approvalMode: boolean("approval_mode").default(false).notNull(),
+  // "Bring a friend": what the friend gets on their first visit and what the customer who
+  // brought them gets; both null = the program is off
+  referralFriendReward: text("referral_friend_reward"),
+  referralReferrerReward: text("referral_referrer_reward"),
   confidenceThreshold: real("confidence_threshold").default(0.7).notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

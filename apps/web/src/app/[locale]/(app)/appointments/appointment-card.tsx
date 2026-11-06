@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { decideAction, dismissAction, type DecideResult } from "./actions";
+import { RewardDue } from "./attendance";
 
 export interface AppointmentView {
   id: string;
@@ -24,6 +25,12 @@ export interface AppointmentView {
   expired: boolean;
   /** Formatted time of the customer's confirmed appointment this request would replace */
   replaces: string | null;
+  /** First name of the customer who brought this one, and what the friend gets */
+  referredBy: string | null;
+  friendReward: string | null;
+  /** Rewards this customer earned by bringing friends */
+  rewardsDue: { referralId: string; friendName: string }[];
+  referrerReward: string | null;
 }
 
 export function AppointmentCard({ item }: { item: AppointmentView }) {
@@ -76,6 +83,23 @@ export function AppointmentCard({ item }: { item: AppointmentView }) {
         )}
       </div>
 
+      {item.referredBy && (
+        <p className="rounded-lg bg-brand/10 p-3 text-sm" data-testid="appointment-referred">
+          🎁{" "}
+          {item.friendReward
+            ? t("referredWithReward", { name: item.referredBy, reward: item.friendReward })
+            : t("referred", { name: item.referredBy })}
+        </p>
+      )}
+      {item.referrerReward &&
+        item.rewardsDue.map((r) => (
+          <RewardDue
+            key={r.referralId}
+            referralId={r.referralId}
+            friendName={r.friendName}
+            reward={item.referrerReward!}
+          />
+        ))}
       {item.replaces && !item.expired && (
         <p className="rounded-lg bg-amber-500/10 p-3 text-sm" data-testid="appointment-reschedule">
           {t("reschedule", { when: item.replaces })}
@@ -124,11 +148,19 @@ export function AppointmentCard({ item }: { item: AppointmentView }) {
             // The page's chat holds the answer, but a phone message is what the customer will see
             <a
               href={`https://wa.me/${whatsappNumber(result.phone ?? "")}?text=${encodeURIComponent(
-                t(decided === "confirm" ? "whatsappConfirm" : "whatsappDecline", {
-                  name: item.customerName.split(/\s+/)[0] ?? "",
-                  service: item.serviceSummary,
-                  when: item.when,
-                }),
+                [
+                  t(decided === "confirm" ? "whatsappConfirm" : "whatsappDecline", {
+                    name: item.customerName.split(/\s+/)[0] ?? "",
+                    service: item.serviceSummary,
+                    when: item.when,
+                  }),
+                  // The customer's own "bring a friend" link travels with the confirmation
+                  decided === "confirm" && result.referralLink
+                    ? t("whatsappReferral", { link: result.referralLink })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join("\n\n"),
               )}`}
               target="_blank"
               rel="noopener noreferrer"

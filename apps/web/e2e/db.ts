@@ -223,3 +223,19 @@ export async function countPushDevices(email: string): Promise<number> {
     await client.end();
   }
 }
+
+/** Test-only: moves a customer's appointment to yesterday, as if its time had passed. */
+export async function moveAppointmentToPast(email: string, customerName: string): Promise<void> {
+  const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL });
+  await client.connect();
+  try {
+    await client.query(
+      `update appointments set starts_at = now() - interval '1 day', ends_at = now() - interval '23 hours'
+       where customer_name = $2 and organization_id in
+         (select m.organization_id from memberships m join users u on u.id = m.user_id where u.email = $1)`,
+      [email, customerName],
+    );
+  } finally {
+    await client.end();
+  }
+}

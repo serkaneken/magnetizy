@@ -1,6 +1,6 @@
 import { getDb, withTenant } from "@ai-asistan/db";
 import { businessProfiles, catalogItems, sectorTemplates } from "@ai-asistan/db/schema";
-import { formatPrice } from "@ai-asistan/engines/messaging";
+import { formatPrice, referralResults } from "@ai-asistan/engines/messaging";
 import { auditGoogleProfile, readGoogleProfile } from "@ai-asistan/engines/growth";
 import { loadBusinessResults, type ReportMetrics, type StoredReport } from "@ai-asistan/engines/metrics";
 import { cn } from "cn";
@@ -81,7 +81,8 @@ async function Results() {
   const { tenant, organization } = await requireOrganization();
   const now = new Date();
 
-  const { results, profile, prices } = await withTenant(tenant, async (db) => ({
+  const { results, profile, prices, referred } = await withTenant(tenant, async (db) => ({
+    referred: await referralResults(db, new Date(now.getTime() - 30 * 86_400_000)),
     results: await loadBusinessResults(db, {
       now,
       trialStartedAt: organization.createdAt,
@@ -185,6 +186,15 @@ async function Results() {
               value: money(week.sales.confirmedValueMinor),
             })}
           </p>
+        )}
+        {referred.customers > 0 && (
+          <Link
+            href="/referrals"
+            className="text-lg font-medium hover:underline"
+            data-testid="results-referrals"
+          >
+            🎁 {t("referrals", { count: referred.customers, value: money(referred.valueMinor) })}
+          </Link>
         )}
         {week.potentialValueMinor !== null && week.answeredAfterHours > 0 && average !== null && (
           <div className="grid gap-1">
