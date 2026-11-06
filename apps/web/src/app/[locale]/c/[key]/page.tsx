@@ -1,7 +1,9 @@
 import { resolveChannelRoute } from "@ai-asistan/db";
 import {
+  formatAppointmentTime,
   formatPrice,
   isOpenAt,
+  loadOpenSlot,
   loadPublicPage,
   localTime,
   webchatKeySchema,
@@ -9,14 +11,15 @@ import {
 import { brandForeground } from "@ai-asistan/engines/founder";
 import { WEEKDAYS } from "@ai-asistan/engines/onboarding/schemas";
 import type { CSSProperties } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BookButton, BookingForm, type BookingSlot } from "./booking-form";
 import { FloatingChat, OpenChatButton } from "./floating-chat";
 import { PublicChat } from "./public-chat";
 
 type Params = Promise<{ key: string }>;
-type SearchParams = Promise<{ embed?: string }>;
+type SearchParams = Promise<{ embed?: string; slot?: string }>;
 
 /**
  * Public business page with the assistant built in. Businesses without a website share this
@@ -38,7 +41,7 @@ export default function PublicBusinessPage({
 
 async function BusinessPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { key } = await params;
-  const { embed } = await searchParams;
+  const { embed, slot: slotId } = await searchParams;
   if (!webchatKeySchema.safeParse(key).success) notFound();
   const route = await resolveChannelRoute("webchat", key);
   if (!route || route.status !== "active") notFound();
@@ -56,14 +59,31 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
   if (embed === "1") {
     return (
       <div className="h-dvh" style={brand}>
-        <PublicChat chatKey={key} businessName={page.businessName} compact />
+        <PublicChat
+          chatKey={key}
+          businessName={page.businessName}
+          compact
+          book={page.catalog.length > 0 ? { href: `/${await getLocale()}/c/${key}#randevu` } : undefined}
+        />
       </div>
     );
   }
 
   const t = await getTranslations("PublicChat");
+  const locale = (await getLocale()) === "en" ? "en" : "tr";
   const { location } = page;
-  const local = localTime(location.timezone, new Date());
+  const now = new Date();
+  const local = localTime(location.timezone, now);
+  // An open slot's link: that one free time is offered first
+  const openSlot = slotId ? await loadOpenSlot(route, slotId, now) : null;
+  const slot: BookingSlot | null = openSlot && {
+    id: openSlot.id,
+    serviceId: openSlot.serviceId,
+    serviceName: openSlot.serviceName,
+    price: openSlot.priceMinor === null ? null : formatPrice(openSlot.priceMinor, openSlot.currency),
+    when: formatAppointmentTime(openSlot.startsAt, location.timezone, locale),
+    state: openSlot.state,
+  };
   const open = isOpenAt(location.workingHours, local.weekday, local.time);
   const address = [location.address, location.city].filter(Boolean).join(", ");
   const mapsUrl = address
@@ -104,7 +124,12 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
             </p>
           )}
           <div className="flex flex-wrap gap-3 pt-2">
-            <OpenChatButton className="rounded-full bg-brand-foreground px-5 py-2.5 font-medium text-brand">
+            {page.catalog.length > 0 && (
+              <BookButton className="rounded-full bg-brand-foreground px-5 py-2.5 font-medium text-brand">
+                📅 {t("book")}
+              </BookButton>
+            )}
+            <OpenChatButton className="rounded-full px-5 py-2.5 font-medium ring-1 ring-brand-foreground/50">
               💬 {t("writeNow")}
             </OpenChatButton>
             {telUrl && (
@@ -130,12 +155,29 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
       </section>
 
       {page.catalog.length > 0 && (
-        <section className={`${section} grid gap-6 py-14`}>
+        <section className={`${section} py-14`}>
+          <BookingForm
+            chatKey={key}
+            services={page.catalog.map((item) => ({
+              id: item.id,
+              name: item.name,
+              price: item.priceMinor === null ? null : formatPrice(item.priceMinor, item.currency),
+            }))}
+            hours={location.workingHours}
+            today={local.date}
+            nowTime={local.time}
+            slot={slot}
+          />
+        </section>
+      )}
+
+      {page.catalog.length > 0 && (
+        <section className={`${section} grid gap-6 border-t py-14`}>
           <div className="grid gap-1">
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("services")}</h2>
             <p className="text-muted-foreground">{t("servicesSubtitle")}</p>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="services">
             {page.catalog.map((item) => (
               <li
                 key={item.id}
@@ -236,7 +278,7 @@ async function BusinessPage({ params, searchParams }: { params: Params; searchPa
         </div>
       </footer>
 
-      <FloatingChat chatKey={key} businessName={page.businessName} />
+      <FloatingChat chatKey={key} businessName={page.businessName} canBook={page.catalog.length > 0} />
     </div>
   );
 }

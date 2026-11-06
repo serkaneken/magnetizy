@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/dashboard", key: "dashboard" },
   { href: "/inbox", key: "inbox" },
   { href: "/appointments", key: "appointments" },
+  { href: "/open-slots", key: "openSlots" },
   { href: "/results", key: "results" },
   { href: "/settings", key: "settings" },
 ] as const;

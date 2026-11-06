@@ -51,8 +51,21 @@ async function readFile(file: File): Promise<Cell[][]> {
  * "Who stopped coming, and what is it worth?" from the business's own customer list. The file
  * is read in this browser only: nothing is uploaded or stored.
  */
-export function SleepingReport({ defaultProfile }: { defaultProfile: SleepProfile }) {
+/** Turns the top list into invitations: each customer gets a ready WhatsApp message to send. */
+export interface SleepingInvite {
+  /** The message for one customer, from their first name */
+  message: (firstName: string) => string;
+}
+
+export function SleepingReport({
+  defaultProfile,
+  invite,
+}: {
+  defaultProfile: SleepProfile;
+  invite?: SleepingInvite;
+}) {
   const t = useTranslations("Sleeping");
+  const [sent, setSent] = useState<Set<number>>(new Set());
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [map, setMap] = useState<ColumnMap | null>(null);
   const [profile, setProfile] = useState<SleepProfile>(defaultProfile);
@@ -251,7 +264,10 @@ export function SleepingReport({ defaultProfile }: { defaultProfile: SleepProfil
                   </div>
                   <ol className="grid gap-2" data-testid="sleeping-top">
                     {report.top.map((c, i) => (
-                      <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                      <li
+                        key={i}
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm"
+                      >
                         <span className="font-medium">
                           {c.name}
                           {c.petName && (
@@ -263,6 +279,23 @@ export function SleepingReport({ defaultProfile }: { defaultProfile: SleepProfil
                           {c.spendMinor !== null && <> · {money(c.spendMinor)}</>}
                           {c.phoneHint && <> · {c.phoneHint}</>}
                         </span>
+                        {invite && c.whatsapp && (
+                          // Sent from the owner's own WhatsApp: no number or message reaches us
+                          <a
+                            href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(invite.message(c.name.split(/\s+/)[0] ?? ""))}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setSent((prev) => new Set(prev).add(i))}
+                            className={
+                              sent.has(i)
+                                ? "w-full rounded-full px-3 py-1 text-center text-xs text-muted-foreground ring-1 ring-foreground/15 sm:w-auto"
+                                : "w-full rounded-full bg-emerald-600 px-3 py-1 text-center text-xs font-medium text-white hover:bg-emerald-700 sm:w-auto"
+                            }
+                            data-testid="invite-link"
+                          >
+                            {sent.has(i) ? `✓ ${t("inviteSent")}` : t("invite")}
+                          </a>
+                        )}
                       </li>
                     ))}
                   </ol>

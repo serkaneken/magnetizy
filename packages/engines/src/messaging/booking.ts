@@ -13,6 +13,8 @@ import { isOpenAt, localTime, type ReplyContext } from "./context";
  */
 
 export type BookingChannel = "webchat" | "whatsapp";
+/** How the request reached us: the assistant in chat, the booking form, or an open slot's link. */
+export type BookingSource = "chat" | "form" | "open_slot";
 
 export interface ValidBooking {
   catalogItemIds: string[];
@@ -69,12 +71,7 @@ export function validateBooking(
   context: ReplyContext,
   { channel, now }: { channel: BookingChannel; now: Date },
 ): { booking: ValidBooking } | { problem: BookingProblem } {
-  const byId = new Map(context.catalog.map((c) => [c.id, c]));
-  const ids = [...new Set(raw.serviceIds)];
-  const items = ids.map((id) => byId.get(id));
-  if (!items.length || items.some((i) => !i)) return { problem: "unknown_service" };
-  const services = items.filter((i) => i !== undefined);
-
+  if (!servicesFor(context, raw.serviceIds)) return { problem: "unknown_service" };
   const startsAt = zonedLocalToUtc(raw.startsAt, context.location.timezone);
   if (!startsAt) return { problem: "bad_time" };
   if (startsAt.getTime() <= now.getTime()) return { problem: "past" };
@@ -82,7 +79,28 @@ export function validateBooking(
   const local = localTime(context.location.timezone, startsAt);
   if (isOpenAt(context.location.workingHours, local.weekday, local.time) === false)
     return { problem: "closed" };
+  return bookingAt(context, raw, startsAt, channel);
+}
 
+function servicesFor(context: ReplyContext, serviceIds: string[]) {
+  const byId = new Map(context.catalog.map((c) => [c.id, c]));
+  const items = [...new Set(serviceIds)].map((id) => byId.get(id));
+  if (!items.length || items.some((i) => !i)) return null;
+  return items.filter((i) => i !== undefined);
+}
+
+/**
+ * The request for services at a time already checked: catalog services, the customer's name
+ * (and phone on web chat), and the value from the price list.
+ */
+export function bookingAt(
+  context: ReplyContext,
+  raw: Pick<NonNullable<ReplyOutput["booking"]>, "serviceIds" | "customerName" | "phone">,
+  startsAt: Date,
+  channel: BookingChannel,
+): { booking: ValidBooking } | { problem: BookingProblem } {
+  const services = servicesFor(context, raw.serviceIds);
+  if (!services) return { problem: "unknown_service" };
   const customerName = raw.customerName.trim().slice(0, 80);
   const phone = raw.phone?.replace(/[^\d]/g, "") ?? "";
   const needsPhone = channel === "webchat";
@@ -113,7 +131,13 @@ export function validateBooking(
  */
 export async function saveBookingRequest(
   db: ScopedDb,
-  input: { conversationId: string; contactId: string; locationId: string; channel: BookingChannel },
+  input: {
+    conversationId: string;
+    contactId: string;
+    locationId: string;
+    channel: BookingChannel;
+    source?: BookingSource;
+  },
   booking: ValidBooking,
   now: Date = new Date(),
 ): Promise<string> {
@@ -154,7 +178,7 @@ export async function saveBookingRequest(
         conversationId: input.conversationId,
         contactId: input.contactId,
         valueMinor: booking.valueMinor,
-        properties: { channel: input.channel, withAddOn: booking.withAddOn },
+        properties: { channel: input.channel, withAddOn: booking.withAddOn, source: input.source ?? "chat" },
       },
       now,
     );

@@ -176,8 +176,8 @@ test("go live: a public business page and a widget for any website", async ({ pa
   const visitor = await browser.newPage();
   await visitor.goto(`/tr/c/${key}`);
   await expect(visitor.getByRole("heading", { name: "Yıldız Kuaför" })).toBeVisible();
-  await expect(visitor.getByText("Saç kesimi")).toBeVisible();
-  await expect(visitor.getByText("400 TL")).toBeVisible();
+  await expect(visitor.getByTestId("services")).toContainText("Saç kesimi");
+  await expect(visitor.getByTestId("services")).toContainText("400 TL");
   await expect(visitor.getByText("Pazartesi")).toBeVisible();
   // The chat opens from the hero's "Hemen yaz" button
   await visitor.getByRole("button", { name: "💬 Hemen yaz" }).click();

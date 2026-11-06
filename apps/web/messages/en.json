@@ -334,7 +334,11 @@
         },
         {
           "title": "Appointment capture",
-          "text": "Collects the service, day, time and the customer's name. Your phone gets an alert the moment a request arrives; confirm with one click and the customer hears back on their channel."
+          "text": "Collects the service, day, time and the customer's name. Your phone gets an alert the moment a request arrives; confirm with one click and the customer hears back on their channel. The booking form on your page works even when the assistant can't answer."
+        },
+        {
+          "title": "Fill your free slots",
+          "text": "Is tomorrow 14:00 free? Open the slot, put its link on your WhatsApp status or send it to sleeping customers from your own WhatsApp with one tap. The first to ask takes it, you confirm with one click, and the money your free slots brought is on screen."
         },
         {
           "title": "Never makes things up",
@@ -482,6 +486,11 @@
           "text": "Upload the Excel export from your system: how many customers stopped coming, what one visit each would bring, and whom to call first. Your file never leaves your device and is never stored."
         },
         {
+          "status": "ready",
+          "title": "Free slot filling",
+          "text": "Open a free time and invite sleeping customers from your own WhatsApp with one tap. Whoever taps the link leaves their request; first come, first served."
+        },
+        {
           "status": "soon",
           "title": "Competitor radar",
           "text": "How many reviews your nearby competitors got in the last 30 days, where their ratings are heading, and where you stand. A one-sentence summary every month."
@@ -536,7 +545,9 @@
     "servicesSubtitle": "Prices are up to date. Ask the assistant anything and get an answer right away.",
     "hoursSubtitle": "Today is highlighted.",
     "minutes": "{count} min",
-    "closedHint": "If you have another question, just write here."
+    "closedHint": "If you have another question, just write here.",
+    "book": "Book now",
+    "bookForm": "Booking form"
   },
   "Channel": {
     "title": "Open your assistant to customers",
@@ -716,7 +727,8 @@
     "inbox": "Inbox",
     "results": "My results",
     "settings": "Settings",
-    "appointments": "Appointments"
+    "appointments": "Appointments",
+    "openSlots": "Free slots"
   },
   "Admin": {
     "title": "Command center",
@@ -920,7 +932,7 @@
       "carrotTitle": "The carrot: what they'll see in week one",
       "measure": "What we measure: {kpi}",
       "solutionTitle": "What the assistant will do",
-      "hostedOffer": "No website, so the lead offer is the hosted business page plus the assistant. Show the page on your phone during the visit.",
+      "hostedOffer": "No website, so the lead offer is the hosted business page plus the assistant. Show the page on your phone during the visit. During the visit ask \"Any free time tomorrow?\", open a slot on the Free slots screen and put its link on their WhatsApp status together.",
       "questionsTitle": "Questions to ask",
       "questions": {
         "mystery_no_reply": "Who looks after messages in the evening or at weekends?",
@@ -1097,7 +1109,10 @@
       "phone": "Phone",
       "location": "Location",
       "value": "Amount"
-    }
+    },
+    "whatsappTell": "Also tell them on WhatsApp",
+    "whatsappConfirm": "Hi {name}, your appointment is confirmed: {service}, {when}. See you then!",
+    "whatsappDecline": "Hi {name}, sorry, {when} is already taken. Send us another day and time that suits you and we'll check right away."
   },
   "Poster": {
     "title": "Enjoyed your visit?",
@@ -1243,7 +1258,11 @@
     "next": "Coming soon: a personal WhatsApp message to these customers in one tap, and counting who comes back in money.",
     "visitTitle": "If they show their customer list",
     "visitHint": "Open their Excel on this device and show right away how many customers left and what it's worth. The file isn't stored.",
-    "visitCta": "Open the sleeping customer report"
+    "visitCta": "Open the sleeping customer report",
+    "invite": "Invite on WhatsApp",
+    "inviteSent": "Sent",
+    "slotsTitle": "Invite these customers to a free slot",
+    "slotsText": "Open a free slot, then send each customer on the list a ready invitation from your own WhatsApp with one tap."
   },
   "Summary": {
     "title": "Weekly summary",
@@ -1286,5 +1305,80 @@
     "topGap": "The question asked most that I couldn't answer: \"{question}\" ({times} people).",
     "note": "Numbers come only from recorded events; value is the sum of your listed prices for confirmed appointments. Each week's summary is frozen on Monday and never changes.",
     "noDevice": "Notifications are off on your devices. Tap \"Turn on notifications\" on the Appointments screen first."
+  },
+  "Booking": {
+    "title": "Book an appointment",
+    "subtitle": "Pick a service and a time; you'll hear back once the business confirms.",
+    "service": "Service",
+    "date": "Day",
+    "time": "Time",
+    "name": "Your name",
+    "phone": "Your phone",
+    "submit": "Request appointment",
+    "takeSlot": "Take this time",
+    "otherTime": "Pick another time",
+    "slotTitle": "A spot opened up for you",
+    "closedDay": "We're closed that day",
+    "done": "Request received: {summary}, {when}.",
+    "doneHint": "You'll hear back once the business confirms. To change the time, send the form again.",
+    "again": "Change the time",
+    "existingPending": "Your request is waiting for confirmation: {summary}, {when}.",
+    "existingConfirmed": "✓ Your appointment is confirmed: {summary}, {when}.",
+    "privacy": "Your phone number is shared only with this business, to call you about your appointment.",
+    "errors": {
+      "closed": "We're closed at that time. Please pick a time within opening hours.",
+      "past": "That time has passed. Please pick a later time.",
+      "too_far": "We can't book that far ahead. Please pick an earlier day.",
+      "bad_time": "We couldn't read that date or time. Please pick again.",
+      "unknown_service": "That service is no longer listed. Please pick another one.",
+      "missing_contact": "Please enter your name and a valid phone number.",
+      "slot_taken": "Someone just took this time. You can pick another time that suits you below.",
+      "slot_gone": "This free time is no longer available. You can pick another time below.",
+      "rate_limited": "Too many requests. Please try again in a few minutes.",
+      "invalid": "Something is missing. Please check the fields.",
+      "not_found": "This business page is no longer available."
+    }
+  },
+  "OpenSlots": {
+    "title": "Fill a free slot",
+    "subtitle": "Open a free time and send its link to your customers. The first to ask takes it; you confirm with one click.",
+    "results": "In the last {days} days your free slots brought {count} appointments: {value}",
+    "newTitle": "Which time is free?",
+    "location": "Location",
+    "service": "Service",
+    "date": "Day",
+    "time": "Time",
+    "create": "Open this slot",
+    "listTitle": "Your open slots",
+    "states": {
+      "open": "Waiting",
+      "requested": "Requested: {name}",
+      "booked": "Filled ✓ {name}"
+    },
+    "confirmCta": "Confirm the request",
+    "shareWhatsApp": "Share on WhatsApp",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "close": "Close",
+    "linkLabel": "Free slot link",
+    "statusMessage": "🎯 {business}: a spot opened up for {service}, {when}! First come, first served: {link}",
+    "inviteMessage": "Hi {name}, a spot opened up for {service}, {when} 🙌 You can book it right here: {link} – {business}",
+    "inviteTitle": "Invite your sleeping customers to this time",
+    "inviteHint": "Pick your customer list (Excel or CSV). Your most valuable sleeping customers are listed; send each a ready message from your own WhatsApp with one tap.",
+    "inviteFor": "For which free slot?",
+    "consent": "The list is read in this browser only and never sent to us. Send promotional messages only to customers who agreed to receive them.",
+    "needsPage": "A free slot link takes your customer to your business page. Open your page first.",
+    "needsPageCta": "Open my business page",
+    "needsServices": "Add your services and prices before opening a free slot.",
+    "needsServicesCta": "Add services",
+    "errors": {
+      "invalid": "Something is missing. Check the service, day and time.",
+      "not_found": "This slot was not found.",
+      "taken": "Someone asked for this time; answer it on the appointments list.",
+      "unknown_service": "This service is not on your list.",
+      "bad_time": "The day or time could not be read.",
+      "past": "That time has passed. Pick a later time.",
+      "too_far": "You can open free slots up to 30 days ahead."
+    }
   }
 }

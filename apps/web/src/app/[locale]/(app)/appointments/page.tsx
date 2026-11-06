@@ -35,6 +35,7 @@ async function Appointments() {
     value: a.valueMinor === null ? null : formatPrice(a.valueMinor, "TRY"),
     locationName: multiLocation ? a.locationName : null,
     conversationId: a.conversationId,
+    fromWeb: a.channel === "webchat",
     isAfterHours: a.isAfterHours,
     expired: a.expired,
     replaces: a.replaces ? formatAppointmentTime(a.replaces, a.timezone, locale) : null,

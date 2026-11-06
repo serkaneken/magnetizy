@@ -334,7 +334,11 @@
         },
         {
           "title": "Randevu yakalama",
-          "text": "Hizmeti, gün-saati ve müşterinin adını toplar. Talep düştüğü an telefonuna bildirim gelir; tek tıkla onaylarsın, müşteriye yazdığı kanaldan haber gider."
+          "text": "Hizmeti, gün-saati ve müşterinin adını toplar. Talep düştüğü an telefonuna bildirim gelir; tek tıkla onaylarsın, müşteriye yazdığı kanaldan haber gider. Sayfandaki randevu formu asistan cevap veremese bile çalışır."
+        },
+        {
+          "title": "Boş saatini doldur",
+          "text": "Yarın 14:00 boş mu? Saati aç, linkini WhatsApp durumuna koy ya da uyuyan müşterilerine tek dokunuşla kendi WhatsApp'ından gönder. İlk isteyen alır, sen tek tıkla onaylarsın; boş saatlerden kazandığın TL ekranda."
         },
         {
           "title": "Uydurmaz, sana devreder",
@@ -482,6 +486,11 @@
           "text": "Programından aldığın Excel'i yükle: kaç müşterin gelmeyi bıraktı, bir kez dönseler kaç TL eder, önce kimi aramalısın. Dosyan cihazından çıkmaz, hiçbir yere kaydedilmez."
         },
         {
+          "status": "ready",
+          "title": "Boş saat doldurma",
+          "text": "Boş kalan saati aç, uyuyan müşterilerine kendi WhatsApp'ından tek dokunuşla davet gönder. Linke tıklayan randevusunu bırakır, ilk isteyen alır."
+        },
+        {
           "status": "soon",
           "title": "Rakip radarı",
           "text": "Mahallendeki rakiplerin son 30 günde kaç yorum aldı, puanları nereye gidiyor; sen nerede duruyorsun. Her ay tek cümlelik özet."
@@ -536,7 +545,9 @@
     "servicesSubtitle": "Fiyatlar güncel. Sorunuz olursa asistana yazın, hemen cevaplasın.",
     "hoursSubtitle": "Bugün vurgulu gösteriliyor.",
     "minutes": "{count} dk",
-    "closedHint": "Yeni bir sorunuz olursa buradan yazabilirsiniz."
+    "closedHint": "Yeni bir sorunuz olursa buradan yazabilirsiniz.",
+    "book": "Randevu al",
+    "bookForm": "Randevu formu"
   },
   "Channel": {
     "title": "Asistanını müşterilerine aç",
@@ -716,7 +727,8 @@
     "inbox": "Gelen kutusu",
     "results": "Sonuçlarım",
     "settings": "Ayarlar",
-    "appointments": "Randevular"
+    "appointments": "Randevular",
+    "openSlots": "Boş saat"
   },
   "Admin": {
     "title": "Komuta merkezi",
@@ -920,7 +932,7 @@
       "carrotTitle": "Havuç: ilk haftada göreceği",
       "measure": "Ölçtüğümüz: {kpi}",
       "solutionTitle": "Asistan ne yapacak",
-      "hostedOffer": "Sitesi olmadığı için ana teklif: hazır işletme sayfası + asistan. Ziyarette sayfayı telefonundan göster.",
+      "hostedOffer": "Sitesi olmadığı için ana teklif: hazır işletme sayfası + asistan. Ziyarette sayfayı telefonundan göster. Ziyarette \"Yarın boş saatin var mı?\" diye sor, Boş saat ekranından bir saat açıp linkini birlikte WhatsApp durumuna koyun.",
       "questionsTitle": "Sorman gereken sorular",
       "questions": {
         "mystery_no_reply": "Akşam ya da hafta sonu gelen mesajlara kim bakıyor?",
@@ -1097,7 +1109,10 @@
       "phone": "Telefon",
       "location": "Şube",
       "value": "Tutar"
-    }
+    },
+    "whatsappTell": "WhatsApp'tan da haber ver",
+    "whatsappConfirm": "Merhaba {name}, randevunuz onaylandı: {service}, {when}. Görüşmek üzere!",
+    "whatsappDecline": "Merhaba {name}, maalesef {when} için yerimiz dolu. Size uygun başka bir gün ve saat yazarsanız hemen bakalım."
   },
   "Poster": {
     "title": "Bizi beğendiniz mi?",
@@ -1243,7 +1258,11 @@
     "next": "Yakında: bu müşterilere tek tıkla kişisel WhatsApp mesajı ve geri gelenleri TL olarak sayma.",
     "visitTitle": "Müşteri listesini gösterirse",
     "visitHint": "Excel'ini bu cihazda aç, kaç müşterinin gittiğini ve kaç TL ettiğini anında göster. Dosya kaydedilmez.",
-    "visitCta": "Uyuyan müşteri raporunu aç"
+    "visitCta": "Uyuyan müşteri raporunu aç",
+    "invite": "WhatsApp'tan davet et",
+    "inviteSent": "Gönderildi",
+    "slotsTitle": "Bu müşterileri boş saatine çağır",
+    "slotsText": "Boş saat aç; listedeki her müşteriye kendi WhatsApp'ından tek dokunuşla hazır davet gönder."
   },
   "Summary": {
     "title": "Haftalık özet",
@@ -1286,5 +1305,80 @@
     "topGap": "En çok sorulan, cevabını bilmediğim soru: \"{question}\" ({times} kişi).",
     "note": "Rakamlar yalnızca kayıtlı olaylardan; değer, onaylanan randevuların fiyat listendeki toplamıdır. Her haftanın özeti pazartesi dondurulur, sonradan değişmez.",
     "noDevice": "Bu cihazda bildirim kapalı. Önce Randevular ekranından \"Bildirimleri aç\"a dokun."
+  },
+  "Booking": {
+    "title": "Randevu al",
+    "subtitle": "Hizmeti ve saati seçin, işletme onaylayınca size haber verilsin.",
+    "service": "Hizmet",
+    "date": "Gün",
+    "time": "Saat",
+    "name": "Adınız",
+    "phone": "Telefonunuz",
+    "submit": "Randevu iste",
+    "takeSlot": "Bu saati ayır",
+    "otherTime": "Başka bir saat seçeyim",
+    "slotTitle": "Sizin için yer açıldı",
+    "closedDay": "Bu gün kapalıyız",
+    "done": "Talebiniz alındı: {summary}, {when}.",
+    "doneHint": "İşletme onaylayınca size haber verilecek. Saati değiştirmek isterseniz formu yeniden gönderebilirsiniz.",
+    "again": "Saati değiştir",
+    "existingPending": "Talebiniz onay bekliyor: {summary}, {when}.",
+    "existingConfirmed": "✓ Randevunuz onaylandı: {summary}, {when}.",
+    "privacy": "Telefonunuz yalnızca bu işletmeyle paylaşılır, randevunuz için aranırsınız.",
+    "errors": {
+      "closed": "O saatte kapalıyız. Lütfen çalışma saatleri içinde bir saat seçin.",
+      "past": "Bu saat geçti. Lütfen ileri bir saat seçin.",
+      "too_far": "Bu kadar ileri bir tarih için randevu alamıyoruz. Daha yakın bir gün seçin.",
+      "bad_time": "Tarih veya saat okunamadı. Lütfen tekrar seçin.",
+      "unknown_service": "Bu hizmet artık listede yok. Lütfen başka bir hizmet seçin.",
+      "missing_contact": "Adınızı ve geçerli bir telefon numarası yazın (ör. 0532 111 22 33).",
+      "slot_taken": "Bu saati az önce başka biri aldı. Aşağıdan size uygun başka bir saat seçebilirsiniz.",
+      "slot_gone": "Bu boş saat artık geçerli değil. Aşağıdan size uygun başka bir saat seçebilirsiniz.",
+      "rate_limited": "Çok fazla talep gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.",
+      "invalid": "Bilgiler eksik görünüyor. Lütfen alanları kontrol edin.",
+      "not_found": "Bu işletme sayfası artık açık değil."
+    }
+  },
+  "OpenSlots": {
+    "title": "Boş saatini doldur",
+    "subtitle": "Boş kalan bir saati aç, linkini müşterilerine gönder. İlk isteyen alır, sen tek tıkla onaylarsın.",
+    "results": "Son {days} günde boş saatlerinden {count} randevu geldi: {value}",
+    "newTitle": "Hangi saatin boş?",
+    "location": "Şube",
+    "service": "Hizmet",
+    "date": "Gün",
+    "time": "Saat",
+    "create": "Boş saati aç",
+    "listTitle": "Açtığın boş saatler",
+    "states": {
+      "open": "Bekliyor",
+      "requested": "Talep geldi: {name}",
+      "booked": "Doldu ✓ {name}"
+    },
+    "confirmCta": "Talebi onayla",
+    "shareWhatsApp": "WhatsApp'ta paylaş",
+    "copy": "Linki kopyala",
+    "copied": "Kopyalandı",
+    "close": "Kapat",
+    "linkLabel": "Boş saat linki",
+    "statusMessage": "🎯 {business}: {when} {service} için yer açıldı! İlk isteyen alır, buradan ayırabilirsiniz: {link}",
+    "inviteMessage": "Merhaba {name}, {when} {service} için sizin için yer açtık 🙌 İsterseniz buradan hemen ayırabilirsiniz: {link} – {business}",
+    "inviteTitle": "Uyuyan müşterilerini bu saate çağır",
+    "inviteHint": "Müşteri listeni (Excel veya CSV) seç. En değerli uyuyan müşterilerin sıralanır; her birine tek dokunuşla kendi WhatsApp'ından hazır mesaj gönderirsin.",
+    "inviteFor": "Hangi boş saat için?",
+    "consent": "Liste sadece bu tarayıcıda okunur, bize gönderilmez. Tanıtım mesajlarını yalnızca sana izin vermiş müşterilerine gönder (İYS).",
+    "needsPage": "Boş saat linki müşterini işletme sayfana götürür. Önce sayfanı aç.",
+    "needsPageCta": "İşletme sayfamı aç",
+    "needsServices": "Boş saat açmak için önce hizmetlerini ve fiyatlarını ekle.",
+    "needsServicesCta": "Hizmet ekle",
+    "errors": {
+      "invalid": "Bilgiler eksik. Hizmet, gün ve saati kontrol et.",
+      "not_found": "Bu boş saat bulunamadı.",
+      "taken": "Bu saate talep geldi; randevular listesinden cevapla.",
+      "unknown_service": "Bu hizmet listende yok.",
+      "bad_time": "Gün veya saat okunamadı.",
+      "past": "Bu saat geçti. İleri bir saat seç.",
+      "too_far": "En fazla 30 gün sonrası için boş saat açabilirsin."
+    }
   }
 }

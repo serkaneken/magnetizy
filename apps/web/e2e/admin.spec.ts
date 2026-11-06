@@ -86,7 +86,7 @@ test("the founder finds a target customer and opens a visit card", async ({ page
   const visitor = await page.context().browser()!.newPage();
   await visitor.goto(new URL(demoUrl).pathname);
   await expect(visitor.getByRole("heading", { name: "FitPower Kocamustafapaşa" })).toBeVisible();
-  await expect(visitor.getByText("1.500 TL")).toBeVisible();
+  await expect(visitor.getByTestId("services")).toContainText("1.500 TL");
   // The hero is painted in the prospect's brand color
   await expect(visitor.locator("section").first()).toHaveCSS("background-color", "rgb(225, 29, 72)");
   await visitor.close();

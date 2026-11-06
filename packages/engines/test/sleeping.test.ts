@@ -5,6 +5,7 @@ import {
   parseCellDate,
   parseCsv,
   profileForSector,
+  whatsappNumber,
   type Cell,
 } from "../src/growth/sleeping";
 
@@ -139,6 +140,17 @@ describe("analyzeCustomers", () => {
         profile: "restaurant",
       }).birthdaysNext30Days,
     ).toBe(1);
+  });
+});
+
+describe("whatsappNumber", () => {
+  it("turns the ways Turkish lists write a mobile number into one WhatsApp number", () => {
+    expect(whatsappNumber("05321112233")).toBe("905321112233");
+    expect(whatsappNumber("5321112233")).toBe("905321112233");
+    expect(whatsappNumber("905321112233")).toBe("905321112233");
+    expect(whatsappNumber("4915112345678")).toBe("4915112345678");
+    expect(whatsappNumber("1234")).toBeNull();
+    expect(whatsappNumber("")).toBeNull();
   });
 });
 

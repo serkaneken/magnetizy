@@ -1,5 +1,6 @@
 "use client";
 
+import { whatsappNumber } from "@ai-asistan/engines/growth/sleeping";
 import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -17,6 +18,8 @@ export interface AppointmentView {
   value: string | null;
   locationName: string | null;
   conversationId: string | null;
+  /** Came from the business's web page (chat or form): the customer may never look there again */
+  fromWeb: boolean;
   isAfterHours: boolean;
   expired: boolean;
   /** Formatted time of the customer's confirmed appointment this request would replace */
@@ -27,11 +30,13 @@ export function AppointmentCard({ item }: { item: AppointmentView }) {
   const t = useTranslations("Appointments");
   const locale = useLocale();
   const [result, setResult] = useState<DecideResult | null>(null);
+  const [decided, setDecided] = useState<"confirm" | "decline" | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function decide(decision: "confirm" | "decline") {
     startTransition(async () => {
+      setDecided(decision);
       setResult(await decideAction({ locale, appointmentId: item.id, decision }));
     });
   }
@@ -111,9 +116,29 @@ export function AppointmentCard({ item }: { item: AppointmentView }) {
           {t("dismissed")}
         </p>
       ) : item.expired ? null : result && "ok" in result ? (
-        <p role="status" className="text-sm">
-          {result.notified ? `✓ ${t("notified")}` : t("callCustomer", { phone: result.phone ?? "-" })}
-        </p>
+        <div className="grid gap-2">
+          <p role="status" className="text-sm">
+            {result.notified ? `✓ ${t("notified")}` : t("callCustomer", { phone: result.phone ?? "-" })}
+          </p>
+          {item.fromWeb && decided && whatsappNumber(result.phone ?? "") && (
+            // The page's chat holds the answer, but a phone message is what the customer will see
+            <a
+              href={`https://wa.me/${whatsappNumber(result.phone ?? "")}?text=${encodeURIComponent(
+                t(decided === "confirm" ? "whatsappConfirm" : "whatsappDecline", {
+                  name: item.customerName.split(/\s+/)[0] ?? "",
+                  service: item.serviceSummary,
+                  when: item.when,
+                }),
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="justify-self-start rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+              data-testid="appointment-whatsapp"
+            >
+              {t("whatsappTell")}
+            </a>
+          )}
+        </div>
       ) : (
         item.status === "pending" && (
           <div className="flex flex-wrap items-center gap-2">

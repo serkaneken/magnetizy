@@ -234,7 +234,7 @@ async function Established() {
           <h2 className="text-3xl font-semibold tracking-tight text-balance">{t("title")}</h2>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
             <div
               key={item.title}
@@ -313,7 +313,7 @@ async function How() {
   );
 }
 
-const FEATURE_ICONS = ["💬", "📅", "🛡️", "🧠", "📈", "🔒", "🏬", "⭐"];
+const FEATURE_ICONS = ["💬", "📅", "🎯", "🛡️", "🧠", "📈", "🔒", "🏬", "⭐"];
 
 async function Features() {
   const t = await getTranslations("Landing.features");
@@ -322,7 +322,7 @@ async function Features() {
     <section id="features" className="scroll-mt-16 border-y bg-muted/40">
       <div className={`${container} grid gap-10 py-16`}>
         <h2 className="text-center text-3xl font-semibold tracking-tight">{t("title")}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, i) => (
             <div
               key={item.title}

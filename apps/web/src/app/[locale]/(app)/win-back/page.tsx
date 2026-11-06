@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SleepingReport } from "@/components/sleeping-report";
+import { Link } from "@/i18n/navigation";
 import { requireOrganization } from "@/lib/session";
 
 export default function WinBackPage() {
@@ -33,6 +34,14 @@ async function WinBack() {
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       <SleepingReport defaultProfile={profileForSector(template?.sector)} />
+      <Link
+        href="/open-slots"
+        className="grid gap-1 rounded-2xl bg-brand/5 p-5 ring-1 ring-brand/30 hover:bg-brand/10"
+        data-testid="win-back-slots"
+      >
+        <span className="font-medium">🎯 {t("slotsTitle")}</span>
+        <span className="text-sm text-muted-foreground">{t("slotsText")}</span>
+      </Link>
     </div>
   );
 }

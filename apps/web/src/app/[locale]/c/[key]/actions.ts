@@ -3,8 +3,14 @@
 import { getEmbeddingProvider, getReplyModel } from "@ai-asistan/ai";
 import { resolveChannelRoute } from "@ai-asistan/db";
 import {
+  bookingFormLimits,
+  bookingFormSchema,
   checkRateLimits,
   handleWebchatMessage,
+  loadVisitorBooking,
+  submitBookingForm,
+  type BookingFormProblem,
+  type VisitorBooking,
   listVisitorMessages,
   visitorIdSchema,
   webchatKeySchema,
@@ -87,4 +93,49 @@ export async function sendVisitorMessageAction(
     { model: getReplyModel(), embedder: getEmbeddingProvider() },
   );
   return { messages: toPublic(messages) };
+}
+
+export type BookingActionResult =
+  { ok: true; summary: string; when: string } | { error: BookingFormProblem | "rate_limited" | "invalid" };
+
+/** The booking form and open-slot links: no model involved, the owner confirms every request. */
+export async function requestAppointmentAction(
+  key: string,
+  visitorId: string,
+  rawLocale: string,
+  form: unknown,
+): Promise<BookingActionResult> {
+  const parsed = input
+    .extend({ form: bookingFormSchema, locale: z.enum(LOCALES) })
+    .safeParse({ key, visitorId, form, locale: rawLocale });
+  if (!parsed.success) return { error: "invalid" };
+  const found = await route(parsed.data.key);
+  if (!found) return { error: "not_found" };
+
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const exceeded = await checkRateLimits(
+    getRedis(),
+    bookingFormLimits({ visitorId: parsed.data.visitorId, ip }),
+  );
+  if (exceeded) return { error: "rate_limited" };
+
+  const result = await submitBookingForm(found, {
+    visitorId: parsed.data.visitorId,
+    form: parsed.data.form,
+    locale: parsed.data.locale,
+  });
+  return "ok" in result
+    ? { ok: true, summary: result.summary, when: result.when }
+    : { error: result.problem };
+}
+
+export async function loadVisitorBookingAction(
+  key: string,
+  visitorId: string,
+  rawLocale: string,
+): Promise<VisitorBooking | null> {
+  const parsed = input.extend({ locale: z.enum(LOCALES) }).safeParse({ key, visitorId, locale: rawLocale });
+  if (!parsed.success) return null;
+  const found = await route(parsed.data.key);
+  return found ? loadVisitorBooking(found, parsed.data.visitorId, parsed.data.locale) : null;
 }

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
+import { scrollToBooking } from "./booking-form";
 import { PublicChat } from "./public-chat";
 
 const OPEN_EVENT = "ai-asistan:open-chat";
@@ -19,7 +20,15 @@ export function OpenChatButton({ className, children }: { className?: string; ch
 }
 
 /** The assistant as a bubble on every part of the page. A shared link ending in #chat opens it on arrival. */
-export function FloatingChat({ chatKey, businessName }: { chatKey: string; businessName: string }) {
+export function FloatingChat({
+  chatKey,
+  businessName,
+  canBook,
+}: {
+  chatKey: string;
+  businessName: string;
+  canBook: boolean;
+}) {
   const t = useTranslations("PublicChat");
   const [open, setOpen] = useState(false);
 
@@ -42,7 +51,21 @@ export function FloatingChat({ chatKey, businessName }: { chatKey: string; busin
     <>
       {open && (
         <div className="fixed inset-x-3 bottom-24 z-40 h-[min(36rem,calc(100dvh-8rem))] overflow-hidden rounded-2xl shadow-2xl ring-1 ring-foreground/10 sm:right-5 sm:left-auto sm:w-[23rem]">
-          <PublicChat chatKey={chatKey} businessName={businessName} compact />
+          <PublicChat
+            chatKey={chatKey}
+            businessName={businessName}
+            compact
+            book={
+              canBook
+                ? {
+                    onClick: () => {
+                      close();
+                      scrollToBooking();
+                    },
+                  }
+                : undefined
+            }
+          />
         </div>
       )}
       <button

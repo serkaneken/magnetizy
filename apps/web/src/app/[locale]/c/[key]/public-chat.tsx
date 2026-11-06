@@ -6,31 +6,21 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { loadVisitorChatAction, sendVisitorMessageAction, type PublicMessage } from "./actions";
+import { visitorId } from "./visitor";
 
-const VISITOR_KEY = "ai-asistan-visitor";
-
-/** Random id kept in this browser so a returning visitor continues the same chat. */
-function visitorId(): string {
-  try {
-    const existing = localStorage.getItem(VISITOR_KEY);
-    if (existing && /^[A-Za-z0-9_-]{16,64}$/.test(existing)) return existing;
-    const id = crypto.randomUUID().replaceAll("-", "");
-    localStorage.setItem(VISITOR_KEY, id);
-    return id;
-  } catch {
-    // Storage blocked (private mode, third-party iframe): the chat still works for this visit
-    return crypto.randomUUID().replaceAll("-", "");
-  }
-}
+/** Where the chat's "booking form" shortcut goes: the form on this page, or the page in a new tab. */
+export type BookTarget = { onClick: () => void } | { href: string };
 
 export function PublicChat({
   chatKey,
   businessName,
   compact,
+  book,
 }: {
   chatKey: string;
   businessName: string;
   compact?: boolean;
+  book?: BookTarget;
 }) {
   const t = useTranslations("PublicChat");
   const locale = useLocale();
@@ -94,9 +84,31 @@ export function PublicChat({
         compact ? "h-full" : "h-[32rem] rounded-2xl ring-1 ring-foreground/10",
       )}
     >
-      <div className="border-b bg-brand px-4 py-3 text-brand-foreground">
-        <p className="font-medium">{compact ? businessName : t("chatTitle")}</p>
-        <p className="text-xs opacity-80">{t("chatSubtitle")}</p>
+      <div className="flex items-center justify-between gap-3 border-b bg-brand px-4 py-3 text-brand-foreground">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{compact ? businessName : t("chatTitle")}</p>
+          <p className="text-xs opacity-80">{t("chatSubtitle")}</p>
+        </div>
+        {/* A form needs no answer from anyone: it works even when the assistant cannot reply */}
+        {book &&
+          ("href" in book ? (
+            <a
+              href={book.href}
+              target="_blank"
+              rel="noopener"
+              className="shrink-0 rounded-full bg-brand-foreground/15 px-3 py-1 text-xs font-medium"
+            >
+              📅 {t("bookForm")}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={book.onClick}
+              className="shrink-0 rounded-full bg-brand-foreground/15 px-3 py-1 text-xs font-medium"
+            >
+              📅 {t("bookForm")}
+            </button>
+          ))}
       </div>
 
       <div aria-live="polite" className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto p-3">

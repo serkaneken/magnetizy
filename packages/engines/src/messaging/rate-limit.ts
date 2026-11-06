@@ -33,3 +33,11 @@ export function webchatLimits(input: {
     { key: `webchat:connection:${input.connectionId}`, limit: 300, windowSeconds: 60 * 60 },
   ];
 }
+
+/** The booking form calls no model, but every request rings the owner's phone: keep it human-paced. */
+export function bookingFormLimits(input: { visitorId: string; ip: string | null }): RateLimit[] {
+  return [
+    { key: `booking-form:visitor:${input.visitorId}`, limit: 5, windowSeconds: 10 * 60 },
+    ...(input.ip ? [{ key: `booking-form:ip:${input.ip}`, limit: 20, windowSeconds: 60 * 60 }] : []),
+  ];
+}

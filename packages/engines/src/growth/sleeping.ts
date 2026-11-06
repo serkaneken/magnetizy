@@ -159,6 +159,11 @@ export interface SleepingCustomer {
   name: string;
   /** Last digits only: the report may be shown on someone else's screen during a visit */
   phoneHint: string | null;
+  /**
+   * The number for a WhatsApp link (country code, digits only), so the owner can invite the
+   * customer from their own phone. Never shown as text; the list stays in the browser.
+   */
+  whatsapp: string | null;
   petName: string | null;
   daysAway: number;
   spendMinor: number | null;
@@ -207,6 +212,16 @@ function birthdaySoon(birthday: Date, today: number): boolean {
     if (days >= 0 && days <= 30) return true;
   }
   return false;
+}
+
+/** "0532 111 22 33", "5321112233" or "905321112233" → "905321112233"; null when it is no phone. */
+export function whatsappNumber(digits: string): string | null {
+  if (/^90[1-9]\d{9}$/.test(digits)) return digits;
+  if (/^0[1-9]\d{9}$/.test(digits)) return `90${digits.slice(1)}`;
+  if (/^5\d{9}$/.test(digits)) return `90${digits}`;
+  // Other countries' numbers written with their code (e.g. +49 ...)
+  if (/^[1-9]\d{10,14}$/.test(digits)) return digits;
+  return null;
 }
 
 export function analyzeCustomers(
@@ -261,6 +276,7 @@ export function analyzeCustomers(
       sleepingList.push({
         name: name || "–",
         phoneHint: phone.length >= 7 ? `•••• ${phone.slice(-4)}` : null,
+        whatsapp: whatsappNumber(phone),
         petName: String(at(row, "petName") ?? "").trim() || null,
         daysAway,
         spendMinor: spend,
