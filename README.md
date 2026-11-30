@@ -1,7 +1,7 @@
 # ai-asistan
 
 KOBİ'ler için sektör şablonlarıyla satılan, genel amaçlı AI işletme asistanı.
-Mimari özet için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), kod kuralları için [CLAUDE.md](CLAUDE.md).
+Mimari özet için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Gereksinimler
 
